@@ -1,7 +1,9 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Archivo, Geist_Mono, Inter } from "next/font/google";
 import { mockArtists, mockEvent, mockPlaylists, mockTracks } from "@/data/landing-mock";
+import { Motion } from "./motion";
 import { Reveal } from "./reveal";
 import { Wave } from "./wave";
 import "./landing.css";
@@ -29,7 +31,7 @@ export function LandingPage() {
         <div className="wrap">
           <Link className="brand" href="/" aria-label="Rap Gospel, accueil">
             <Image src="/brand/mark-light.png" alt="" width={40} height={40} />
-            <span><b>Rap Gospel</b><small>by Dibi</small></span>
+            <span><b>Rap Gospel</b></span>
           </Link>
           <nav className="nav" aria-label="Navigation principale">
             <Link href="/tracks">Écouter</Link>
@@ -39,6 +41,7 @@ export function LandingPage() {
           </nav>
           <Link className="pill pill-lime" href="/dashboard">Espace artiste</Link>
         </div>
+        <Motion />
       </header>
 
       <main>
@@ -48,7 +51,7 @@ export function LandingPage() {
           <div className="wrap">
             <div className="ticket-card sticker disp" aria-hidden="true"><div><span>Saison<br />2026</span><small className="mono">Rap Gospel</small></div></div>
             <span className="kick mono">Rap chrétien francophone</span>
-            <h1 className="disp">Le rap qui porte la <span className="lime">foi.</span></h1>
+            <h1 className="disp">{["Le", "rap", "qui", "porte", "la"].map((w, i) => <span key={w} className="w" style={{ "--i": i } as CSSProperties}>{w} </span>)}<span className="w lime" style={{ "--i": 5 } as CSSProperties}>foi.</span></h1>
             <p className="lead">Des sons, des messages et des témoignages. À écouter, à partager, à vivre en vrai.</p>
             <div className="cta">
               <Link className="pill pill-lime" href="/tracks">Écouter maintenant</Link>
@@ -59,17 +62,17 @@ export function LandingPage() {
 
         <section className="sec stats">
           <div className="wrap">
-            <h2 className="disp">Quelle <span className="lime">scène</span>.</h2>
+            <h2 className="disp rise">Quelle <span className="lime">scène</span>.</h2>
             <div className="grid">
-              <div className="ticket-card big">
+              <div className="ticket-card big rise">
                 <div><div className="t disp">Des sons à écouter</div><p className="s">Au catalogue en ce moment</p></div>
-                <div className="n">{mockTracks.length}</div>
+                <div className="n" data-count={mockTracks.length}>{mockTracks.length}</div>
               </div>
               <div className="tiles">
-                <div className="tile"><span>Artistes sur la scène</span><b>{mockArtists.length}</b></div>
-                <div className="tile"><span>Playlists à suivre</span><b>{mockPlaylists.length}</b></div>
-                <div className="tile"><span>Festival à venir</span><b>1</b></div>
-                <div className="tile"><span>Designs de t-shirts</span><b>6</b></div>
+                <div className="tile rise"><span>Artistes sur la scène</span><b data-count={mockArtists.length}>{mockArtists.length}</b></div>
+                <div className="tile rise"><span>Playlists à suivre</span><b data-count={mockPlaylists.length}>{mockPlaylists.length}</b></div>
+                <div className="tile rise"><span>Festival à venir</span><b>1</b></div>
+                <div className="tile rise"><span>Designs de t-shirts</span><b data-count={6}>6</b></div>
               </div>
             </div>
           </div>
@@ -77,7 +80,7 @@ export function LandingPage() {
 
         <section className="sec reveal">
           <div className="wrap">
-            <h2 className="disp">Ton verset <br /><span className="lime">du jour</span> est</h2>
+            <h2 className="disp rise">Ton verset <br /><span className="lime">du jour</span> est</h2>
             <div className="orbit">
               <Orbit />
               <div className="num disp">98:4</div>
@@ -89,16 +92,16 @@ export function LandingPage() {
         <section className="sec listen" id="ecouter">
           <span className="echo dark" aria-hidden="true">Message</span>
           <div className="wrap">
-            <h2 className="disp">Chaque son a un message</h2>
+            <h2 className="disp rise">Chaque son a un message</h2>
             <p className="sub">Le pourquoi du son et le témoignage derrière, écrits par l&apos;artiste.</p>
-            <article className="player"><Wave /></article>
+            <article className="player rise"><Wave /></article>
             <div className="facts">
-              <div className="fact"><i>?</i><div><b>Pourquoi ce son</b><span>Le message que l&apos;artiste veut faire passer.</span></div></div>
-              <div className="fact"><i>✦</i><div><b>Le témoignage derrière</b><span>Ce qui a été vécu, ce qui a changé.</span></div></div>
+              <div className="fact rise"><i>?</i><div><b>Pourquoi ce son</b><span>Le message que l&apos;artiste veut faire passer.</span></div></div>
+              <div className="fact rise"><i>✦</i><div><b>Le témoignage derrière</b><span>Ce qui a été vécu, ce qui a changé.</span></div></div>
             </div>
             <ul className="tl">
               {tracks.map((tr) => (
-                <li key={tr.slug}>
+                <li key={tr.slug} className="rise">
                   <Link href={`/tracks/${tr.slug}`}><span className="n">{tr.title}</span><span className="a">{tr.artist}</span></Link>
                 </li>
               ))}
@@ -108,11 +111,11 @@ export function LandingPage() {
 
         <section className="sec" id="scene">
           <div className="wrap">
-            <h2 className="disp">Pour ceux qui la font <span className="lime">vivre</span></h2>
+            <h2 className="disp rise">Pour ceux qui la font <span className="lime">vivre</span></h2>
             <div className="roles">
-              <div className="role hi"><span className="mono">Rappeurs</span><div><h3 className="disp">Ta musique, ton message</h3><p>Publie tes sons, raconte l&apos;histoire derrière chaque titre.</p></div></div>
-              <div className="role"><span className="mono lime">Beatmakers</span><div><h3 className="disp">Le beatstore</h3><p>Vends tes prods aux artistes de la scène.</p></div></div>
-              <div className="role"><span className="mono lime">Églises et collectifs</span><div><h3 className="disp">Tes événements</h3><p>Publie un concert, vends des billets, accueille.</p></div></div>
+              <div className="role hi rise"><span className="mono">Rappeurs</span><div><h3 className="disp">Ta musique, ton message</h3><p>Publie tes sons, raconte l&apos;histoire derrière chaque titre.</p></div></div>
+              <div className="role rise"><span className="mono lime">Beatmakers</span><div><h3 className="disp">Le beatstore</h3><p>Vends tes prods aux artistes de la scène.</p></div></div>
+              <div className="role rise"><span className="mono lime">Églises et collectifs</span><div><h3 className="disp">Tes événements</h3><p>Publie un concert, vends des billets, accueille.</p></div></div>
             </div>
             <ul className="names" aria-label="Artistes">
               {mockArtists.map((a) => <li key={a}><Link href="/artists">{a}</Link></li>)}
@@ -122,11 +125,11 @@ export function LandingPage() {
 
         <section className="sec event" id="evenements">
           <div className="wrap">
-            <article className="ticket-card">
+            <article className="ticket-card tilt">
               <span className="echo dark" aria-hidden="true">RF6</span>
               <div>
                 <span className="mono">{mockEvent.venue} · {mockEvent.city}</span>
-                <h2 className="disp" style={{ marginTop: 12 }}>RF6 Abidjan</h2>
+                <h2 className="disp rise" style={{ marginTop: 12 }}>RF6 Abidjan</h2>
                 <p className="meta">{mockEvent.description}</p>
                 <div className="chips">{mockEvent.highlights.map((h) => <span key={h}>{h}</span>)}</div>
               </div>
@@ -137,7 +140,7 @@ export function LandingPage() {
               </div>
             </article>
             <ul className="pl" aria-label="Playlists">
-              {mockPlaylists.map((p) => <li key={p.title}><b>{p.title}</b><span>{p.description}</span></li>)}
+              {mockPlaylists.map((p) => <li key={p.title} className="rise"><b>{p.title}</b><span>{p.description}</span></li>)}
             </ul>
           </div>
         </section>
@@ -145,13 +148,13 @@ export function LandingPage() {
         <section className="sec merch" id="merch">
           <div className="wrap">
             <div>
-              <span className="mono" style={{ color: "var(--dim)" }}>Merch by Dibi</span>
-              <h2 className="disp" style={{ marginTop: 12 }}>Faith over fear</h2>
+              <span className="mono" style={{ color: "var(--dim)" }}>Merch</span>
+              <h2 className="disp rise" style={{ marginTop: 12 }}>Faith over fear</h2>
               <p>T-shirts oversize : le monogramme discret devant, le message dans le dos.</p>
               <Link className="pill pill-ink" href="/store">Voir la boutique</Link>
             </div>
             <div>
-              <div className="shot"><Image src="/brand/merch.jpg" alt="Six t-shirts oversize blancs, noirs, gris et crème avec le monogramme Dibi et des messages comme Faith over fear" width={1280} height={853} /></div>
+              <div className="shot zoom"><Image src="/brand/merch.jpg" alt="Six t-shirts oversize blancs, noirs, gris et crème avec des messages comme Faith over fear" width={1280} height={853} /></div>
               <p className="mono cap">Maquettes de la collection</p>
             </div>
           </div>
@@ -160,14 +163,14 @@ export function LandingPage() {
         <section className="sec end">
           <span className="echo" aria-hidden="true">Jouer</span>
           <div className="wrap">
-            <h2 className="disp">À toi de <span className="lime">jouer</span></h2>
+            <h2 className="disp rise">À toi de <span className="lime">jouer</span></h2>
             <p className="url mono">dashboard.rapgospel.org</p>
             <div className="cta"><Link className="pill pill-lime" href="/dashboard">Ouvrir mon espace artiste</Link></div>
             <ul className="feat">
-              <li><b>Mes morceaux</b><span>Un son, sa pochette, son message et son témoignage.</span></li>
-              <li><b>Mes événements</b><span>Crée, publie, vends des billets.</span></li>
-              <li><b>Ma boutique</b><span>Musique, merch et services au même endroit.</span></li>
-              <li><b>Mes ventes</b><span>Ce qui se vend et ce qui t&apos;est dû.</span></li>
+              <li className="rise"><b>Mes morceaux</b><span>Un son, sa pochette, son message et son témoignage.</span></li>
+              <li className="rise"><b>Mes événements</b><span>Crée, publie, vends des billets.</span></li>
+              <li className="rise"><b>Ma boutique</b><span>Musique, merch et services au même endroit.</span></li>
+              <li className="rise"><b>Mes ventes</b><span>Ce qui se vend et ce qui t&apos;est dû.</span></li>
             </ul>
           </div>
         </section>
@@ -175,11 +178,11 @@ export function LandingPage() {
 
       <footer>
         <div className="wrap">
-          <Image src="/brand/mark-light.png" alt="Dibi" width={40} height={40} />
+          <Image src="/brand/mark-light.png" alt="Rap Gospel" width={40} height={40} />
           <nav aria-label="Pied de page">
             <Link href="/about">À propos</Link><Link href="/contact">Contact</Link><Link href="/privacy">Confidentialité</Link><Link href="/cookies">Cookies</Link><Link href="/terms_and_conditions">Conditions</Link>
           </nav>
-          <span className="mono">Rap Gospel · by Dibi</span>
+          <span className="mono">Rap Gospel</span>
         </div>
       </footer>
     </div>
