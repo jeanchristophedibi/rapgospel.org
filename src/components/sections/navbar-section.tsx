@@ -271,8 +271,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
     { href: "/playlists", label: "Playlists" },
   ];
 
-  const mobileQuickLinks: NavItem[] = navItems.slice(1, 5);
-
   const isActive = (href: string) => {
     if (href === "/") {
       return pathname === "/";
@@ -293,20 +291,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
     return active
       ? "relative text-stone-950 after:absolute after:-bottom-2 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-stone-950"
       : "relative text-stone-600 hover:text-stone-950";
-  };
-
-  const mobileLinkClassName = (href: string) => {
-    const active = isActive(href);
-
-    if (isDark) {
-      return active
-        ? "border-white/25 bg-white text-black"
-        : "border-white/10 bg-white/5 text-zinc-200";
-    }
-
-    return active
-      ? "border-stone-400 bg-stone-950 text-white"
-      : "border-stone-300 bg-white text-stone-700";
   };
 
   const surfaceClassName = isDark
@@ -613,13 +597,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
             </div>
           </div>
 
-          <div className="flex gap-2 overflow-x-auto pb-3 md:hidden">
-            {mobileQuickLinks.map((item) => (
-              <Link key={item.href} href={item.href} className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-sm font-semibold ${mobileLinkClassName(item.href)}`}>
-                {item.label}
-              </Link>
-            ))}
-          </div>
 
         </div>
       </nav>
@@ -633,7 +610,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
             className="rg-apple-backdrop absolute inset-0"
           />
 
-          <div className={isDark ? "rg-apple-popup rg-mobile-sheet absolute inset-x-3 top-[5.85rem] bottom-6 flex flex-col gap-5 overflow-y-auto px-5 pb-[calc(2.25rem+env(safe-area-inset-bottom))] pt-6 text-white sm:inset-x-4 sm:top-[5.9rem] sm:bottom-5 sm:gap-6 sm:px-6 sm:pt-6" : "rg-apple-popup rg-mobile-sheet absolute inset-x-3 top-[5.85rem] bottom-6 flex flex-col gap-5 overflow-y-auto px-5 pb-[calc(2.25rem+env(safe-area-inset-bottom))] pt-6 text-stone-950 sm:inset-x-4 sm:top-[5.9rem] sm:bottom-5 sm:gap-6 sm:px-6 sm:pt-6"}>
+          <div className={isDark ? "rg-apple-popup rg-mobile-sheet absolute inset-x-3 top-[4.5rem] bottom-6 flex flex-col gap-5 overflow-y-auto px-5 pb-[calc(2.25rem+env(safe-area-inset-bottom))] pt-6 text-white sm:inset-x-4 sm:top-[5.9rem] sm:bottom-5 sm:gap-6 sm:px-6 sm:pt-6" : "rg-apple-popup rg-mobile-sheet absolute inset-x-3 top-[4.5rem] bottom-6 flex flex-col gap-5 overflow-y-auto px-5 pb-[calc(2.25rem+env(safe-area-inset-bottom))] pt-6 text-stone-950 sm:inset-x-4 sm:top-[5.9rem] sm:bottom-5 sm:gap-6 sm:px-6 sm:pt-6"}>
             <div className={isDark ? "rounded-[1.75rem] border border-white/10 bg-zinc-950/55 p-4" : "rounded-[1.75rem] border border-stone-300/80 bg-white/70 p-4"}>
               <p className={isDark ? "text-[11px] uppercase tracking-[0.22em] text-zinc-500" : "text-[11px] uppercase tracking-[0.22em] text-stone-500"}>
                 {locale === "fr" ? "Acces rapide" : "Quick access"}

@@ -4,7 +4,7 @@ import { mapPlaylistListItem } from "@/lib/api/playlists";
 import { mapTrackListItem } from "@/lib/api/tracks";
 import { mockArtists, mockPlaylists, mockTracks } from "./landing-mock";
 
-type LandingTrack = { slug: string; title: string; artist: string };
+type LandingTrack = { slug: string; title: string; artist: string; cover?: string };
 type LandingPlaylist = { title: string; description: string; slug?: string };
 
 export type LandingData = {
@@ -37,7 +37,7 @@ export async function getLandingData(): Promise<LandingData> {
     list("/playlists?kind=playlist&per_page=4"),
   ]);
 
-  const tracks = t ? t.map(mapTrackListItem).map((x) => ({ slug: x.slug, title: x.title, artist: x.user?.name || x.user?.full_name || x.user?.username || "" })) : mockTracks;
+  const tracks = t ? t.map(mapTrackListItem).map((x) => ({ slug: x.slug, title: x.title, artist: x.user?.name || x.user?.full_name || x.user?.username || "", cover: x.cover_url?.small || undefined })) : mockTracks;
   const artists = a ? a.map(mapArtistListItem).map((x) => ({ name: x.full_name || x.username, username: x.username })) : mockArtists.map((name) => ({ name }));
   const playlists = p ? p.map(mapPlaylistListItem).map((x) => ({ title: x.title, description: x.summary || x.description, slug: x.slug })) : mockPlaylists;
 

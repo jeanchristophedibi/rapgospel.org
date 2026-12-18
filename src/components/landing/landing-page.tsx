@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Archivo, Geist_Mono, Inter } from "next/font/google";
 import { getLandingData } from "@/data/landing-data";
 import { NavbarSection } from "@/components/sections/navbar-section";
+import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { Motion } from "./motion";
 import { Reveal } from "./reveal";
 import { Wave } from "./wave";
@@ -27,6 +28,7 @@ function Orbit() {
 export async function LandingPage() {
   const { tracks: allTracks, artists, playlists, counts } = await getLandingData();
   const tracks = allTracks.slice(1);
+  const first = allTracks[0];
   return (
     <>
     <NavbarSection />
@@ -38,13 +40,20 @@ export async function LandingPage() {
           <span className="echo" aria-hidden="true">Gospel</span>
           <span className="echo b" aria-hidden="true">2026</span>
           <div className="wrap">
-            <div className="ticket-card sticker disp" aria-hidden="true"><div><span>Saison<br />2026</span><small className="mono">Rap Gospel</small></div></div>
+            <div className="ticket-card sticker disp" aria-hidden="true"><div><span>Saison{" "}<br />2026</span><small className="mono">Rap Gospel</small></div></div>
             <h1 className="disp">{["Le", "rap", "qui", "porte", "la"].map((w, i) => <span key={w} className="w" style={{ "--i": i } as CSSProperties}>{w} </span>)}<span className="w lime" style={{ "--i": 5 } as CSSProperties}>foi.</span></h1>
             <p className="lead">Des sons, des messages et des témoignages. À écouter, à partager, à vivre en vrai.</p>
             <div className="cta">
               <Link className="pill pill-lime" href="/tracks">Écouter maintenant</Link>
               <Link className="pill pill-out" href="/artists">Découvrir la scène</Link>
             </div>
+            {first && (
+              <Link className="now" href={`/tracks/${first.slug}`}>
+                <span className="cv" aria-hidden="true">{first.cover ? <ImageWithFallback src={first.cover} alt="" width={64} height={64} /> : first.title.charAt(0)}</span>
+                <span className="tx"><span className="mono">À l&apos;écoute</span><b>{first.title}</b><span>{first.artist}</span></span>
+                <span className="go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
+              </Link>
+            )}
           </div>
         </section>
 

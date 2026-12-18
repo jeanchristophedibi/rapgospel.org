@@ -15,7 +15,7 @@ import {
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 type FloatingPosition = { x: number; y: number };
-type MobileMode = "expanded" | "docked" | "floating";
+type MobileMode = "expanded" | "docked";
 type RepeatMode = "none" | "one" | "all";
 
 function useHoldVibration() {
@@ -408,7 +408,12 @@ export function GlobalMusicPlayer({
 
   // ── State ──────────────────────────────────────────────────────────────────
   const [queueOpen, setQueueOpen] = useState(false);
-  const [mobileMode, setMobileMode] = useState<MobileMode>("floating");
+  // The player loads a default track; the phone bar only shows once something has been played.
+  const [engaged, setEngaged] = useState(false);
+  useEffect(() => {
+    if (isPlaying) setEngaged(true);
+  }, [isPlaying]);
+  const [mobileMode, setMobileMode] = useState<MobileMode>("docked");
   const [desktopCollapsed, setDesktopCollapsed] = useState(true);
   const [shuffle, setShuffle] = useState(false);
   const [repeat, setRepeat] = useState<RepeatMode>("none");
@@ -440,14 +445,11 @@ export function GlobalMusicPlayer({
 
   // ── Persist / restore ─────────────────────────────────────────────────────
   useEffect(() => {
-    const saved = localStorage.getItem("rg-player-mobile-mode-v2");
     const savedMiniPos = localStorage.getItem("rg-player-mini-pos");
     const savedDeskPos = localStorage.getItem("rg-player-desk-pos-v2");
     const savedShuffle = localStorage.getItem("rg-player-shuffle");
     const savedRepeat = localStorage.getItem("rg-player-repeat");
 
-    if (saved === "floating" || saved === "docked") setMobileMode(saved);
-    else setMobileMode("docked");
     setDesktopCollapsed(true);
     if (savedShuffle === "true") setShuffle(true);
     if (savedRepeat === "one" || savedRepeat === "all") setRepeat(savedRepeat);
@@ -466,7 +468,6 @@ export function GlobalMusicPlayer({
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("rg-player-mobile-mode-v2", mobileMode);
     localStorage.setItem("rg-player-desk-collapsed", String(desktopCollapsed));
     localStorage.setItem("rg-player-mini-pos", JSON.stringify(miniPos));
     if (desktopMoved) localStorage.setItem("rg-player-desk-pos-v2", JSON.stringify(desktopPos));
@@ -475,10 +476,11 @@ export function GlobalMusicPlayer({
     // CSS offset hooks (same as before)
     document.documentElement.style.setProperty(
       "--rg-player-offset-mobile",
-      mobileMode === "expanded" ? "8.25rem" : mobileMode === "docked" ? "4.75rem" : "1.5rem"
+      // room for the mini player above the tab bar; nothing when no track is loaded
+      !track || !engaged ? "0rem" : mobileMode === "expanded" ? "8.25rem" : "4.75rem"
     );
     document.documentElement.style.setProperty("--rg-player-offset-desktop", desktopCollapsed ? "1.5rem" : "7rem");
-  }, [desktopCollapsed, desktopMoved, desktopPos, miniPos, mobileMode, shuffle, repeat]);
+  }, [desktopCollapsed, desktopMoved, desktopPos, miniPos, mobileMode, shuffle, repeat, track, engaged]);
 
   useEffect(() => {
     document.documentElement.style.setProperty("--rg-player-sidebar-right", queueOpen ? "22rem" : "0px");
@@ -607,7 +609,6 @@ export function GlobalMusicPlayer({
       // vertical
       if (dy < -40 && mobileMode !== "expanded") setMobileMode("expanded");
       if (dy > 40 && mobileMode === "expanded") setMobileMode("docked");
-      if (dy > 40 && mobileMode === "docked") setMobileMode("floating");
     }
   };
 
@@ -1096,22 +1097,6 @@ export function GlobalMusicPlayer({
 
   return (
     <>
-      {/* ── Mobile floating mini-chip ───────────────────────────────────────── */}
-      {mobileMode === "floating"
-        ? miniChip({
-            isMobile: true,
-            visible: true,
-            style: miniPos.x > 0 || miniPos.y > 0
-              ? { position: "fixed", zIndex: 50, left: `${miniPos.x}px`, top: `${miniPos.y}px` }
-              : {
-                  position: "fixed",
-                  zIndex: 50,
-                  right: "1rem",
-                  bottom: "calc(var(--rg-player-offset-mobile, 1.5rem) + 1rem)",
-                },
-          })
-        : null}
-
       {/* ── Desktop collapsed mini-chip ─────────────────────────────────────── */}
       {miniChip({
         isMobile: false,
@@ -1132,85 +1117,86 @@ export function GlobalMusicPlayer({
       })}
 
       {/* ── Mobile bottom bar ───────────────────────────────────────────────── */}
-      {mobileMode !== "floating" ? (
+      {engaged ? (
         <div
           onTouchStart={handleSwipeTouchStart}
           onTouchEnd={handleSwipeTouchEnd}
-          className={`fixed inset-x-0 bottom-0 z-50 pb-[env(safe-area-inset-bottom)] transition-transform duration-300 md:hidden ${t.shellBg} ${
-            mobileMode === "docked"
-              ? "translate-y-[calc(100%-5rem)] sm:translate-y-0"
-              : "translate-y-0"
-          }`}
+          className="fixed inset-x-0 bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom))] z-50 md:hidden"
         >
-          <div className="mx-auto max-w-7xl px-3 pb-3 pt-2 sm:px-6">
+          <div className="mx-auto max-w-7xl px-2 pb-2 pt-1 sm:px-6">
             <div
-              className={`relative overflow-hidden px-3 py-3 transition-[border-radius,box-shadow,transform] duration-500 ${t.panelBg} ${isDark ? "text-white shadow-2xl shadow-black/30" : "text-stone-950 shadow-2xl shadow-stone-300/35"} ${mobileMode === "expanded" ? "scale-100 shadow-[0_26px_80px_rgba(0,0,0,0.32)]" : "scale-[0.985]"}`}
-              style={{ borderRadius: "1.75rem" }}
+              className={`relative overflow-hidden ${mobileMode === "docked" ? "px-2 py-2" : "px-3 py-3"} transition-[border-radius,box-shadow,transform] duration-500 ${t.panelBg} ${isDark ? "text-white shadow-2xl shadow-black/30" : "text-stone-950 shadow-2xl shadow-stone-300/35"} ${mobileMode === "expanded" ? "scale-100 shadow-[0_26px_80px_rgba(0,0,0,0.32)]" : "scale-[0.985]"}`}
+              style={{ borderRadius: mobileMode === "docked" ? "1rem" : "1.75rem" }}
             >
-              <div
-                className="absolute inset-x-0 top-0 h-[2px]"
-                style={{
-                  background: "linear-gradient(to right, transparent 5%, #A4EE22 40%, #A4EE22 60%, transparent 95%)",
-                  opacity: 0.7,
-                }}
-              />
-
-              <div className="flex items-center gap-3">
-                {trackMeta("md")}
-
-                <button
-                  type="button"
-                  onClick={() => setQueueOpen((v) => !v)}
-                  className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${t.subtleBtn}`}
-                  aria-label={queueOpen ? "Close queue" : "Open queue"}
-                >
-                  <IconQueue />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQueueOpen(false);
-                    setMobileMode((v) => (v === "expanded" ? "docked" : "expanded"));
-                  }}
-                  className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full sm:hidden ${t.subtleBtn}`}
-                  aria-label={mobileMode === "expanded" ? "Minimize" : "Expand"}
-                >
-                  {mobileMode === "expanded" ? <IconChevronDown /> : <IconChevronUp />}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQueueOpen(false);
-                    setMobileMode((v) => (v === "floating" ? "docked" : "floating"));
-                  }}
-                  className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full sm:hidden ${t.subtleBtn}`}
-                  aria-label="Float player"
-                >
-                  <IconDots />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => { setQueueOpen(false); setDesktopCollapsed((v) => !v); }}
-                  className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-full md:inline-flex ${t.subtleBtn}`}
-                  aria-label={desktopCollapsed ? "Expand player" : "Collapse player"}
-                >
-                  {desktopCollapsed ? <IconChevronUp /> : <IconChevronDown />}
-                </button>
-              </div>
-
-              <div className={`overflow-hidden transition-[max-height,opacity,margin,transform] duration-500 ${mobileMode === "docked" ? "mt-2 max-h-10 translate-y-0 opacity-100" : "mt-0 max-h-0 -translate-y-2 opacity-0"}`}>
-                <Waveform
-                  progress={shownProgress}
-                  onSeek={handleSeek}
-                  trackId={String(track.id)}
-                  isDark={isDark}
-                  disabled={external && !isSpotify}
-                  compact
+              {mobileMode === "docked" ? (
+                <div
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-0 h-[2px] bg-brand-500 transition-[width] duration-300"
+                  style={{ width: `${Math.min(100, Math.max(0, shownProgress))}%` }}
                 />
-              </div>
+              ) : null}
+
+              {mobileMode === "docked" ? (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => { setQueueOpen(false); setMobileMode("expanded"); }}
+                    aria-label={locale === "fr" ? "Ouvrir le lecteur" : "Open the player"}
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left"
+                  >
+                    <ImageWithFallback
+                      key={`cover-${track.id}`}
+                      src={track.cover_url.medium}
+                      alt=""
+                      width={44}
+                      height={44}
+                      className={`rg-track-in h-11 w-11 shrink-0 rounded-xl object-cover ${isDark ? "border border-white/10" : "border border-stone-200"}`}
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold">{track.title}</span>
+                      <span className={`block truncate text-xs ${t.muted}`}>{track.user.full_name || track.user.username}</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onToggle}
+                    aria-label={isPlaying ? (locale === "fr" ? "Pause" : "Pause") : (locale === "fr" ? "Lecture" : "Play")}
+                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${t.subtleBtn}`}
+                  >
+                    {isPlaying ? <IconPause /> : <IconPlay />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onNext}
+                    aria-label={locale === "fr" ? "Titre suivant" : "Next track"}
+                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${t.subtleBtn}`}
+                  >
+                    <IconNext />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-3">
+                  {trackMeta("md")}
+
+                  <button
+                    type="button"
+                    onClick={() => setQueueOpen((v) => !v)}
+                    className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${t.subtleBtn}`}
+                    aria-label={queueOpen ? "Close queue" : "Open queue"}
+                  >
+                    <IconQueue />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => { setQueueOpen(false); setMobileMode("docked"); }}
+                    className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${t.subtleBtn}`}
+                    aria-label={locale === "fr" ? "Réduire le lecteur" : "Minimize the player"}
+                  >
+                    <IconChevronDown />
+                  </button>
+                </div>
+              )}
 
               <div className={`overflow-hidden transition-[max-height,opacity,margin,transform] duration-500 ${mobileMode === "expanded" ? "mt-4 max-h-[26rem] translate-y-0 opacity-100" : "mt-0 max-h-0 translate-y-2 opacity-0"}`}>
                 {expandedControls(!isDesktop)}

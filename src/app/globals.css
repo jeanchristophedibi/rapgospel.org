@@ -96,19 +96,15 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), system-ui, sans-serif;
-  padding-bottom: calc(var(--rg-player-offset-mobile, 5rem) + env(safe-area-inset-bottom));
+  /* téléphone : la barre du bas (--rg-tabbar-h) et, si un titre est chargé, le mini-lecteur */
+  padding-bottom: calc(var(--rg-tabbar-h, 4rem) + var(--rg-player-offset-mobile, 0rem) + env(safe-area-inset-bottom));
   padding-left: 0;
   padding-right: 0;
 }
 
-@media (min-width: 640px) {
-  body {
-    padding-bottom: calc(var(--rg-player-offset-desktop, 7rem) + env(safe-area-inset-bottom));
-  }
-}
-
 @media (min-width: 768px) {
   body {
+    padding-bottom: calc(var(--rg-player-offset-desktop, 7rem) + env(safe-area-inset-bottom));
     padding-left: var(--rg-player-sidebar-left, 0);
     padding-right: var(--rg-player-sidebar-right, 0);
   }

@@ -195,6 +195,34 @@
       .stats .big .n { animation: slide linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
     }
   }
+
+  /* Téléphone : accueil plus calme. Pastille au lieu du ticket, titre plus petit, bouton principal toujours visible,
+     un titre prêt à lancer sous le bouton. Rien de tout cela au-dessus de 760px. */
+  .now { display: none; }
+  @media (max-width: 760px) {
+    .hero { padding-block: 24px 32px; }
+    .hero .echo { display: none; }
+    .hero .sticker { position: static; display: inline-flex; align-items: center; width: auto; height: 26px; aspect-ratio: auto; transform: none; animation: none; rotate: none; margin: 0; padding: 0 11px; background: none; -webkit-mask: none; mask: none; border: 1px solid rgba(164, 238, 34, .45); border-radius: 13px; color: var(--lime); }
+    .hero .sticker > div { display: flex; align-items: center; }
+    .hero .sticker span { display: inline; font: 500 11px var(--mono); font-style: normal; letter-spacing: .1em; text-transform: uppercase; line-height: 1; }
+    .hero .sticker br, .hero .sticker small { display: none; }
+    .hero h1 { font-size: 40px; line-height: .95; margin-top: 12px; }
+    .hero .lead { font-size: 16px; margin-top: 12px; }
+    .hero .cta { flex-direction: column; align-items: stretch; gap: 0; margin-top: 20px; }
+    .hero .cta .pill-lime { min-height: 52px; border-radius: 14px; }
+    .hero .cta .pill-out { border: 0; min-height: 44px; justify-content: flex-start; padding: 0; margin-top: 4px; color: #e6e6e6; }
+    .now { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px; border-radius: 18px; background: var(--ink-2); border: 1px solid var(--line); color: var(--paper); text-decoration: none; position: relative; }
+    .now .cv { width: 64px; height: 64px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: linear-gradient(140deg, #3a3a3a, #1d1d1d); color: rgba(255, 255, 255, .55); font-family: var(--disp); font-style: italic; font-weight: 900; font-size: 28px; text-transform: uppercase; }
+    .now .cv img { width: 100%; height: 100%; object-fit: cover; }
+    .now .tx { flex: 1; min-width: 0; display: grid; gap: 2px; }
+    .now .tx .mono { color: var(--mute); font-size: 11px; }
+    .now .tx b { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .now .tx > span:last-child { color: var(--mute); font-size: 14px; }
+    .now .go { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--lime); color: var(--ink); }
+    .stats .big { min-height: 0; padding: 24px 24px 28px; gap: 8px; }
+    .stats .big .n { font-size: clamp(88px, 28vw, 120px); }
+    .tile { min-height: 120px; }
+  }
 }
 @keyframes pop { from { opacity: 0; transform: translateY(60%) skewY(6deg); } }
 @keyframes fade { from { opacity: 0; transform: translateY(16px); } }
