@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { SpotifyEmbed, spotifyUriFromEmbedUrl, type SpotifyEmbedHandle } from "@/components/player/spotify-embed";
+import { YouTubeEmbed, youtubeIdFromEmbedUrl } from "@/components/player/youtube-embed";
 import Link from "next/link";
 import type { Track } from "@/data/home-data";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
@@ -505,10 +506,11 @@ export function GlobalMusicPlayer({
   const external = isExternalTrack(track);
   const embedUrl = useMemo(() => (track && external ? getTrackEmbedUrl(track) : null), [external, track]);
   const spotifyUri = spotifyUriFromEmbedUrl(embedUrl);
+  const youtubeId = youtubeIdFromEmbedUrl(embedUrl);
   const spotifyRef = useRef<SpotifyEmbedHandle>(null);
   const [spotifyProgress, setSpotifyProgress] = useState({ position: 0, duration: 0 });
   const [previewEnded, setPreviewEnded] = useState(false);
-  useEffect(() => { setSpotifyProgress({ position: 0, duration: 0 }); setPreviewEnded(false); }, [spotifyUri]);
+  useEffect(() => { setSpotifyProgress({ position: 0, duration: 0 }); setPreviewEnded(false); }, [spotifyUri, youtubeId]);
   useEffect(() => { if (isPlaying) setPreviewEnded(false); }, [isPlaying]);
 
   useEffect(() => {
@@ -640,7 +642,8 @@ export function GlobalMusicPlayer({
   if (!track) return null;
 
   // Spotify tracks report their own progress through the embed; hosted audio uses the provider's.
-  const isSpotify = external && Boolean(spotifyUri);
+  // Spotify and YouTube embeds are both driven through their APIs and report their own progress.
+  const isSpotify = external && Boolean(spotifyUri || youtubeId);
   const shownProgress = isSpotify
     ? (spotifyProgress.duration ? (spotifyProgress.position / spotifyProgress.duration) * 100 : 0)
     : (Number.isFinite(progress) ? progress : 0);
@@ -654,7 +657,22 @@ export function GlobalMusicPlayer({
   const expandedControls = (withEmbed: boolean) => (
     <div className="space-y-4">
       {external ? (
-        withEmbed && spotifyUri ? (
+        withEmbed && youtubeId ? (
+          <div className={`overflow-hidden rounded-[1.25rem] border ${isDark ? "border-white/10 bg-black" : "border-stone-200 bg-white"}`}>
+            <YouTubeEmbed
+              ref={spotifyRef}
+              videoId={youtubeId}
+              playing={isPlaying}
+              onPlayingChange={(playing) => { if (playing !== isPlaying) onToggle(); }}
+              onProgress={(position, duration) => setSpotifyProgress({ position, duration })}
+              onEnded={() => {
+                if (repeat === "one") { spotifyRef.current?.restart(); return true; }
+                if (tracks.length > 1) { onNext(); return true; }
+                return false;
+              }}
+            />
+          </div>
+        ) : withEmbed && spotifyUri ? (
           <div>
             {/* Kept mounted after the preview ends so replay works; our own card replaces Spotify's upsell. */}
             <div className={previewEnded ? "h-0 overflow-hidden" : `overflow-hidden rounded-[1.25rem] border ${isDark ? "border-white/10 bg-black" : "border-stone-200 bg-white"}`}>
