@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import { SpotifyEmbed, spotifyUriFromEmbedUrl, type SpotifyEmbedHandle } from "@/components/player/spotify-embed";
 import Link from "next/link";
 import type { Track } from "@/data/home-data";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
@@ -503,6 +504,10 @@ export function GlobalMusicPlayer({
   // ── External embed ─────────────────────────────────────────────────────────
   const external = isExternalTrack(track);
   const embedUrl = useMemo(() => (track && external ? getTrackEmbedUrl(track) : null), [external, track]);
+  const spotifyUri = spotifyUriFromEmbedUrl(embedUrl);
+  const spotifyRef = useRef<SpotifyEmbedHandle>(null);
+  const [spotifyProgress, setSpotifyProgress] = useState({ position: 0, duration: 0 });
+  useEffect(() => { setSpotifyProgress({ position: 0, duration: 0 }); }, [spotifyUri]);
 
   useEffect(() => {
     if (!external || !embedUrl || !isPlaying) { setActiveEmbedUrl(null); return; }
@@ -632,12 +637,32 @@ export function GlobalMusicPlayer({
 
   if (!track) return null;
 
+  // Spotify tracks report their own progress through the embed; hosted audio uses the provider's.
+  const isSpotify = external && Boolean(spotifyUri);
+  const shownProgress = isSpotify
+    ? (spotifyProgress.duration ? (spotifyProgress.position / spotifyProgress.duration) * 100 : 0)
+    : (Number.isFinite(progress) ? progress : 0);
+  const handleSeek = (pct: number) => {
+    if (isSpotify) spotifyRef.current?.seek((pct / 100) * (spotifyProgress.duration / 1000));
+    else onSeek(pct);
+  };
+
   // ─── Shared expanded controls ──────────────────────────────────────────────
   // Rendered twice (mobile bar + desktop panel): only one copy gets the Spotify iframe, or two players fight over playback.
   const expandedControls = (withEmbed: boolean) => (
     <div className="space-y-4">
       {external ? (
-        activeEmbedUrl && withEmbed ? (
+        withEmbed && spotifyUri ? (
+          <div className={`overflow-hidden rounded-[1.5rem] border ${isDark ? "border-white/10 bg-black" : "border-stone-200 bg-white"}`}>
+            <SpotifyEmbed
+              ref={spotifyRef}
+              uri={spotifyUri}
+              playing={isPlaying}
+              onPlayingChange={(playing) => { if (playing !== isPlaying) onToggle(); }}
+              onProgress={(position, duration) => setSpotifyProgress({ position, duration })}
+            />
+          </div>
+        ) : activeEmbedUrl && withEmbed ? (
           <div className={`overflow-hidden rounded-[1.5rem] border ${isDark ? "border-white/10 bg-black" : "border-stone-200 bg-white"}`}>
             <iframe
               src={activeEmbedUrl}
@@ -668,15 +693,15 @@ export function GlobalMusicPlayer({
       {/* Waveform */}
       <div className="rounded-[1.4rem] px-2 py-1.5">
         <Waveform
-          progress={Number.isFinite(progress) ? progress : 0}
-          onSeek={onSeek}
+          progress={shownProgress}
+          onSeek={handleSeek}
           trackId={String(track.id)}
           isDark={isDark}
-          disabled={external}
+          disabled={external && !isSpotify}
         />
         <div className={`mt-1.5 flex justify-between text-[10px] font-medium ${t.muted}`}>
-          <span>{external ? "0:00" : fmt(currentTime)}</span>
-          <span>{external ? "--:--" : fmt(duration || 0)}</span>
+          <span>{isSpotify ? fmt(spotifyProgress.position / 1000) : external ? "0:00" : fmt(currentTime)}</span>
+          <span>{isSpotify ? (spotifyProgress.duration ? fmt(spotifyProgress.duration / 1000) : "--:--") : external ? "--:--" : fmt(duration || 0)}</span>
         </div>
       </div>
 
@@ -1119,11 +1144,11 @@ export function GlobalMusicPlayer({
 
               <div className={`overflow-hidden transition-[max-height,opacity,margin,transform] duration-500 ${mobileMode === "docked" ? "mt-2 max-h-10 translate-y-0 opacity-100" : "mt-0 max-h-0 -translate-y-2 opacity-0"}`}>
                 <Waveform
-                  progress={Number.isFinite(progress) ? progress : 0}
-                  onSeek={onSeek}
+                  progress={shownProgress}
+                  onSeek={handleSeek}
                   trackId={String(track.id)}
                   isDark={isDark}
-                  disabled={external}
+                  disabled={external && !isSpotify}
                   compact
                 />
               </div>
