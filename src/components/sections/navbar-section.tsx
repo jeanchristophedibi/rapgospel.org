@@ -269,7 +269,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
     { href: "/tracks", label: locale === "fr" ? "Titres" : "Tracks" },
     { href: "/artists", label: locale === "fr" ? "Artistes" : "Artists" },
     { href: "/playlists", label: "Playlists" },
-    { href: "/store", label: locale === "fr" ? "Boutique" : "Store" },
   ];
 
   const mobileQuickLinks: NavItem[] = navItems.slice(1, 5);

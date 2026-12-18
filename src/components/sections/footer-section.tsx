@@ -48,7 +48,6 @@ function FooterSectionView({ variant }: { variant: Theme }) {
             links: [
               { label: "Titres", href: "/tracks" },
               { label: "Playlists", href: "/playlists" },
-              { label: "Boutique", href: "/store" },
             ],
           },
           {
@@ -82,7 +81,6 @@ function FooterSectionView({ variant }: { variant: Theme }) {
             links: [
               { label: "Tracks", href: "/tracks" },
               { label: "Playlists", href: "/playlists" },
-              { label: "Store", href: "/store" },
             ],
           },
           {

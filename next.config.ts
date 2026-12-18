@@ -6,7 +6,13 @@ const nextConfig: NextConfig = {
   output: "standalone",
   async redirects() {
     return [
-      // Events, tickets and the beatstore are switched off for now.
+      // Events, tickets, the beatstore and the store are switched off for now.
+      { source: "/store", destination: "/", permanent: false },
+      { source: "/store/:path*", destination: "/", permanent: false },
+      { source: "/product_cart", destination: "/", permanent: false },
+      { source: "/checkout/:path*", destination: "/", permanent: false },
+      { source: "/:username/products", destination: "/", permanent: false },
+      { source: "/:username/products/:path*", destination: "/", permanent: false },
       { source: "/beatstore", destination: "/", permanent: false },
       { source: "/events", destination: "/", permanent: false },
       { source: "/events/:path*", destination: "/", permanent: false },

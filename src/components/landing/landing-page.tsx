@@ -128,7 +128,6 @@ export async function LandingPage() {
               <span className="mono" style={{ color: "var(--dim)" }}>Merch</span>
               <h2 className="disp rise" style={{ marginTop: 12 }}>Faith over fear</h2>
               <p>T-shirts oversize : le monogramme discret devant, le message dans le dos.</p>
-              <Link className="pill pill-ink" href="/store">Voir la boutique</Link>
             </div>
             <div>
               <div className="shot zoom"><Image src="/brand/merch.jpg" alt="Six t-shirts oversize blancs, noirs, gris et crème avec des messages comme Faith over fear" width={1280} height={853} /></div>
@@ -146,8 +145,8 @@ export async function LandingPage() {
             <ul className="feat">
               <li className="rise"><b>Mes morceaux</b><span>Un son, sa pochette, son message et son témoignage.</span></li>
               <li className="rise"><b>Mes playlists</b><span>Crée et partage tes sélections.</span></li>
-              <li className="rise"><b>Ma boutique</b><span>Musique, merch et services au même endroit.</span></li>
-              <li className="rise"><b>Mes ventes</b><span>Ce qui se vend et ce qui t&apos;est dû.</span></li>
+              <li className="rise"><b>Mon profil</b><span>Photo, bio, liens et réseaux au même endroit.</span></li>
+              <li className="rise"><b>Mes sorties</b><span>Albums, EP et singles, avec leurs pochettes.</span></li>
             </ul>
           </div>
         </section>
