@@ -31,7 +31,7 @@ export function AuthShell({
 }: AuthShellProps) {
   const { locale, setLocale, theme, setTheme } = usePreferences();
   const isDark = theme === "dark";
-  const logoSrc = isDark ? "/logo/logo-white.png" : "/logo/logo-black.png";
+  const logoSrc = isDark ? "/logo/logo-black.png" : "/logo/logo-white.png";
 
   return (
     <main className={isDark ? "min-h-screen bg-black text-white" : "min-h-screen bg-stone-100 text-stone-950"}>
