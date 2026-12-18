@@ -777,3 +777,8 @@ a:active {
   .rg-loader, .rg-loader-bar, .rg-loader-mark { animation: none; }
   .rg-loader-bar { height: 60%; }
 }
+
+/* Player: the new track's cover fades in when the track changes. */
+.rg-track-in { animation: rg-track-in 450ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes rg-track-in { from { opacity: 0; transform: scale(0.96); } }
+@media (prefers-reduced-motion: reduce) { .rg-track-in { animation: none; } }

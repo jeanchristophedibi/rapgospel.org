@@ -859,11 +859,12 @@ export function GlobalMusicPlayer({
         </p>
         <div className="mt-3 flex items-center gap-3">
           <ImageWithFallback
+        key={`cover-${track.id}`}
             src={track.cover_url.small}
             alt={track.title}
             width={44}
             height={44}
-            className={`h-11 w-11 shrink-0 rounded-xl object-cover ${isDark ? "border border-white/10" : "border border-stone-200"}`}
+            className={`rg-track-in h-11 w-11 shrink-0 rounded-xl object-cover ${isDark ? "border border-white/10" : "border border-stone-200"}`}
           />
           <div className="min-w-0 flex-1">
             <Link
@@ -953,11 +954,12 @@ export function GlobalMusicPlayer({
   const trackMeta = (size: "sm" | "md" = "md") => (
     <div className="flex items-center gap-3 min-w-0 flex-1">
       <ImageWithFallback
+        key={`cover-${track.id}`}
         src={size === "md" ? track.cover_url.medium : track.cover_url.small}
         alt={track.title}
         width={size === "md" ? 44 : 36}
         height={size === "md" ? 44 : 36}
-        className={`shrink-0 rounded-2xl object-cover ${isDark ? "border border-white/10" : "border border-stone-200"} ${size === "md" ? "h-11 w-11" : "h-9 w-9"}`}
+        className={`rg-track-in shrink-0 rounded-2xl object-cover ${isDark ? "border border-white/10" : "border border-stone-200"} ${size === "md" ? "h-11 w-11" : "h-9 w-9"}`}
       />
       <div className="min-w-0">
         <div className="flex items-center gap-2">
@@ -1024,11 +1026,12 @@ export function GlobalMusicPlayer({
       style={style}
     >
       <ImageWithFallback
+        key={`cover-${track.id}`}
         src={track.cover_url.small}
         alt={track.title}
         width={40}
         height={40}
-        className={`h-10 w-10 shrink-0 rounded-[1.25rem] object-cover ${isDark ? "border border-white/10" : "border border-stone-200"}`}
+        className={`rg-track-in h-10 w-10 shrink-0 rounded-[1.25rem] object-cover ${isDark ? "border border-white/10" : "border border-stone-200"}`}
       />
       <div className="min-w-0 flex-1 pl-1 pr-1">
         <div className="flex items-center gap-2">
@@ -1232,11 +1235,12 @@ export function GlobalMusicPlayer({
           {/* Cover art hero */}
           <div className="relative shrink-0 overflow-hidden" style={{ height: 180, borderRadius: "2rem 2rem 0 0" }}>
             <ImageWithFallback
+        key={`cover-${track.id}`}
               src={track.cover_url.medium}
               alt={track.title}
               width={448}
               height={180}
-              className={`h-full w-full object-cover ${isPlaying ? "animate-[rg-hero-image-drift_9s_ease-in-out_infinite_alternate]" : ""}`}
+              className={`rg-track-in h-full w-full object-cover ${isPlaying ? "animate-[rg-hero-image-drift_9s_ease-in-out_infinite_alternate]" : ""}`}
             />
             <div
               className="absolute inset-0"
