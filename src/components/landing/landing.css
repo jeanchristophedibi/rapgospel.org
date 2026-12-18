@@ -174,10 +174,6 @@
 
   @media (prefers-reduced-motion: no-preference) { .pill, .play, .tl a, .names a { transition: background .15s, color .15s, border-color .15s; } }
 
-  /* Barre de progression façon stories */
-  .story-bar { display: flex; gap: 6px; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); max-width: 1120px; margin-inline: auto; }
-  .story-bar i { flex: 1; height: 3px; border-radius: 2px; background: #3a3a3a; overflow: hidden; position: relative; }
-  .story-bar i::after { content: ""; position: absolute; inset: 0; background: var(--lime); transform-origin: left; transform: scaleX(var(--p, 0)); }
 
   /* Mouvement : entrée du titre, puis animations pilotées par le défilement */
   @media (prefers-reduced-motion: no-preference) {

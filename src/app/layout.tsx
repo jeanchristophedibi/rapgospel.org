@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { Host_Grotesk } from "next/font/google";
+import { Archivo, Geist_Mono, Inter } from "next/font/google";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { UpcomingEventsPopup } from "@/components/events/upcoming-events-popup";
 import { InAppNotificationProvider } from "@/components/notifications/in-app-notification-provider";
@@ -12,10 +12,9 @@ import { ScrollRevealProvider } from "@/components/ui/scroll-reveal-provider";
 import { getPreferenceDefaults } from "@/lib/preferences";
 import "./globals.css";
 
-const hostGrotesk = Host_Grotesk({
-  variable: "--font-host-grotesk",
-  subsets: ["latin"],
-});
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], style: ["normal", "italic"], axes: ["wdth"] });
 
 export const metadata: Metadata = {
   title: "rapgospel.org",
@@ -42,7 +41,7 @@ export default async function RootLayout({
       translate="no"
       suppressHydrationWarning
     >
-      <body className={`${hostGrotesk.variable} notranslate antialiased`} translate="no">
+      <body className={`${inter.variable} ${geistMono.variable} ${archivo.variable} notranslate antialiased`} translate="no">
         <PreferencesProvider
           defaultLocale={defaults.locale}
           defaultTheme={defaults.theme}

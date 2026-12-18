@@ -72,7 +72,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: var(--font-host-grotesk);
+  --font-sans: var(--font-inter);
   --color-brand-200: #dcf9a6;
   --color-brand-300: #c8f571;
   --color-brand-400: #B8F44A;
@@ -95,7 +95,7 @@ body {
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-host-grotesk), sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   padding-bottom: calc(var(--rg-player-offset-mobile, 5rem) + env(safe-area-inset-bottom));
   padding-left: 0;
   padding-right: 0;
@@ -746,3 +746,10 @@ a:active {
    Unlayered on purpose so it wins over Tailwind's text-white utilities on the same element. */
 .bg-brand-500, .bg-brand-600, .bg-brand-700, .hover\:bg-brand-700:hover { color: #141414; }
 .text-brand-500, .text-brand-600, .text-brand-700, .hover\:text-brand-700:hover { color: var(--brand-text); }
+
+/* Site-wide brand pass for the inner pages (the home page styles itself under .lp).
+   Unlayered on purpose so it wins over the per-page Tailwind utilities. */
+:where(h1, h2):not(.lp *) { font-family: var(--font-archivo), "Arial Black", sans-serif; font-style: italic; font-weight: 900; font-stretch: 112%; font-variation-settings: "wdth" 112; text-transform: uppercase; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.dark :is(.bg-black, .bg-zinc-950, .bg-stone-950, .bg-neutral-950):not(.lp *) { background-color: #141414; }
+.dark :is(a, button).bg-white:not(.lp *) { background-color: #A4EE22; color: #141414; }
+.dark :is(a, button).bg-white:not(.lp *):hover { background-color: #B8F44A; }
