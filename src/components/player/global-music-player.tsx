@@ -440,8 +440,9 @@ export function GlobalMusicPlayer({
   const deskDragOffset = useRef<FloatingPosition>({ x: 0, y: 0 });
   const deskMoved = useRef(false);
 
-  // ── Swipe refs (mobile) ────────────────────────────────────────────────────
-  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  // ── Phone puck: tap = play/pause, long press = open the card ──────────────
+  const puckTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const puckLongPressed = useRef(false);
 
   // ── Persist / restore ─────────────────────────────────────────────────────
   useEffect(() => {
@@ -476,8 +477,8 @@ export function GlobalMusicPlayer({
     // CSS offset hooks (same as before)
     document.documentElement.style.setProperty(
       "--rg-player-offset-mobile",
-      // room for the mini player above the tab bar; nothing when no track is loaded
-      !track || !engaged ? "0rem" : mobileMode === "expanded" ? "8.25rem" : "4.75rem"
+      // end-of-page room for the floating puck; nothing until something has played
+      !track || !engaged ? "0rem" : "4rem"
     );
     document.documentElement.style.setProperty("--rg-player-offset-desktop", desktopCollapsed ? "1.5rem" : "7rem");
   }, [desktopCollapsed, desktopMoved, desktopPos, miniPos, mobileMode, shuffle, repeat, track, engaged]);
@@ -590,27 +591,15 @@ export function GlobalMusicPlayer({
     window.addEventListener("pointerup", onUp, { once: true });
   };
 
-  // ── Swipe gestures (mobile docked bar) ────────────────────────────────────
-  const handleSwipeTouchStart = (e: React.TouchEvent) => {
-    swipeStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  const puckDown = () => {
+    puckLongPressed.current = false;
+    puckTimer.current = setTimeout(() => {
+      puckLongPressed.current = true;
+      navigator.vibrate?.(10);
+      setMobileMode("expanded");
+    }, 450);
   };
-  const handleSwipeTouchEnd = (e: React.TouchEvent) => {
-    if (!swipeStart.current) return;
-    const dx = e.changedTouches[0].clientX - swipeStart.current.x;
-    const dy = e.changedTouches[0].clientY - swipeStart.current.y;
-    swipeStart.current = null;
-    const absX = Math.abs(dx), absY = Math.abs(dy);
-    if (absX < 10 && absY < 10) return;
-    if (absX > absY) {
-      // horizontal → prev / next
-      if (dx < -40) onNext();
-      else if (dx > 40) onPrev();
-    } else {
-      // vertical
-      if (dy < -40 && mobileMode !== "expanded") setMobileMode("expanded");
-      if (dy > 40 && mobileMode === "expanded") setMobileMode("docked");
-    }
-  };
+  const puckUp = () => { if (puckTimer.current) clearTimeout(puckTimer.current); };
 
   // ── Helpers ────────────────────────────────────────────────────────────────
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -656,8 +645,8 @@ export function GlobalMusicPlayer({
 
   // ─── Shared expanded controls ──────────────────────────────────────────────
   // Rendered twice (mobile bar + desktop panel): only one copy gets the Spotify iframe, or two players fight over playback.
-  const expandedControls = (withEmbed: boolean) => (
-    <div className="space-y-4">
+  const embedBlock = (withEmbed: boolean) => (
+    <>
       {external ? (
         withEmbed && youtubeId ? (
           <div className={`overflow-hidden rounded-[1.25rem] border ${isDark ? "border-white/10 bg-black" : "border-stone-200 bg-white"}`}>
@@ -746,6 +735,12 @@ export function GlobalMusicPlayer({
           </div>
         )
       ) : null}
+    </>
+  );
+
+  const expandedControls = (withEmbed: boolean) => (
+    <div className="space-y-4">
+      {embedBlock(withEmbed)}
 
       {/* Waveform */}
       <div className="rounded-[1.4rem] px-2 py-1.5">
@@ -1116,99 +1111,85 @@ export function GlobalMusicPlayer({
             },
       })}
 
-      {/* ── Mobile bottom bar ───────────────────────────────────────────────── */}
+      {/* ── Phone: floating puck + card (md:hidden) ─────────────────────────── */}
       {engaged ? (
-        <div
-          onTouchStart={handleSwipeTouchStart}
-          onTouchEnd={handleSwipeTouchEnd}
-          className="fixed inset-x-0 bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom))] z-50 md:hidden"
-        >
-          <div className="mx-auto max-w-7xl px-2 pb-2 pt-1 sm:px-6">
+        <div className="md:hidden">
+          {mobileMode === "expanded" ? (
             <div
-              className={`relative overflow-hidden ${mobileMode === "docked" ? "px-2 py-2" : "px-3 py-3"} transition-[border-radius,box-shadow,transform] duration-500 ${t.panelBg} ${isDark ? "text-white shadow-2xl shadow-black/30" : "text-stone-950 shadow-2xl shadow-stone-300/35"} ${mobileMode === "expanded" ? "scale-100 shadow-[0_26px_80px_rgba(0,0,0,0.32)]" : "scale-[0.985]"}`}
-              style={{ borderRadius: mobileMode === "docked" ? "1rem" : "1.75rem" }}
-            >
-              {mobileMode === "docked" ? (
-                <div
-                  aria-hidden="true"
-                  className="absolute bottom-0 left-0 h-[2px] bg-brand-500 transition-[width] duration-300"
-                  style={{ width: `${Math.min(100, Math.max(0, shownProgress))}%` }}
-                />
-              ) : null}
+              aria-hidden="true"
+              onClick={() => setMobileMode("docked")}
+              className="fixed inset-0 z-40 bg-black/55"
+            />
+          ) : null}
 
-              {mobileMode === "docked" ? (
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => { setQueueOpen(false); setMobileMode("expanded"); }}
-                    aria-label={locale === "fr" ? "Ouvrir le lecteur" : "Open the player"}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left"
-                  >
-                    <ImageWithFallback
-                      key={`cover-${track.id}`}
-                      src={track.cover_url.medium}
-                      alt=""
-                      width={44}
-                      height={44}
-                      className={`rg-track-in h-11 w-11 shrink-0 rounded-xl object-cover ${isDark ? "border border-white/10" : "border border-stone-200"}`}
-                    />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold">{track.title}</span>
-                      <span className={`block truncate text-xs ${t.muted}`}>{track.user.full_name || track.user.username}</span>
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onToggle}
-                    aria-label={isPlaying ? (locale === "fr" ? "Pause" : "Pause") : (locale === "fr" ? "Lecture" : "Play")}
-                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${t.subtleBtn}`}
-                  >
-                    {isPlaying ? <IconPause /> : <IconPlay />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onNext}
-                    aria-label={locale === "fr" ? "Titre suivant" : "Next track"}
-                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${t.subtleBtn}`}
-                  >
-                    <IconNext />
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-3">
-                  {trackMeta("md")}
-
-                  <button
-                    type="button"
-                    onClick={() => setQueueOpen((v) => !v)}
-                    className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${t.subtleBtn}`}
-                    aria-label={queueOpen ? "Close queue" : "Open queue"}
-                  >
-                    <IconQueue />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => { setQueueOpen(false); setMobileMode("docked"); }}
-                    className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${t.subtleBtn}`}
-                    aria-label={locale === "fr" ? "Réduire le lecteur" : "Minimize the player"}
-                  >
-                    <IconChevronDown />
-                  </button>
-                </div>
-              )}
-
-              <div className={`overflow-hidden transition-[max-height,opacity,margin,transform] duration-500 ${mobileMode === "expanded" ? "mt-4 max-h-[26rem] translate-y-0 opacity-100" : "mt-0 max-h-0 translate-y-2 opacity-0"}`}>
-                {expandedControls(!isDesktop)}
+          {/* Card stays mounted when closed: the Spotify/YouTube iframe keeps playing. */}
+          <div
+            role="dialog"
+            aria-label={locale === "fr" ? "Lecteur" : "Player"}
+            className={`fixed inset-x-3 bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+5.25rem)] z-50 overflow-hidden rounded-[1.25rem] transition-[max-height,opacity] duration-300 ${t.panelBg} ${isDark ? "text-white" : "text-stone-950"} ${mobileMode === "expanded" ? "max-h-[32rem] opacity-100 shadow-2xl shadow-black/50" : "pointer-events-none max-h-0 border-transparent opacity-0"}`}
+          >
+            <div className="space-y-3 p-3">
+              <div className="flex items-center gap-3">
+                {trackMeta("md")}
               </div>
-
-              <div className={`overflow-hidden transition-[max-height,opacity,margin,transform] duration-500 ${queueOpen && mobileMode === "expanded" ? "mt-3 max-h-[34rem] translate-y-0 opacity-100" : "mt-0 max-h-0 translate-y-2 opacity-0"}`}>
-                <div className={`rounded-[1.6rem] border ${isDark ? "border-white/10 bg-black" : "border-stone-200 bg-white"}`}>
-                  {queuePanel}
-                </div>
+              {embedBlock(!isDesktop)}
+              <div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={0.1}
+                  value={Math.min(100, Math.max(0, shownProgress))}
+                  disabled={external && !isSpotify}
+                  onChange={(e) => handleSeek(Number(e.target.value))}
+                  aria-label={locale === "fr" ? "Progression" : "Progress"}
+                  className={`rg-range rg-player-range h-5 w-full ${external && !isSpotify ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}
+                  style={{ ["--rg-range-fill" as string]: `${Math.min(100, Math.max(0, shownProgress))}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-center gap-6">
+                <TransportBtn onClick={onPrev} label={locale === "fr" ? "Titre précédent" : "Previous"} isDark={isDark}><IconPrev /></TransportBtn>
+                <TransportBtn onClick={onToggle} label={isPlaying ? "Pause" : "Play"} large primary isDark={isDark}>
+                  {isPlaying ? <IconPause /> : <IconPlay />}
+                </TransportBtn>
+                <TransportBtn onClick={onNext} label={locale === "fr" ? "Titre suivant" : "Next"} isDark={isDark}><IconNext /></TransportBtn>
               </div>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => { if (!puckLongPressed.current) onToggle(); }}
+            onPointerDown={puckDown}
+            onPointerUp={puckUp}
+            onPointerCancel={puckUp}
+            onPointerLeave={puckUp}
+            onContextMenu={(e) => { e.preventDefault(); setMobileMode("expanded"); }}
+            onKeyDown={(e) => { if (e.key === "ArrowUp") setMobileMode("expanded"); }}
+            aria-label={`${isPlaying ? "Pause" : "Play"} · ${track.title}`}
+            className="fixed right-3 bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+0.75rem)] z-50 h-[60px] w-[60px] select-none rounded-full shadow-xl shadow-black/50 [-webkit-touch-callout:none]"
+          >
+            <ImageWithFallback
+              key={`cover-${track.id}`}
+              src={track.cover_url.small}
+              alt=""
+              width={50}
+              height={50}
+              className={`rg-track-in absolute inset-[5px] h-[50px] w-[50px] rounded-full object-cover ${isPlaying ? "animate-[spin_12s_linear_infinite]" : ""}`}
+            />
+            <svg viewBox="0 0 60 60" className="absolute inset-0 -rotate-90" aria-hidden="true">
+              <circle cx="30" cy="30" r="28" fill="none" strokeWidth="3" className={isDark ? "stroke-white/20" : "stroke-stone-300"} />
+              <circle
+                cx="30" cy="30" r="28" fill="none" strokeWidth="3" strokeLinecap="round"
+                className="stroke-brand-500 transition-[stroke-dashoffset] duration-300"
+                strokeDasharray={2 * Math.PI * 28}
+                strokeDashoffset={2 * Math.PI * 28 * (1 - Math.min(100, Math.max(0, shownProgress)) / 100)}
+              />
+            </svg>
+            <span className="absolute -right-0.5 -top-0.5 grid h-5 w-5 place-items-center rounded-full bg-brand-500 text-black [&_svg]:h-3 [&_svg]:w-3">
+              {isPlaying ? <IconPause /> : <IconPlay />}
+            </span>
+          </button>
         </div>
       ) : null}
 
