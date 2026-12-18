@@ -84,6 +84,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "rapgospel-api.ddev.site",
       },
+      {
+        protocol: "https",
+        hostname: "hub.rapgospel.org",
+      },
     ],
   },
 };
