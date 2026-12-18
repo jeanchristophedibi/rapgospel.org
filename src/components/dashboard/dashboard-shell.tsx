@@ -229,7 +229,6 @@ export function DashboardShell({
           { label: copy.store, href: storeHref, icon: <StoreIcon /> },
           ...(dashboardProfile === "artist" ? [{ label: copy.projects, href: "/dashboard/projects", icon: <ProjectsIcon /> }] : []),
           { label: copy.tracks, href: "/dashboard/tracks", icon: <TracksIcon /> },
-          { label: copy.events, href: "/dashboard/events", icon: <EventsIcon /> },
           { label: copy.following, href: "/dashboard/following", icon: <FollowingIcon /> },
           ...(dashboardProfile === "artist" ? [{ label: copy.followers, href: "/dashboard/followers", icon: <FollowersIcon /> }] : []),
           { label: copy.sales, href: "/dashboard/sales", icon: <SalesIcon /> },

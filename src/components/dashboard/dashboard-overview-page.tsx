@@ -340,8 +340,8 @@ export function DashboardOverviewPage({
   const muted = isDark ? "text-zinc-400" : "text-stone-500";
   const mutedSm = isDark ? "text-zinc-500" : "text-stone-400";
   const activeMode = copy.modes[dashboardProfile];
-  const primaryLink = dashboardProfile === "artist" ? "/tracks/new" : dashboardProfile === "organizer" ? "/events/new" : "/tracks";
-  const secondaryLink = dashboardProfile === "artist" ? "/tracks" : "/events";
+  const primaryLink = dashboardProfile === "artist" ? "/tracks/new" : "/tracks";
+  const secondaryLink = "/tracks";
   const primaryItems = savedTracks;
   const secondaryItems = savedEvents;
   const playlistItems = savedPlaylists;
@@ -384,19 +384,6 @@ export function DashboardOverviewPage({
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
           <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
           <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-        </svg>
-      ),
-    },
-    {
-      href: "/events/new",
-      label: locale === "fr" ? "Créer un événement" : "Create an event",
-      sub: locale === "fr" ? "Concert, live, conférence" : "Concert, live, conference",
-      allowedRoles: ["artist", "event_organizer", "admin"],
-      allowedProfiles: ["organizer", "artist"] as DashboardProfile[],
-      icon: (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-          <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" />
-          <path d="M12 14v4M10 16h4" />
         </svg>
       ),
     },

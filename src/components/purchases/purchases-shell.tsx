@@ -10,7 +10,6 @@ import { FooterSection } from "@/components/sections/footer-section";
 const tabs = [
   { label: "All", labelFr: "Tout", href: "/dashboard/purchases" },
   { label: "Music", labelFr: "Musique", href: "/dashboard/purchases/music" },
-  { label: "Tickets", labelFr: "Billets", href: "/dashboard/purchases/tickets" },
   { label: "Products", labelFr: "Produits", href: "/dashboard/purchases/products" },
 ];
 

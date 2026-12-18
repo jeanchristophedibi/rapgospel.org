@@ -13,15 +13,6 @@ export const mockTracks = [
 
 export const mockArtists = ["Golden 2KSI", "Mschimea", "Kanael", "Doxa", "Atamar", "Holydav", "Othaka", "Divine Troupe", "SEISHIN"];
 
-export const mockEvent = {
-  slug: "rf6-abidjan-session",
-  title: "RF6 Republic Festival Abidjan",
-  city: "Abidjan",
-  venue: "Palais de la Culture",
-  description: "Festival gospel urbain avec panels, networking et concert autour de la jeunesse, de la foi et de la culture.",
-  highlights: ["Panels", "Networking", "Concert"],
-  ticket: "Pass Standard · 15 USD",
-};
 
 export const mockPlaylists = [
   { title: "RapGospel Starter Playlist", description: "Entre gospel urbain, foi et culture." },

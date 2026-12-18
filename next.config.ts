@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   output: "standalone",
   async redirects() {
     return [
+      // Events and tickets are switched off for now.
+      { source: "/events", destination: "/", permanent: false },
+      { source: "/events/:path*", destination: "/", permanent: false },
       { source: "/purchases", destination: `${DASHBOARD_URL}/purchases`, permanent: false },
       { source: "/purchases/:path*", destination: `${DASHBOARD_URL}/purchases/:path*`, permanent: false },
       { source: "/store/new", destination: `${DASHBOARD_URL}/store/new`, permanent: false },

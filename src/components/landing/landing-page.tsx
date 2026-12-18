@@ -24,7 +24,7 @@ function Orbit() {
 }
 
 export async function LandingPage() {
-  const { tracks: allTracks, artists, event, playlists, counts } = await getLandingData();
+  const { tracks: allTracks, artists, playlists, counts } = await getLandingData();
   const tracks = allTracks.slice(1);
   return (
     <div className={`lp ${inter.variable} ${geistMono.variable} ${archivo.variable}`}>
@@ -37,7 +37,6 @@ export async function LandingPage() {
           <nav className="nav" aria-label="Navigation principale">
             <Link href="/tracks">Écouter</Link>
             <Link href="/artists">La scène</Link>
-            <Link href="/events">Événements</Link>
             <Link href="/store">Merch</Link>
           </nav>
           <Link className="pill pill-lime" href="/dashboard">Espace artiste</Link>
@@ -72,8 +71,7 @@ export async function LandingPage() {
               <div className="tiles">
                 <div className="tile rise"><span>Artistes sur la scène</span><b data-count={counts.artists}>{counts.artists}</b></div>
                 <div className="tile rise"><span>Playlists à suivre</span><b data-count={counts.playlists}>{counts.playlists}</b></div>
-                <div className="tile rise"><span>Festival à venir</span><b>1</b></div>
-                <div className="tile rise"><span>Designs de t-shirts</span><b data-count={6}>6</b></div>
+                                <div className="tile rise wide"><span>Designs de t-shirts</span><b data-count={6}>6</b></div>
               </div>
             </div>
           </div>
@@ -116,7 +114,7 @@ export async function LandingPage() {
             <div className="roles">
               <div className="role hi rise"><span className="mono">Rappeurs</span><div><h3 className="disp">Ta musique, ton message</h3><p>Publie tes sons, raconte l&apos;histoire derrière chaque titre.</p></div></div>
               <div className="role rise"><span className="mono lime">Beatmakers</span><div><h3 className="disp">Le beatstore</h3><p>Vends tes prods aux artistes de la scène.</p></div></div>
-              <div className="role rise"><span className="mono lime">Églises et collectifs</span><div><h3 className="disp">Tes événements</h3><p>Publie un concert, vends des billets, accueille.</p></div></div>
+              <div className="role rise"><span className="mono lime">Labels</span><div><h3 className="disp">Ton catalogue</h3><p>Rassemble tes artistes et leurs sorties.</p></div></div>
             </div>
             <ul className="names" aria-label="Artistes">
               {artists.map((a) => <li key={a.name}><Link href={a.username ? `/artists/${a.username}` : "/artists"}>{a.name}</Link></li>)}
@@ -124,21 +122,9 @@ export async function LandingPage() {
           </div>
         </section>
 
-        <section className="sec event" id="evenements">
+        <section className="sec" id="playlists">
           <div className="wrap">
-            <article className="ticket-card tilt">
-              <span className="echo dark" aria-hidden="true">{event.title.split(" ")[0]}</span>
-              <div>
-                <span className="mono">{[event.venue, event.city].filter(Boolean).join(" · ")}</span>
-                <h2 className="disp rise" style={{ marginTop: 12 }}>{event.title}</h2>
-                <p className="meta">{event.description.length > 220 ? `${event.description.slice(0, 220)}…` : event.description}</p>
-                {event.highlights.length > 0 && <div className="chips">{event.highlights.map((h) => <span key={h}>{h}</span>)}</div>}
-              </div>
-              <div className="bubble">
-                {event.ticket ? <><span className="mono" style={{ color: "var(--mute)" }}>{event.ticket.split(" · ")[0]}</span><b>{event.ticket.split(" · ")[1]}</b></> : <span className="mono" style={{ color: "var(--mute)" }}>Billets</span>}
-                <Link className="pill pill-lime" href={`/events/${event.slug}`}>Réserver</Link>
-              </div>
-            </article>
+            <h2 className="disp rise">Les <span className="lime">playlists</span></h2>
             <ul className="pl" aria-label="Playlists">
               {playlists.map((p) => <li key={p.title} className="rise"><b>{p.title}</b><span>{p.description}</span></li>)}
             </ul>
@@ -168,7 +154,7 @@ export async function LandingPage() {
             <div className="cta"><Link className="pill pill-lime" href="/dashboard">Ouvrir mon espace artiste</Link></div>
             <ul className="feat">
               <li className="rise"><b>Mes morceaux</b><span>Un son, sa pochette, son message et son témoignage.</span></li>
-              <li className="rise"><b>Mes événements</b><span>Crée, publie, vends des billets.</span></li>
+              <li className="rise"><b>Mes playlists</b><span>Crée et partage tes sélections.</span></li>
               <li className="rise"><b>Ma boutique</b><span>Musique, merch et services au même endroit.</span></li>
               <li className="rise"><b>Mes ventes</b><span>Ce qui se vend et ce qui t&apos;est dû.</span></li>
             </ul>

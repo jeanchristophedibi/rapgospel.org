@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Archivo, Geist_Mono, Inter } from "next/font/google";
 import { AuthProvider } from "@/components/auth/auth-provider";
-import { UpcomingEventsPopup } from "@/components/events/upcoming-events-popup";
 import { InAppNotificationProvider } from "@/components/notifications/in-app-notification-provider";
 import { PlayerProvider } from "@/components/player/player-provider";
 import { PreferencesProvider } from "@/components/ui/preferences-provider";
@@ -53,7 +52,6 @@ export default async function RootLayout({
                 <PlayerProvider>
                   <RouteTransitionFeedback />
                   {children}
-                  <UpcomingEventsPopup />
                 </PlayerProvider>
               </InAppNotificationProvider>
             </AuthProvider>

@@ -263,7 +263,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
     { href: "/tracks", label: locale === "fr" ? "Titres" : "Tracks" },
     { href: "/artists", label: locale === "fr" ? "Artistes" : "Artists" },
     { href: "/playlists", label: "Playlists" },
-    { href: "/events", label: locale === "fr" ? "Evenements" : "Events" },
     { href: "/store", label: locale === "fr" ? "Boutique" : "Store" },
     { href: "/beatstore", label: "Beatstore" },
   ];

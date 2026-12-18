@@ -336,23 +336,7 @@ export function ArtistDetailPage({ username }: { username: string }) {
                 </div>
               </section>
 
-              <section className={isDark ? "rounded-[1.5rem] border border-white/10 bg-zinc-950/85 p-5 sm:rounded-[2rem] sm:p-6" : "rounded-[1.5rem] border border-stone-300 bg-white p-5 sm:rounded-[2rem] sm:p-6"}>
-                <h3 className="text-lg font-semibold">{copy.events}</h3>
-                <div className="mt-4 space-y-3">
-                  {artist.events.length > 0 ? artist.events.map((event) => (
-                    <Link key={event.id} href={`/events/${event.slug}`} className={isDark ? "block rounded-xl border border-white/10 bg-black/35 p-4 transition hover:border-white/20" : "block rounded-xl border border-stone-300 bg-stone-50 p-4 transition hover:border-stone-500"}>
-                      <p className="text-sm font-semibold">{event.title}</p>
-                      <p className={isDark ? "mt-2 text-xs text-zinc-400" : "mt-2 text-xs text-stone-600"}>
-                        {new Date(event.event_start).toLocaleDateString(dateLocale, { month: "short", day: "numeric", year: "numeric" })}
-                      </p>
-                    </Link>
-                  )) : (
-                    <div className={isDark ? "rounded-xl border border-dashed border-white/10 bg-black/35 p-4 text-sm text-zinc-400" : "rounded-xl border border-dashed border-stone-300 bg-stone-50 p-4 text-sm text-stone-600"}>
-                      {copy.noEvents}
-                    </div>
-                  )}
-                </div>
-              </section>
+              {/* Events are switched off for now. */}
 
               <section className={isDark ? "rounded-[1.5rem] border border-white/10 bg-zinc-950/85 p-5 sm:rounded-[2rem] sm:p-6" : "rounded-[1.5rem] border border-stone-300 bg-white p-5 sm:rounded-[2rem] sm:p-6"}>
                 <h3 className="text-lg font-semibold">{copy.releases}</h3>
