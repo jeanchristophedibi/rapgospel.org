@@ -276,6 +276,8 @@ export function mapTrackListItem(value: unknown): TrackListItem {
     playback_mode: normalizeTrackPlaybackMode(item.playback_mode),
     redirect_url: typeof item.redirect_url === "string" ? item.redirect_url : "",
     external_links: mapExternalTrackLinks(item.external_links),
+    duration: typeof item.duration === "number" ? item.duration : null,
+    release_title: typeof item.release_title === "string" ? item.release_title : undefined,
     cover_url: normalizeCover(item.cover_url),
     user: {
       ...user,
@@ -308,6 +310,8 @@ export function mapTrackDetailItem(value: unknown): TrackDetailItem {
     playback_mode: normalizeTrackPlaybackMode(item.playback_mode),
     redirect_url: typeof item.redirect_url === "string" ? item.redirect_url : "",
     external_links: mapExternalTrackLinks(item.external_links),
+    duration: typeof item.duration === "number" ? item.duration : null,
+    release_title: typeof item.release_title === "string" ? item.release_title : undefined,
     cover_url: normalizeCover(item.cover_url),
     user,
     kind,

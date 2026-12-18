@@ -1,9 +1,7 @@
-import { TracksGenrePage } from "@/components/tracks/tracks-genre-page";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
+// Genres are now filters on /tracks.
 export default async function Page({ params }: { params: Promise<{ tag: string }> }) {
   const { tag } = await params;
-
-  return <TracksGenrePage tag={tag} />;
+  redirect(`/tracks?tag=${encodeURIComponent(tag)}`);
 }

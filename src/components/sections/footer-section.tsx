@@ -29,147 +29,69 @@ function FooterSectionView({ variant }: { variant: Theme }) {
   const isDark = variant === "dark";
   const logoSrc = isDark ? "/brand/mark-light.png" : "/brand/mark-dark.png";
   const border = isDark ? "border-white/10" : "border-stone-200";
-  const mutedText = isDark ? "text-zinc-400" : "text-stone-500";
-  const bodyText = isDark ? "text-zinc-300" : "text-stone-700";
-  const surface = isDark ? "bg-zinc-950 text-white" : "bg-white text-stone-950";
-  const card = isDark ? "border-white/10 bg-white/[0.03]" : "border-stone-200 bg-stone-50";
-  const linkClass = isDark ? "inline-block py-2.5 text-sm text-zinc-300 transition hover:text-white" : "inline-block py-2.5 text-sm text-stone-700 transition hover:text-stone-950";
-  const headingClass = isDark ? "text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400" : "text-xs font-semibold uppercase tracking-[0.18em] text-stone-500";
+  const muted = isDark ? "text-zinc-400" : "text-stone-600";
+  const surface = isDark ? "bg-[#141414] text-white" : "bg-stone-100 text-stone-950";
+  const linkClass = `inline-flex min-h-9 items-center text-sm transition ${isDark ? "text-zinc-300 hover:text-white" : "text-stone-700 hover:text-stone-950"}`;
+  const ghost = isDark ? "border-white/15 text-zinc-300 hover:border-white/40 hover:text-white" : "border-stone-300 text-stone-700 hover:border-stone-600 hover:text-stone-950";
   const copy = locale === "fr"
     ? {
-        description: "RapGospel Web reste centre sur l'écoute, les artistes, les sorties et les événements. Le licensing de beats vit maintenant dans une expérience beatstore dédiée.",
-        discoverBeatstore: "Découvrir le beatstore",
+        tagline: ["Le rap qui porte la", "foi."],
         listenNow: "Écouter maintenant",
-        copyright: "Tous droits reserves.",
-        privacy: "Confidentialite",
+        copyright: "Abidjan",
         columns: [
-          {
-            heading: "Ecoute",
-            links: [
-              { label: "Titres", href: "/tracks" },
-              { label: "Playlists", href: "/playlists" },
-            ],
-          },
-          {
-            heading: "Artistes",
-            links: [
-              { label: "Tous les artistes", href: "/artists" },
-              { label: "Sorties", href: "/releases" },
-              { label: "Dashboard", href: "/dashboard" },
-            ],
-          },
-          {
-            heading: "Plateforme",
-            links: [
-              { label: "A propos", href: "/about" },
-              { label: "API", href: "/api-docs" },
-              { label: "Contact", href: "/contact" },
-              { label: "Confidentialite", href: "/privacy" },
-            ],
-          },
+          { heading: "Écouter", links: [{ label: "Titres", href: "/tracks" }, { label: "Artistes", href: "/artists" }, { label: "Playlists", href: "/playlists" }, { label: "Recherche", href: "/search" }] },
+          { heading: "Artistes", links: [{ label: "Sorties", href: "/releases" }, { label: "Proposer un artiste", href: "/artists/recommend" }, { label: "Espace artiste", href: "/dashboard" }] },
+          { heading: "Infos", links: [{ label: "Contact", href: "/contact" }, { label: "Confidentialité", href: "/privacy" }, { label: "Conditions", href: "/terms_and_conditions" }, { label: "Cookies", href: "/cookies" }] },
         ],
       }
     : {
-        description: "RapGospel Web stays focused on listening, artists, releases and events. Beat licensing now lives in a dedicated beatstore experience.",
-        discoverBeatstore: "Discover the beatstore",
+        tagline: ["Rap that carries", "faith."],
         listenNow: "Listen now",
-        copyright: "All rights reserved.",
-        privacy: "Privacy",
+        copyright: "Abidjan",
         columns: [
-          {
-            heading: "Listen",
-            links: [
-              { label: "Tracks", href: "/tracks" },
-              { label: "Playlists", href: "/playlists" },
-            ],
-          },
-          {
-            heading: "Artists",
-            links: [
-              { label: "All artists", href: "/artists" },
-              { label: "Releases", href: "/releases" },
-              { label: "Dashboard", href: "/dashboard" },
-            ],
-          },
-          {
-            heading: "Platform",
-            links: [
-              { label: "About", href: "/about" },
-              { label: "API", href: "/api-docs" },
-              { label: "Contact", href: "/contact" },
-              { label: "Privacy", href: "/privacy" },
-            ],
-          },
+          { heading: "Listen", links: [{ label: "Tracks", href: "/tracks" }, { label: "Artists", href: "/artists" }, { label: "Playlists", href: "/playlists" }, { label: "Search", href: "/search" }] },
+          { heading: "Artists", links: [{ label: "Releases", href: "/releases" }, { label: "Suggest an artist", href: "/artists/recommend" }, { label: "Artist space", href: "/dashboard" }] },
+          { heading: "Info", links: [{ label: "Contact", href: "/contact" }, { label: "Privacy", href: "/privacy" }, { label: "Terms", href: "/terms_and_conditions" }, { label: "Cookies", href: "/cookies" }] },
         ],
       };
 
   return (
     <footer className={`border-t ${border} ${surface}`} aria-labelledby="footer-heading">
-      <h2 id="footer-heading" className="sr-only">Footer</h2>
+      <h2 id="footer-heading" className="sr-only">{locale === "fr" ? "Pied de page" : "Footer"}</h2>
 
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 lg:py-20">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-          <div className={`rounded-[2rem] border p-6 sm:p-8 ${card}`}>
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 lg:py-16">
+        <div className="grid grid-cols-2 gap-8 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+          <div className="col-span-2 lg:col-span-1">
             <Image src={logoSrc} alt="rapgospel.org" width={132} height={36} className="h-9 w-auto" />
-            <p className={`mt-5 max-w-xl text-sm leading-7 ${bodyText}`}>
-              {copy.description}
+            <p className="mt-6 text-4xl font-black uppercase italic leading-[0.9] [font-family:var(--font-archivo)] [font-stretch:112%] sm:text-5xl">
+              {copy.tagline[0]} <span className="text-brand-500">{copy.tagline[1]}</span>
             </p>
+            <Link href="/tracks" className={`mt-6 inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold ${isDark ? "bg-white text-[#141414]" : "bg-stone-950 text-white"}`}>
+              {copy.listenNow}
+            </Link>
+          </div>
 
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link
-                href="/tracks"
-                className={isDark ? "inline-flex items-center justify-center rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-white hover:bg-white/5" : "inline-flex items-center justify-center rounded-full border border-stone-300 px-5 py-3 text-sm font-semibold text-stone-900 hover:bg-white"}
-              >
-                {copy.listenNow}
-              </Link>
+          {copy.columns.map((col) => (
+            <div key={col.heading}>
+              <p className={`font-mono text-xs uppercase tracking-[0.14em] ${muted}`}>{col.heading}</p>
+              <ul className="mt-3 space-y-1">
+                {col.links.map(({ label, href }) => (
+                  <li key={label}><Link href={href} className={linkClass}>{label}</Link></li>
+                ))}
+              </ul>
             </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            {copy.columns.map((col) => (
-              <div key={col.heading} className={`rounded-[1.5rem] border p-5 ${card}`}>
-                <p className={headingClass}>{col.heading}</p>
-                <ul className="mt-4 space-y-3">
-                  {col.links.map(({ label, href }) => (
-                    <li key={label}>
-                      <Link href={href} className={linkClass}>
-                        {label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
 
-        <div className={`mt-6 rounded-[1.5rem] border p-4 sm:p-5 ${card}`}>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className={`text-xs ${mutedText}`}>&copy; {new Date().getFullYear()} rapgospel.org. {copy.copyright}</p>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setLocale(locale === "fr" ? "en" : "fr")}
-                className={isDark ? "rounded-full border border-white/10 px-3 py-2 text-xs font-semibold text-zinc-300 hover:border-white/25 hover:text-white" : "rounded-full border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-700 hover:border-stone-400 hover:text-stone-950"}
-              >
-                {locale === "fr" ? "EN" : "FR"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme(isDark ? "light" : "dark")}
-                aria-label="Toggle theme"
-                className={isDark ? "flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-zinc-300 hover:border-white/25 hover:text-white" : "flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 text-stone-700 hover:border-stone-400 hover:text-stone-950"}
-              >
-                {isDark ? <SunIcon /> : <MoonIcon />}
-              </button>
-              <Link
-                href="/privacy"
-                className={isDark ? "rounded-full border border-white/10 px-3 py-2 text-xs font-semibold text-zinc-300 hover:border-white/25 hover:text-white" : "rounded-full border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-700 hover:border-stone-400 hover:text-stone-950"}
-              >
-                {copy.privacy}
-              </Link>
-            </div>
+        <div className={`mt-10 flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between ${border}`}>
+          <p className={`text-xs ${muted}`}>&copy; {new Date().getFullYear()} Rap Gospel · {copy.copyright}</p>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setLocale(locale === "fr" ? "en" : "fr")} className={`min-h-11 rounded-full border px-4 text-xs font-semibold ${ghost}`}>
+              {locale === "fr" ? "EN" : "FR"}
+            </button>
+            <button type="button" onClick={() => setTheme(isDark ? "light" : "dark")} aria-label={locale === "fr" ? "Changer de thème" : "Toggle theme"} className={`flex h-11 w-11 items-center justify-center rounded-full border ${ghost}`}>
+              {isDark ? <SunIcon /> : <MoonIcon />}
+            </button>
           </div>
         </div>
       </div>

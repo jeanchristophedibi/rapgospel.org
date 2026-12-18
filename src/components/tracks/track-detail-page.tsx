@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
 import { usePlayer } from "@/components/player/player-provider";
@@ -11,52 +10,14 @@ import { BackLink } from "@/components/ui/back-link";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { usePreferences } from "@/components/ui/preferences-provider";
 import { ShareButton } from "@/components/ui/share-button";
-import { getPublicArtistsApiBaseUrl, mapArtistDetail } from "@/lib/api/artists";
+import { getPublicArtistsApiBaseUrl, mapArtistDetail, type ArtistDetailItem } from "@/lib/api/artists";
+import { BigPlayButton, CoverRail, MonoLabel, PlatformButtons, SectionTitle, StatusBox, TrackRows, formatDuration, releaseKindLabel, useLecteurTheme } from "@/components/lecteur/lecteur";
+import { FooterSection } from "@/components/sections/footer-section";
 import { listenerFetch } from "@/lib/api-base-url";
 import { getBackendAuthToken } from "@/lib/auth-token";
 import { isMaintenanceMessage, toUserFacingErrorMessage } from "@/lib/debug-mode";
 import { toggleTrackSave } from "@/lib/api/social-dashboard";
 import { getPublicTracksApiBaseUrl, mapTrackDetailItem, mapTrackListItem, type TrackDetailItem, type TrackListItem } from "@/lib/api/tracks";
-import {
-  getTrackActionLabel,
-  getTrackEmbedUrl,
-  getTrackPlatformLabel,
-  getTrackRedirectCtaLabel,
-  getTrackSourceLabel,
-  isExternalTrack,
-} from "@/lib/track-playback";
-
-function PlayIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
-      <path d="M8 6.5v11l9-5.5z" />
-    </svg>
-  );
-}
-
-function PauseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
-      <path d="M8 6h3v12H8zM13 6h3v12h-3z" />
-    </svg>
-  );
-}
-
-function HeartIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-      <path d="m12 20-1.45-1.32C5.4 14 2 10.92 2 7.15 2 4.07 4.42 2 7.5 2c1.74 0 3.41.81 4.5 2.09A6 6 0 0 1 16.5 2C19.58 2 22 4.07 22 7.15c0 3.77-3.4 6.85-8.55 11.54z" />
-    </svg>
-  );
-}
-
-function BookmarkIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-      <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z" />
-    </svg>
-  );
-}
 
 
 function EditIcon() {
@@ -75,35 +36,6 @@ function TrashIcon() {
       <path d="M8 6V4h8v2" />
       <path d="M19 6l-1 14H6L5 6" />
       <path d="M10 11v6M14 11v6" />
-    </svg>
-  );
-}
-
-function VolumeHighIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-      <path d="M11 5 6.5 9H3v6h3.5L11 19z" />
-      <path d="M15.5 9.5a4 4 0 0 1 0 5" />
-      <path d="M18.5 7a8 8 0 0 1 0 10" />
-    </svg>
-  );
-}
-
-function VolumeLowIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-      <path d="M11 5 6.5 9H3v6h3.5L11 19z" />
-      <path d="M15.5 9.5a4 4 0 0 1 0 5" />
-    </svg>
-  );
-}
-
-function VolumeMuteIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-      <path d="M11 5 6.5 9H3v6h3.5L11 19z" />
-      <path d="m16 9 5 5" />
-      <path d="m21 9-5 5" />
     </svg>
   );
 }
@@ -135,11 +67,8 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
     progress: playerProgress,
     currentTime: playerCurrentTime,
     duration: playerDuration,
-    volume,
     toggleTrack,
     seek,
-    changeVolume,
-    toggleMute,
   } = usePlayer();
 
   const [track, setTrack] = useState<TrackDetailItem | null>(initialTrack ?? null);
@@ -162,9 +91,9 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
   const [saveError, setSaveError] = useState("");
   const [isSubmittingSave, setIsSubmittingSave] = useState(false);
   const [artistAvatarUrl, setArtistAvatarUrl] = useState<string | null>(null);
+  const [artistDetail, setArtistDetail] = useState<ArtistDetailItem | null>(null);
+  const t = useLecteurTheme(isDark);
 
-  const waveform = [32, 40, 61, 74, 43, 57, 70, 79, 41, 52, 66, 83, 47, 56, 63, 88, 38, 49, 58, 76, 45, 54, 80, 69, 35, 44, 59, 73, 42, 51, 67, 84];
-  const durationSeconds = 148;
   const isCurrentTrack = currentTrackId === track?.id;
   const isPlaying = isCurrentTrack && playerIsPlaying;
   const progress = isCurrentTrack ? playerProgress : 0;
@@ -172,15 +101,21 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
   const copy = locale === "fr"
     ? {
         back: "Retour aux titres",
-        about: "A propos",
+        about: "À propos",
         artists: "Artistes",
         createdAt: "Sortie le",
         genre: "Genre",
         tags: "Tags",
         comments: "Commentaires",
         by: "Par",
-        play: "Lire l'extrait",
-        pause: "Mettre en pause",
+        play: "Lire",
+        pause: "Pause",
+        listen: "Écouter",
+        lyrics: "Paroles",
+        lyricsPending: "Les paroles s'afficheront quand l'artiste aura donné son accord pour la transcription.",
+        onRelease: "Sur",
+        moreFrom: "Plus de",
+        progressLabel: "Avancement du titre",
         share: "Partager",
         repost: "Repost",
         save: "Sauvegarder",
@@ -188,7 +123,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
         likes: "likes",
         saves: "saves",
         like: "Like",
-        related: "Titres lies",
+        related: "Titres liés",
         open: "Ouvrir",
         mute: "Couper le son",
         unmute: "Remettre le son",
@@ -229,8 +164,14 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
         tags: "Tags",
         comments: "Comments",
         by: "By",
-        play: "Play preview",
-        pause: "Pause preview",
+        play: "Play",
+        pause: "Pause",
+        listen: "Play",
+        lyrics: "Lyrics",
+        lyricsPending: "Lyrics will appear once the artist has agreed to the transcription.",
+        onRelease: "On",
+        moreFrom: "More from",
+        progressLabel: "Track progress",
         share: "Share",
         repost: "Repost",
         save: "Save",
@@ -363,6 +304,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
       })
       .then((payload) => {
         const artist = mapArtistDetail(payload);
+        setArtistDetail(artist);
         setArtistAvatarUrl(artist.avatar_url.medium || artist.avatar_url.small || null);
       })
       .catch((error: unknown) => {
@@ -468,10 +410,6 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
   }
 
   const displayedArtistAvatar = artistAvatarUrl ?? track.user.avatar_url.medium;
-  const external = isExternalTrack(track);
-  const primaryExternalLink = track.external_links.find((item) => item.is_primary) ?? track.external_links[0] ?? null;
-  const trackEmbedUrl = external ? getTrackEmbedUrl(track) : null;
-  const isExternalTrackActive = external && isCurrentTrack;
 
   const currentSeconds = isCurrentTrack ? Math.round(playerCurrentTime) : 0;
   const formatTime = (secs: number) => {
@@ -493,10 +431,6 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
     seek(value);
   };
 
-  const handleWaveformSeek = (index: number) => {
-    const nextProgress = ((index + 1) / waveform.length) * 100;
-    handleSeek(nextProgress);
-  };
 
   const handleToggleLike = () => {
     if (!user) {
@@ -765,497 +699,189 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
       minute: "2-digit",
     });
 
-  const VolumeIcon = volume <= 0 ? VolumeMuteIcon : volume < 0.5 ? VolumeLowIcon : VolumeHighIcon;
+
+  const durationSeconds = isCurrentTrack && playerDuration > 0 ? Math.round(playerDuration) : track.duration ?? 0;
+  const releaseTitle = track.release_title ?? "";
+  const release = artistDetail?.releases.find((item) => item.title === releaseTitle) ?? null;
+  const releaseTracks = releaseTitle ? (artistDetail?.tracks ?? []).filter((item) => item.release_title === releaseTitle) : [];
+  const moreTracks = (artistDetail?.tracks ?? []).filter((item) => item.slug !== track.slug && item.release_title !== releaseTitle).slice(0, 10);
+  const guests = track.description.replace(/^avec\s+/i, "").replace(/\.$/, "").trim();
+  const hasGuests = /^avec\s+/i.test(track.description);
+  const releaseYear = (track.createdAt || "").slice(0, 4);
+  const artistHref = `/artists/${track.user.username}`;
 
   return (
-    <main className={isDark ? "min-h-screen bg-black text-white" : "min-h-screen bg-stone-100 text-stone-950"}>
+    <main className={t.page}>
       <NavbarSection />
 
-      <section className="px-4 py-8 sm:px-8">
-        <div className="mx-auto max-w-6xl">
-          <div className="animate-[rg-card-rise_700ms_ease-out_both]">
-            <BackLink href="/tracks" label={copy.back} isDark={isDark} />
-          </div>
-
-          <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
-            <div className="min-w-0">
-                <div className="mb-4 flex items-center gap-4 animate-[rg-card-rise_760ms_ease-out_both]">
-                  <ImageWithFallback
-                    src={displayedArtistAvatar}
-                  alt={track.user.username}
-                  width={40}
-                  height={40}
-                  className="h-10 w-10 rounded-full object-cover shadow-md"
-                />
-                <div>
-                  <p className={isDark ? "text-sm text-zinc-400" : "text-sm text-stone-600"}>{track.user.full_name || track.user.username}</p>
-                  <h1 className="text-2xl font-bold animate-[rg-hero-copy-rise_720ms_ease-out_both]">{track.title}</h1>
-                </div>
-              </div>
-
-              <div className={isDark ? "animate-[rg-card-rise_840ms_ease-out_both] rounded-2xl bg-zinc-950 p-6" : "animate-[rg-card-rise_840ms_ease-out_both] rounded-2xl border border-stone-300 bg-white p-6"}>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex min-w-0 items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={handleTogglePlayback}
-                      className={`inline-flex h-12 min-w-12 shrink-0 items-center justify-center rounded-full bg-brand-600 px-4 text-white transition duration-300 hover:scale-[1.03] hover:bg-brand-700 ${
-                        isPlaying ? "shadow-[0_0_24px_rgba(236,72,153,0.45)]" : ""
-                      }`}
-                    >
-                      {external ? <PlayIcon /> : isPlaying ? <PauseIcon /> : <PlayIcon />}
-                    </button>
-                      <div className="min-w-0">
-                        <p className={isDark ? "truncate text-xs uppercase tracking-[0.22em] text-zinc-500" : "truncate text-xs uppercase tracking-[0.22em] text-stone-500"}>
-                          {copy.preview}
-                        </p>
-                        <p className={isDark ? "truncate text-sm text-zinc-400" : "truncate text-sm text-stone-600"}>
-                          {external
-                            ? (trackEmbedUrl
-                              ? copy.embeddedPlayerInGlobal
-                              : (primaryExternalLink ? getTrackPlatformLabel(primaryExternalLink.platform) : copy.playbackDisabled))
-                            : track.audio_url}
-                        </p>
-                      </div>
-                    </div>
-
-                  </div>
-                  {external ? (
-                    <div className={isDark ? "rounded-[1.4rem] border border-white/10 bg-black/70 px-4 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/15" : "rounded-[1.4rem] border border-stone-300 bg-stone-50 px-4 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-stone-400"}>
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                          <p className={isDark ? "text-sm text-zinc-300" : "text-sm text-stone-700"}>
-                            {trackEmbedUrl ? copy.embeddedPlayerInGlobal : copy.playbackDisabled}
-                          </p>
-                          {trackEmbedUrl && isExternalTrackActive ? (
-                            <p className="mt-2 inline-flex rounded-full bg-brand-600 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white">
-                              {copy.playingInPlayer}
-                            </p>
-                          ) : null}
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={handleTogglePlayback}
-                            className={isDark ? "inline-flex min-h-11 items-center justify-center rounded-full bg-white px-4 py-2 text-sm font-semibold text-black hover:bg-zinc-200" : "inline-flex min-h-11 items-center justify-center rounded-full bg-stone-950 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-800"}
-                          >
-                            {trackEmbedUrl ? copy.playInPlayer : getTrackRedirectCtaLabel(track, locale)}
-                          </button>
-                          {primaryExternalLink ? (
-                            <a
-                              href={primaryExternalLink.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className={isDark ? "inline-flex min-h-11 items-center justify-center rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10" : "inline-flex min-h-11 items-center justify-center rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 hover:bg-stone-100"}
-                            >
-                              {getTrackRedirectCtaLabel(track, locale)}
-                            </a>
-                          ) : null}
-                        </div>
-                      </div>
-                      {trackEmbedUrl ? null : (
-                        <p className={isDark ? "mt-3 text-xs text-zinc-500" : "mt-3 text-xs text-stone-500"}>
-                          {copy.embedUnavailable}
-                        </p>
-                      )}
-                      {track.external_links.length > 0 ? (
-                        <div className="mt-4 flex flex-wrap gap-2">
-                          {track.external_links.map((link) => (
-                            <a
-                              key={`${link.platform}-${link.url}`}
-                              href={link.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className={isDark ? "inline-flex rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/10" : "inline-flex rounded-full border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-100"}
-                            >
-                              {getTrackPlatformLabel(link.platform)}
-                              
-                            </a>
-                          ))}
-                        </div>
-                      ) : null}
-                    </div>
-                  ) : (
-                    <>
-                      <div className={isDark ? "rounded-[1.4rem] border border-white/10 bg-black/70 px-4 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/15" : "rounded-[1.4rem] border border-stone-300 bg-stone-50 px-4 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-stone-400"}>
-                        <div className="flex items-end gap-1.5">
-                          {waveform.map((height, index) => {
-                              const played = (index / waveform.length) * 100 <= progress;
-
-                            return (
-                              <button
-                                key={index}
-                                type="button"
-                                onClick={() => handleWaveformSeek(index)}
-                                aria-label={`Seek to ${Math.round(((index + 1) / waveform.length) * durationSeconds)} seconds`}
-                                className={`w-full rounded-full transition-all duration-300 ${
-                                  played
-                                    ? "bg-gradient-to-t from-brand-700 via-brand-500 to-pink-300 shadow-[0_0_18px_rgba(236,72,153,0.35)]"
-                                    : isDark
-                                      ? "bg-zinc-400/85"
-                                      : "bg-stone-500"
-                                }`}
-                                style={{
-                                  height: `${Math.max(14, Math.round(height * 0.78)) + (isPlaying && played ? (index % 3) + 2 : 0)}px`,
-                                  opacity: played ? 1 : 0.95,
-                                  transform: isPlaying && played ? `translateY(-${index % 2}px)` : "translateY(0px)",
-                                }}
-                              />
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div className="space-y-3">
-                        <div className="relative">
-                          <div className={isDark ? "pointer-events-none absolute inset-y-0 left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-white/10" : "pointer-events-none absolute inset-y-0 left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-stone-300"} />
-                          <div
-                            className="pointer-events-none absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-brand-600 transition-all duration-300"
-                            style={{ width: `${progress}%` }}
-                          />
-                          <input
-                            type="range"
-                            min={0}
-                            max={100}
-                            step={0.1}
-                            value={progress}
-                            onChange={(event) => handleSeek(Number(event.target.value))}
-                            aria-label="Track progress"
-                            className="rg-range relative z-10 w-full cursor-pointer bg-transparent outline-none"
-                            style={{ ["--rg-range-fill" as string]: `${progress}%` }}
-                          />
-                        </div>
-
-                        <div className="flex items-center justify-between text-xs">
-                          <span className={isDark ? "text-zinc-500" : "text-stone-500"}>{formatTime(currentSeconds)}</span>
-                          <span className={isDark ? "text-zinc-500" : "text-stone-500"}>{formatTime(isCurrentTrack && playerDuration > 0 ? Math.round(playerDuration) : durationSeconds)}</span>
-                        </div>
-
-                        <div className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={toggleMute}
-                            aria-label={volume <= 0 ? copy.unmute : copy.mute}
-                            className={isDark ? "inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-400 transition hover:bg-white/10 hover:text-white" : "inline-flex h-8 w-8 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-600 transition hover:bg-stone-100 hover:text-stone-950"}
-                          >
-                            <VolumeIcon />
-                          </button>
-                          <div className="relative w-full">
-                            <div className={isDark ? "pointer-events-none absolute inset-y-0 left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-white/10" : "pointer-events-none absolute inset-y-0 left-0 right-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-stone-300"} />
-                            <div
-                              className="pointer-events-none absolute left-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-brand-600 transition-all duration-300"
-                              style={{ width: `${volume * 100}%` }}
-                            />
-                            <input
-                              type="range"
-                              min={0}
-                              max={1}
-                              step={0.01}
-                              value={volume}
-                              onChange={(event) => changeVolume(Number(event.target.value))}
-                              aria-label="Volume"
-                              className="rg-range relative z-10 w-full cursor-pointer bg-transparent outline-none"
-                              style={{ ["--rg-range-fill" as string]: `${Math.max(0, Math.min(volume * 100, 100))}%` }}
-                            />
-                          </div>
-                          <span className={isDark ? "w-10 text-right text-xs text-zinc-500" : "w-10 text-right text-xs text-stone-500"}>
-                            {Math.round(volume * 100)}%
-                          </span>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              {track.description ? (
-                <div className={isDark ? "mt-8 animate-[rg-card-rise_920ms_ease-out_both] rounded-2xl border border-white/10 bg-zinc-950/70 p-6" : "mt-8 animate-[rg-card-rise_920ms_ease-out_both] rounded-2xl border border-stone-300 bg-white p-6"}>
-                  <dt className={isDark ? "text-sm font-medium text-zinc-500" : "text-sm font-medium text-stone-500"}>{copy.about}</dt>
-                  <dd className="mt-2 max-w-prose text-base leading-7">{track.description}</dd>
-                </div>
+      <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-8">
+        <BackLink href="/tracks" label={copy.back} isDark={isDark} />
+        <div className="mt-6 grid grid-cols-1 items-end gap-6 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-10">
+          <ImageWithFallback
+            src={track.cover_url.cropped_image || track.cover_url.large}
+            alt=""
+            width={576}
+            height={576}
+            priority
+            className="aspect-square w-full max-w-[16rem] rounded-2xl object-cover shadow-[0_26px_70px_rgba(0,0,0,0.45)] sm:max-w-none"
+          />
+          <div className="min-w-0">
+            <MonoLabel isDark={isDark}>{[locale === "fr" ? "Titre" : "Track", releaseTitle && releaseTitle !== track.title ? releaseTitle : "", releaseYear].filter(Boolean).join(" · ")}</MonoLabel>
+            <h1 className="mt-2 text-5xl leading-[0.9] sm:text-6xl lg:text-7xl">{track.title}</h1>
+            <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+              <ImageWithFallback src={displayedArtistAvatar} alt="" width={28} height={28} className="h-7 w-7 rounded-full object-cover" />
+              <Link href={artistHref} className="font-semibold hover:underline">{track.user.full_name || track.user.username}</Link>
+              {hasGuests ? <span className={t.muted}>{locale === "fr" ? "avec" : "with"} <span className="font-semibold text-current">{guests}</span></span> : null}
+              {track.duration ? <span className={t.muted}>· {formatDuration(track.duration)}</span> : null}
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <BigPlayButton playing={isPlaying} onClick={handleTogglePlayback} label={isPlaying ? copy.pause : `${copy.listen} ${track.title}`} />
+              <PlatformButtons links={track.external_links} isDark={isDark} />
+              <ShareButton isDark={isDark} label={copy.share} copiedLabel={locale === "fr" ? "Lien copié" : "Copied!"} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-semibold transition ${t.ghost}`} />
+              {user ? (
+                <>
+                  <button type="button" onClick={handleToggleLike} disabled={isSubmittingLike} aria-pressed={liked} className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition disabled:opacity-50 ${liked ? t.pillOn : t.ghost}`}>
+                    {copy.like} · {likeCount}
+                  </button>
+                  <button type="button" onClick={() => void handleToggleSave()} disabled={isSubmittingSave} aria-pressed={saved} className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition disabled:opacity-50 ${saved ? t.pillOn : t.ghost}`}>
+                    {saved ? copy.saved : copy.save}
+                  </button>
+                </>
               ) : null}
-
-              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className={isDark ? "animate-[rg-card-rise_1000ms_ease-out_both] rounded-2xl border border-white/10 bg-zinc-950/70 p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/15" : "animate-[rg-card-rise_1000ms_ease-out_both] rounded-2xl border border-stone-300 bg-white p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-stone-400"}>
-                  <dt className={isDark ? "text-sm font-medium text-zinc-500" : "text-sm font-medium text-stone-500"}>{copy.artists}</dt>
-                  <dd className="mt-3">
-                    <Link href={`/artists/${track.user.username}`} className="inline-flex items-center gap-4">
-                      <ImageWithFallback
-                        src={displayedArtistAvatar}
-                        alt={track.user.username}
-                        width={48}
-                        height={48}
-                        className="h-12 w-12 rounded-full object-cover shadow"
-                      />
-                      <div>
-                        <div className="text-base font-medium">{track.user.full_name || track.user.username}</div>
-                        <div className={isDark ? "text-sm text-zinc-500" : "text-sm text-stone-500"}>@{track.user.username}</div>
-                      </div>
-                    </Link>
-                  </dd>
-                </div>
-
-                <div className={isDark ? "animate-[rg-card-rise_1080ms_ease-out_both] rounded-2xl border border-white/10 bg-zinc-950/70 p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/15" : "animate-[rg-card-rise_1080ms_ease-out_both] rounded-2xl border border-stone-300 bg-white p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-stone-400"}>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
-                    <div>
-                      <dt className={isDark ? "text-sm font-medium text-zinc-500" : "text-sm font-medium text-stone-500"}>{copy.createdAt}</dt>
-                      <dd className="mt-1 text-sm">
-                        {new Date(track.createdAt).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-US", {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })}
-                      </dd>
-                    </div>
-
-                    <div>
-                      <dt className={isDark ? "text-sm font-medium text-zinc-500" : "text-sm font-medium text-stone-500"}>{copy.genre}</dt>
-                      <dd className="mt-1 text-sm">{track.genre}</dd>
-                    </div>
-                  </div>
-
-                  <div className="mt-6">
-                    <dt className={isDark ? "text-sm font-medium text-zinc-500" : "text-sm font-medium text-stone-500"}>{copy.tags}</dt>
-                    <dd className="mt-2 flex flex-wrap gap-2">
-                      {track.tags.map((tag) => (
-                        <Link
-                          key={tag}
-                          href="/tracks"
-                          className="inline-flex items-center rounded-full bg-brand-600/10 px-3 py-1 text-sm font-medium text-brand-200 transition hover:bg-brand-600/20"
-                        >
-                          {tag}
-                        </Link>
-                      ))}
-                    </dd>
-                  </div>
-
-                  {track.external_links.length > 0 ? (
-                    <div className="mt-6">
-                      <dt className={isDark ? "text-sm font-medium text-zinc-500" : "text-sm font-medium text-stone-500"}>{copy.externalLinks}</dt>
-                      <dd className="mt-2 flex flex-wrap gap-2">
-                        {track.external_links.map((link) => (
-                          <a
-                            key={`${link.platform}-${link.url}`}
-                            href={link.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center rounded-full bg-brand-600/10 px-3 py-1 text-sm font-medium text-brand-200 transition hover:bg-brand-600/20"
-                          >
-                            {getTrackPlatformLabel(link.platform)}
-                          </a>
-                        ))}
-                      </dd>
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className={isDark ? "mt-8 border-t border-white/10 pt-8" : "mt-8 border-t border-stone-300 pt-8"}>
-                <h2 className="text-xl font-bold">{copy.comments}</h2>
-                {user ? (
-                  <div className="mt-6 space-y-4">
-                    <div className={isDark ? "rounded-2xl border border-white/10 bg-zinc-950/60 p-5" : "rounded-2xl border border-stone-300 bg-white p-5"}>
-                      <p className="text-sm font-semibold">{copy.addComment}</p>
-                      <textarea
-                        value={commentBody}
-                        onChange={(event) => setCommentBody(event.target.value)}
-                        placeholder={copy.commentPlaceholder}
-                        className={isDark ? "mt-4 min-h-28 w-full rounded-2xl border border-white/10 bg-black/35 px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:border-white/25" : "mt-4 min-h-28 w-full rounded-2xl border border-stone-300 bg-stone-50 px-4 py-3 text-sm text-stone-950 outline-none transition placeholder:text-stone-400 focus:border-stone-500"}
-                      />
-                      {commentError ? (
-                        <div className={isDark ? "mt-4 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200" : "mt-4 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700"}>
-                          {commentError}
-                        </div>
-                      ) : null}
-                      <div className="mt-4 flex justify-stretch sm:justify-end">
-                        <button
-                          type="button"
-                          onClick={handleCommentSubmit}
-                          className="w-full rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-50 sm:w-auto"
-                          disabled={!commentBody.trim() || isSubmittingComment}
-                        >
-                          {isSubmittingComment ? (locale === "fr" ? "Envoi..." : "Posting...") : copy.publishComment}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="space-y-3">
-                      {comments.length > 0 ? comments.map((comment) => (
-                        <div key={comment.id} className={isDark ? "rounded-2xl border border-white/10 bg-zinc-950/60 p-5" : "rounded-2xl border border-stone-300 bg-white p-5"}>
-                          <div className="flex items-center justify-between gap-4">
-                            <p className="text-sm font-semibold">{comment.author}</p>
-                            <p className={isDark ? "text-xs text-zinc-500" : "text-xs text-stone-500"}>
-                              {formatCommentDateTime(comment.createdAt)}
-                            </p>
-                          </div>
-                          {editingCommentId === comment.id ? (
-                            <div className="mt-3 space-y-3">
-                              <textarea
-                                value={editingCommentBody}
-                                onChange={(event) => setEditingCommentBody(event.target.value)}
-                                className={isDark ? "min-h-24 w-full rounded-2xl border border-white/10 bg-black/35 px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:border-white/25" : "min-h-24 w-full rounded-2xl border border-stone-300 bg-stone-50 px-4 py-3 text-sm text-stone-950 outline-none transition placeholder:text-stone-400 focus:border-stone-500"}
-                              />
-                              <div className="flex flex-wrap justify-end gap-2">
-                                <button
-                                  type="button"
-                                  onClick={handleCancelEditComment}
-                                  className={isDark ? "rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-zinc-300 transition hover:border-white/30 hover:text-white" : "rounded-xl border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-600 transition hover:border-stone-500 hover:text-stone-950"}
-                                >
-                                  {copy.cancelEdit}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleSaveComment(comment)}
-                                  disabled={!editingCommentBody.trim() || commentActionId === comment.id}
-                                  className="rounded-xl bg-brand-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-700 disabled:opacity-50"
-                                >
-                                  {commentActionId === comment.id ? (locale === "fr" ? "Enregistrement..." : "Saving...") : copy.saveComment}
-                                </button>
-                              </div>
-                            </div>
-                          ) : (
-                            <p className={isDark ? "mt-3 text-sm leading-7 text-zinc-300" : "mt-3 text-sm leading-7 text-stone-700"}>{comment.body}</p>
-                          )}
-                          {isCommentOwner(comment) && editingCommentId !== comment.id ? (
-                            <div className="mt-4 flex flex-wrap justify-end gap-2">
-                              <button
-                                type="button"
-                                onClick={() => handleStartEditComment(comment)}
-                                className={isDark ? "inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-zinc-300 transition hover:border-white/30 hover:text-white" : "inline-flex items-center gap-1.5 rounded-xl border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-600 transition hover:border-stone-500 hover:text-stone-950"}
-                              >
-                                <EditIcon />
-                                {copy.editComment}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteComment(comment)}
-                                disabled={commentActionId === comment.id}
-                                className={isDark ? "inline-flex items-center gap-1.5 rounded-xl border border-red-500/30 px-3 py-2 text-xs font-semibold text-red-300 transition hover:bg-red-500/10 disabled:opacity-50" : "inline-flex items-center gap-1.5 rounded-xl border border-red-300 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"}
-                              >
-                                <TrashIcon />
-                                {commentActionId === comment.id ? (locale === "fr" ? "Suppression..." : "Deleting...") : copy.deleteComment}
-                              </button>
-                            </div>
-                          ) : null}
-                        </div>
-                      )) : (
-                        <div className={isDark ? "rounded-2xl border border-dashed border-white/10 bg-zinc-950/60 p-6 text-sm text-zinc-400" : "rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-600"}>
-                          {copy.noComments}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <div className={isDark ? "mt-6 rounded-2xl border border-dashed border-white/10 bg-zinc-950/60 p-6 text-sm text-zinc-400" : "mt-6 rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-600"}>
-                    {copy.signInToInteract}{" "}
-                    <Link href="/users/sign_in" className="font-semibold text-brand-600 hover:text-brand-700">
-                      Log in
-                    </Link>
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-8">
-                <h2 className="text-2xl font-black tracking-tight">{copy.related}</h2>
-                <div className="mt-5 space-y-3">
-                  {relatedTracks.map((item) => (
-                    <Link
-                      key={item.slug}
-                      href={`/tracks/${item.slug}`}
-                      className={isDark ? "flex items-center gap-4 rounded-2xl border border-white/10 bg-black/50 p-3 transition hover:border-white/20 hover:bg-zinc-900" : "flex items-center gap-4 rounded-2xl border border-stone-300 bg-stone-50 p-3 transition hover:border-stone-400 hover:bg-white"}
-                    >
-                      <ImageWithFallback
-                        src={item.cover_url.small}
-                        alt={item.title}
-                        width={56}
-                        height={56}
-                        className="h-14 w-14 rounded-xl object-cover"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold">{item.title}</p>
-                        <div className="mt-1 flex flex-wrap items-center gap-2">
-                          <p className={isDark ? "truncate text-xs text-zinc-400" : "truncate text-xs text-stone-600"}>
-                            {copy.by} {item.user.username}
-                          </p>
-                          <span className={isDark ? "rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-300" : "rounded-full border border-stone-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-600"}>
-                            {getTrackSourceLabel(item, locale)}
-                          </span>
-                        </div>
-                      </div>
-                      <span className="rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white">
-                        {getTrackActionLabel(item, locale)}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
             </div>
-
-            <aside className="space-y-5 lg:sticky lg:top-24">
-              <div className="space-y-5">
-                <div className="relative group">
-                  <ImageWithFallback
-                    src={track.cover_url.cropped_image || track.cover_url.large}
-                    alt={track.title}
-                    width={420}
-                    height={420}
-                    className="w-full rounded-2xl object-cover shadow-lg"
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/40 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                    <PlayIcon />
-                  </div>
-                </div>
-
-                <div className={isDark ? "rounded-2xl border border-white/10 bg-zinc-950/70 p-4" : "rounded-2xl border border-stone-300 bg-white p-4"}>
-                  {likeError || saveError ? (
-                    <div className={isDark ? "mb-3 rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-200" : "mb-3 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700"}>
-                      {likeError || saveError}
-                    </div>
-                  ) : null}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <ShareButton
-                      isDark={isDark}
-                      label={copy.share}
-                      copiedLabel={locale === "fr" ? "Copie !" : "Copied!"}
-                      className={isDark ? "inline-flex items-center gap-2 rounded-full px-2 py-2 text-zinc-300 transition-all duration-300 hover:text-white active:scale-95" : "inline-flex items-center gap-2 rounded-full px-2 py-2 text-stone-600 transition-all duration-300 hover:text-stone-950 active:scale-95"}
-                    />
-
-                    <button
-                      type="button"
-                      onClick={handleToggleLike}
-                      disabled={!user || isSubmittingLike}
-                      className={isDark ? "inline-flex items-center gap-2 rounded-full px-2 py-2 text-zinc-300 transition hover:text-white" : "inline-flex items-center gap-2 rounded-full px-2 py-2 text-stone-600 transition hover:text-stone-950"}
-                    >
-                      <span className={liked ? "text-brand-600" : ""}>
-                        <HeartIcon />
-                      </span>
-                      <span className="text-sm">
-                        {likeCount} {copy.likes}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => void handleToggleSave()}
-                      disabled={!user || isSubmittingSave}
-                      className={isDark ? "inline-flex items-center gap-2 rounded-full px-2 py-2 text-zinc-300 transition hover:text-white" : "inline-flex items-center gap-2 rounded-full px-2 py-2 text-stone-600 transition hover:text-stone-950"}
-                    >
-                      <span className={saved ? "text-brand-600" : ""}>
-                        <BookmarkIcon />
-                      </span>
-                      <span className="text-sm">
-                        {saveCount} {copy.saves}
-                      </span>
-                    </button>
-
-                  </div>
-                </div>
-              </div>
-            </aside>
+            {likeError || saveError ? <p className="mt-2 text-xs text-red-400">{likeError || saveError}</p> : null}
+            <div className={`mt-5 grid max-w-xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 font-mono text-xs tabular-nums ${t.muted}`}>
+              <span>{formatDuration(currentSeconds) || "0:00"}</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={0.1}
+                value={progress}
+                onChange={(event) => handleSeek(Number(event.target.value))}
+                aria-label={copy.progressLabel}
+                className="rg-range w-full cursor-pointer bg-transparent outline-none"
+                style={{ ["--rg-range-fill" as string]: `${progress}%` }}
+              />
+              <span>{formatDuration(durationSeconds) || "–:––"}</span>
+            </div>
           </div>
         </div>
       </section>
+
+      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 pb-12 pt-10 sm:px-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-14">
+        <div className="min-w-0 space-y-10">
+          {track.description && !hasGuests ? (
+            <div>
+              <SectionTitle>{copy.about}</SectionTitle>
+              <p className="mt-4 max-w-prose border-l-[3px] border-brand-500 pl-4 text-lg leading-8">{track.description}</p>
+            </div>
+          ) : null}
+
+          <div>
+            <SectionTitle>{copy.lyrics}</SectionTitle>
+            <div className="mt-4"><StatusBox isDark={isDark}>{copy.lyricsPending}</StatusBox></div>
+          </div>
+
+          <div>
+            <SectionTitle>{copy.comments}</SectionTitle>
+            {user ? (
+              <div className="mt-4 space-y-4">
+                <div>
+                  <label htmlFor="track-comment" className="text-sm font-semibold">{copy.addComment}</label>
+                  <textarea
+                    id="track-comment"
+                    value={commentBody}
+                    onChange={(event) => setCommentBody(event.target.value)}
+                    placeholder={copy.commentPlaceholder}
+                    className={`mt-2 min-h-24 w-full rounded-2xl border px-4 py-3 text-sm outline-none transition ${isDark ? "border-white/10 bg-zinc-900/70 placeholder:text-zinc-500 focus:border-white/30" : "border-stone-300 bg-white placeholder:text-stone-400 focus:border-stone-500"}`}
+                  />
+                  {commentError ? <p className="mt-2 text-xs text-red-400">{commentError}</p> : null}
+                  <div className="mt-3 flex justify-end">
+                    <button type="button" onClick={handleCommentSubmit} disabled={!commentBody.trim() || isSubmittingComment} className="min-h-11 rounded-full bg-brand-500 px-5 text-sm font-semibold text-[#0f1a00] transition disabled:opacity-40">
+                      {isSubmittingComment ? (locale === "fr" ? "Envoi…" : "Posting…") : copy.publishComment}
+                    </button>
+                  </div>
+                </div>
+                {comments.length > 0 ? (
+                  <ul className="space-y-3">
+                    {comments.map((comment) => (
+                      <li key={comment.id} className={`border-b pb-3 ${t.line}`}>
+                        <div className="flex items-center justify-between gap-4">
+                          <p className="text-sm font-semibold">{comment.author}</p>
+                          <p className={`text-xs ${t.muted}`}>{formatCommentDateTime(comment.createdAt)}</p>
+                        </div>
+                        {editingCommentId === comment.id ? (
+                          <div className="mt-2 space-y-2">
+                            <textarea
+                              aria-label={copy.editComment}
+                              value={editingCommentBody}
+                              onChange={(event) => setEditingCommentBody(event.target.value)}
+                              className={`min-h-20 w-full rounded-2xl border px-4 py-3 text-sm outline-none ${isDark ? "border-white/10 bg-zinc-900/70" : "border-stone-300 bg-white"}`}
+                            />
+                            <div className="flex justify-end gap-2">
+                              <button type="button" onClick={handleCancelEditComment} className={`min-h-11 rounded-full border px-4 text-xs font-semibold ${t.ghost}`}>{copy.cancelEdit}</button>
+                              <button type="button" onClick={() => handleSaveComment(comment)} disabled={!editingCommentBody.trim() || commentActionId === comment.id} className="min-h-11 rounded-full bg-brand-500 px-4 text-xs font-semibold text-[#0f1a00] disabled:opacity-40">{copy.saveComment}</button>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className={`mt-1 text-sm leading-7 ${isDark ? "text-zinc-300" : "text-stone-700"}`}>{comment.body}</p>
+                        )}
+                        {isCommentOwner(comment) && editingCommentId !== comment.id ? (
+                          <div className="mt-1 flex justify-end gap-2">
+                            <button type="button" onClick={() => handleStartEditComment(comment)} className={`min-h-11 inline-flex items-center gap-1.5 px-2 text-xs font-semibold ${t.muted}`}><EditIcon />{copy.editComment}</button>
+                            <button type="button" onClick={() => handleDeleteComment(comment)} disabled={commentActionId === comment.id} className="min-h-11 inline-flex items-center gap-1.5 px-2 text-xs font-semibold text-red-400 disabled:opacity-50"><TrashIcon />{copy.deleteComment}</button>
+                          </div>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className={`text-sm ${t.muted}`}>{copy.noComments}</p>
+                )}
+              </div>
+            ) : (
+              <p className={`mt-4 text-sm ${t.muted}`}>
+                {copy.signInToInteract}{" "}
+                <Link href="/users/sign_in" className="font-semibold text-brand-500 hover:underline">{locale === "fr" ? "Se connecter" : "Log in"}</Link>
+              </p>
+            )}
+          </div>
+        </div>
+
+        <aside className="min-w-0">
+          {releaseTracks.length > 1 ? (
+            <>
+              <SectionTitle>{copy.onRelease} {release?.title ?? releaseTitle}</SectionTitle>
+              <div className="mt-4">
+                <TrackRows tracks={releaseTracks} isDark={isDark} showCover={false} labels={copy} subtitle={(item) => item.user.full_name || ""} />
+              </div>
+              {release ? <Link href={`/releases/${release.slug}`} className={`mt-3 inline-flex min-h-11 items-center text-sm font-semibold hover:underline ${t.muted}`}>{releaseKindLabel(release.kind)} · {release.title} →</Link> : null}
+            </>
+          ) : null}
+        </aside>
+      </section>
+
+      {moreTracks.length > 0 || relatedTracks.length > 0 ? (
+        <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-8">
+          <SectionTitle>{moreTracks.length > 0 ? `${copy.moreFrom} ${track.user.full_name || track.user.username}` : copy.related}</SectionTitle>
+          <div className="mt-4">
+            <CoverRail
+              isDark={isDark}
+              label={copy.related}
+              items={(moreTracks.length > 0 ? moreTracks : relatedTracks).map((item) => ({
+                key: item.slug,
+                href: `/tracks/${item.slug}`,
+                title: item.title,
+                subtitle: item.release_title && item.release_title !== item.title ? item.release_title : item.user.full_name || item.user.username,
+                cover: item.cover_url.medium,
+              }))}
+            />
+          </div>
+        </section>
+      ) : null}
+
+      <FooterSection />
     </main>
   );
 }

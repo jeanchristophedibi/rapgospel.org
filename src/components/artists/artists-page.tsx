@@ -12,6 +12,9 @@ import { toggleArtistFollow } from "@/lib/api/social-dashboard";
 import { getPublicArtistsApiBaseUrl, mapArtistListItem, type ArtistFilter, type ArtistListItem } from "@/lib/api/artists";
 import { listenerFetch } from "@/lib/api-base-url";
 import { isMaintenanceMessage, toUserFacingErrorMessage } from "@/lib/debug-mode";
+import { mapArtistDetail } from "@/lib/api/artists";
+import { usePlayer } from "@/components/player/player-provider";
+import { PlayIcon, StatusBox, VerifiedBadge, useLecteurTheme } from "@/components/lecteur/lecteur";
 
 export function ArtistsPage() {
   const { user } = useAuth();
@@ -24,6 +27,9 @@ export function ArtistsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [followingUsernames, setFollowingUsernames] = useState<string[]>([]);
   const [pendingFollowUsername, setPendingFollowUsername] = useState<string | null>(null);
+  const [loadingPlay, setLoadingPlay] = useState<string | null>(null);
+  const { playTrackList } = usePlayer();
+  const t = useLecteurTheme(isDark);
 
   const copy = locale === "fr"
     ? {
@@ -40,8 +46,12 @@ export function ArtistsPage() {
         follow: "Suivre",
         following: "Suivi",
         loading: "Chargement des artistes...",
-        empty: "Aucun artiste ne correspond a ce filtre.",
-        recommendTitle: "Tu connais un artiste fort qui manque encore au catalogue ?",
+        empty: "Aucun artiste ne correspond à ce filtre.",
+        listen: "Écouter",
+        verified: "Vérifiés",
+        verifiedOne: "Artiste vérifié",
+        count: "artistes",
+        recommendTitle: "Tu connais un artiste rap gospel qui devrait être ici ?",
         recommendBody: "Propose-le à l'équipe éditoriale avec son contexte, ses meilleurs liens et pourquoi il mérite d'être mis en avant.",
         recommendCta: "Recommander un artiste",
       }
@@ -60,6 +70,10 @@ export function ArtistsPage() {
         following: "Following",
         loading: "Loading artists...",
         empty: "No artists match this filter.",
+        listen: "Play",
+        verified: "Verified",
+        verifiedOne: "Verified artist",
+        count: "artists",
         recommendTitle: "Know a strong artist who is still missing from the catalog?",
         recommendBody: "Send them to the editorial team with context, best links, and why they deserve stronger discovery.",
         recommendCta: "Recommend an artist",
@@ -167,145 +181,105 @@ export function ArtistsPage() {
     );
   }
 
+  const playArtist = async (artist: ArtistListItem) => {
+    const apiBaseUrl = getPublicArtistsApiBaseUrl();
+    if (!apiBaseUrl) return;
+    setLoadingPlay(artist.username);
+    try {
+      const response = await listenerFetch(`${apiBaseUrl}/artists/${artist.username}`, { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error(`Unable to load artist (${response.status}).`);
+      const detail = mapArtistDetail((await response.json()) as Record<string, unknown>);
+      if (detail.tracks.length > 0) playTrackList(detail.tracks);
+    } catch (error) {
+      setErrorMessage(toUserFacingErrorMessage(error instanceof Error ? error.message : "Unable to load artist.", locale));
+    } finally {
+      setLoadingPlay(null);
+    }
+  };
+
+  const filters: { value: ArtistFilter; label: string }[] = [
+    { value: "all", label: copy.all },
+    { value: "established", label: copy.verified },
+    { value: "rising", label: copy.rising },
+  ];
+
   return (
-    <main className={isDark ? "min-h-screen bg-black text-white pb-24" : "min-h-screen bg-stone-100 text-stone-950 pb-24"}>
+    <main className={t.page}>
       <NavbarSection />
 
-      <section className="px-4 py-8 sm:px-8 md:py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="max-w-3xl animate-[rg-card-rise_720ms_ease-out_both]">
-            <div className={isDark ? "mb-4 inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.24em] text-zinc-400" : "mb-4 inline-flex rounded-full border border-stone-300 bg-white px-4 py-2 text-xs uppercase tracking-[0.24em] text-stone-500"}>
-              {copy.pill}
-            </div>
-            <h1 className="text-3xl font-black tracking-tighter sm:text-5xl md:text-6xl">{copy.title}</h1>
-            <p className={isDark ? "mt-4 max-w-2xl text-base text-zinc-400 md:text-lg" : "mt-4 max-w-2xl text-base text-stone-600 md:text-lg"}>
-              {copy.description}
-            </p>
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-8 md:py-12">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h1 className="text-6xl leading-[0.9] sm:text-8xl">{copy.title}</h1>
+          {!isLoading ? <p className={`font-mono text-xs uppercase tracking-[0.12em] ${t.muted}`}>{artists.length} {copy.count}</p> : null}
+        </div>
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {filters.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => setFilter(item.value)}
+                aria-pressed={filter === item.value}
+                className={`min-h-11 shrink-0 rounded-full border px-5 text-sm font-semibold transition ${filter === item.value ? t.pillOn : t.ghost}`}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={copy.search}
+            aria-label={copy.search}
+            className={`min-h-11 w-full rounded-full border px-5 text-sm outline-none transition sm:ml-auto sm:max-w-xs ${isDark ? "border-white/10 bg-zinc-900/70 placeholder:text-zinc-500 focus:border-white/30" : "border-stone-300 bg-white placeholder:text-stone-400 focus:border-stone-500"}`}
+          />
+        </div>
 
-          <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center animate-[rg-card-rise_820ms_ease-out_both]">
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={copy.search}
-              className={isDark ? "w-full rounded-2xl border border-white/10 bg-zinc-950 px-5 py-4 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:border-brand-500" : "w-full rounded-2xl border border-stone-300 bg-white px-5 py-4 text-sm text-stone-950 outline-none transition placeholder:text-stone-400 focus:border-brand-500"}
-            />
-
-            <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-              {(["all", "rising", "established"] as ArtistFilter[]).map((item) => {
-                const active = filter === item;
-
+        <div className="mt-8">
+          {errorMessage ? (
+            <StatusBox isDark={isDark} tone="error">{errorMessage}</StatusBox>
+          ) : isLoading && artists.length === 0 ? (
+            <StatusBox isDark={isDark}>{copy.loading}</StatusBox>
+          ) : artists.length === 0 ? (
+            <StatusBox isDark={isDark}>{copy.empty}</StatusBox>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {artists.map((artist) => {
+                const name = artist.full_name || artist.username;
                 return (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setFilter(item)}
-                    className={`shrink-0 ${active ? "rounded-full bg-brand-600 px-5 py-3 text-sm font-semibold text-white" : isDark ? "rounded-full border border-white/10 bg-white/5 px-5 py-3 text-sm text-zinc-300 transition hover:border-white/20 hover:text-white" : "rounded-full border border-stone-300 bg-white px-5 py-3 text-sm text-stone-700 transition hover:border-stone-500 hover:text-stone-950"}`}
-                  >
-                    {item === "all" ? copy.all : item === "rising" ? copy.rising : copy.established}
-                  </button>
+                  <div key={artist.username} className="group relative min-w-0">
+                    <Link href={`/artists/${artist.username}`} className="block">
+                      <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-zinc-800">
+                        <ImageWithFallback src={artist.avatar_url.large} alt="" width={480} height={600} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+                        <span className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/75" />
+                        <span className="absolute bottom-3 left-3 right-16 block text-2xl font-black uppercase italic leading-[0.9] text-white [font-family:var(--font-archivo)] [font-stretch:112%] sm:text-3xl">{name}</span>
+                      </span>
+                      <span className={`mt-2 flex items-center gap-1.5 text-sm ${t.muted}`}>
+                        {artist.badge === "established" ? <VerifiedBadge label={copy.verifiedOne} className="h-4 w-4" /> : null}
+                        <span className="truncate">{[artist.city, artist.tracks_count ? `${artist.tracks_count} ${copy.tracks.toLowerCase()}` : ""].filter(Boolean).join(" · ")}</span>
+                      </span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => void playArtist(artist)}
+                      disabled={loadingPlay === artist.username}
+                      aria-label={`${copy.listen} ${name}`}
+                      className="absolute bottom-[2.4rem] right-3 grid h-11 w-11 place-items-center rounded-full bg-brand-500 text-[#0f1a00] shadow-lg transition hover:scale-105 active:scale-95 disabled:opacity-60"
+                    >
+                      <PlayIcon className="ml-0.5 h-4 w-4" />
+                    </button>
+                  </div>
                 );
               })}
             </div>
-          </div>
-
-          <div className={isDark ? "mt-8 rounded-[1.75rem] border border-white/10 bg-[linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] p-6 md:p-8 animate-[rg-card-rise_900ms_ease-out_both]" : "mt-8 rounded-[1.75rem] border border-stone-200 bg-[linear-gradient(135deg,rgba(255,255,255,0.96),rgba(245,245,244,0.92))] p-6 md:p-8 animate-[rg-card-rise_900ms_ease-out_both]"}>
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-3xl">
-                <p className={isDark ? "text-xs uppercase tracking-[0.22em] text-zinc-500" : "text-xs uppercase tracking-[0.22em] text-stone-500"}>{locale === "fr" ? "Proposition" : "Editorial input"}</p>
-                <h2 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">{copy.recommendTitle}</h2>
-                <p className={isDark ? "mt-3 text-sm leading-7 text-zinc-300" : "mt-3 text-sm leading-7 text-stone-600"}>{copy.recommendBody}</p>
-              </div>
-              <Link href="/artists/recommend" className={isDark ? "inline-flex justify-center rounded-full bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-zinc-200" : "inline-flex justify-center rounded-full bg-stone-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-stone-800"}>
-                {copy.recommendCta}
-              </Link>
-            </div>
-          </div>
-
-          {errorMessage ? (
-            <div className={isDark ? "mt-10 rounded-3xl border border-red-500/20 bg-red-500/10 px-6 py-8 text-sm text-red-200" : "mt-10 rounded-3xl border border-red-300 bg-red-50 px-6 py-8 text-sm text-red-700"}>
-              {errorMessage}
-            </div>
-          ) : isLoading ? (
-            <div className={isDark ? "mt-10 rounded-3xl border border-dashed border-white/10 px-6 py-16 text-center text-zinc-400" : "mt-10 rounded-3xl border border-dashed border-stone-300 bg-white px-6 py-16 text-center text-stone-600"}>
-              {copy.loading}
-            </div>
-          ) : (
-          <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {artists.map((artist, index) => (
-              <article
-                key={artist.id}
-                className={isDark ? "overflow-hidden rounded-[1.75rem] border border-white/10 bg-zinc-950/85 transition-all duration-500 hover:-translate-y-2 hover:border-white/20 hover:shadow-[0_30px_65px_-40px_rgba(0,0,0,0.9)]" : "overflow-hidden rounded-[1.75rem] border border-stone-300 bg-white transition-all duration-500 hover:-translate-y-2 hover:border-stone-500 hover:shadow-[0_30px_65px_-40px_rgba(0,0,0,0.2)]"}
-                style={{ animation: `rg-card-rise 760ms ease-out ${index * 70}ms both` }}
-              >
-                <Link href={`/artists/${artist.username}`} className="group block">
-                  <div className="relative aspect-[4/3] overflow-hidden">
-                    <ImageWithFallback
-                      src={artist.avatar_url.medium}
-                      alt={artist.username}
-                      width={720}
-                      height={540}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.1]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_36%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                    <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                      <h2 className="flex items-center gap-2 text-2xl font-black tracking-tight transition-transform duration-500 group-hover:-translate-y-1">
-                        <span className="min-w-0 truncate">{artist.full_name || artist.username}</span>
-                        {artist.badge === "established" ? (
-                          <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" role="img" aria-label={locale === "fr" ? "Artiste confirmé" : "Established artist"}>
-                            <title>{locale === "fr" ? "Artiste confirmé" : "Established artist"}</title>
-                            <path fill="#A4EE22" d="M12 1.5l2.6 1.9 3.2-.2.9 3.1 2.6 1.9-1 3 1 3-2.6 1.9-.9 3.1-3.2-.2L12 22.5l-2.6-1.9-3.2.2-.9-3.1-2.6-1.9 1-3-1-3 2.6-1.9.9-3.1 3.2.2z" />
-                            <path fill="none" stroke="#141414" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M8 12.3l2.6 2.6L16.2 9.3" />
-                          </svg>
-                        ) : null}
-                      </h2>
-                      <p className="mt-1 text-sm text-zinc-300">{artist.username}</p>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 p-5">
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.tracks}</p>
-                        <p className="mt-2 text-lg font-semibold">{artist.tracks_count}</p>
-                      </div>
-                      <div>
-                        <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.city}</p>
-                        <p className="mt-2 text-lg font-semibold">{artist.city}</p>
-                      </div>
-                    </div>
-
-                    <div className={isDark ? "rounded-2xl border border-white/10 bg-black/35 p-4" : "rounded-2xl border border-stone-300 bg-stone-50 p-4"}>
-                      <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>Bio</p>
-                      <p className={isDark ? "mt-2 line-clamp-3 text-sm text-zinc-300" : "mt-2 line-clamp-3 text-sm text-stone-700"}>{artist.bio}</p>
-                    </div>
-                  </div>
-                </Link>
-                {user && user.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_") !== artist.username.toLowerCase() ? (
-                  <div className="px-5 pb-5">
-                    <button
-                      type="button"
-                      onClick={() => void handleToggleFollow(artist)}
-                      disabled={pendingFollowUsername === artist.username}
-                      className={isDark
-                        ? "w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-zinc-200 transition hover:border-white/30 hover:bg-white/10 disabled:opacity-50"
-                        : "w-full rounded-xl border border-stone-300 bg-stone-100 px-4 py-2.5 text-sm font-semibold text-stone-700 transition hover:border-stone-500 hover:bg-white disabled:opacity-50"}
-                    >
-                      {followingUsernames.includes(artist.username) ? copy.following : copy.follow}
-                    </button>
-                  </div>
-                ) : null}
-              </article>
-            ))}
-            {artists.length === 0 ? (
-              <div className={isDark ? "rounded-3xl border border-dashed border-white/10 px-6 py-16 text-center text-zinc-400" : "rounded-3xl border border-dashed border-stone-300 bg-white px-6 py-16 text-center text-stone-600"}>
-                {copy.empty}
-              </div>
-            ) : null}
-          </div>
           )}
+        </div>
+
+        <div className={`mt-10 flex flex-wrap items-center justify-between gap-4 ${t.card}`}>
+          <p className="font-semibold">{copy.recommendTitle}</p>
+          <Link href="/artists/recommend" className={`inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-semibold transition ${t.ghost}`}>{copy.recommendCta}</Link>
         </div>
       </section>
 

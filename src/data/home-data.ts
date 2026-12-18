@@ -93,6 +93,8 @@ export type Track = {
   playback_mode: TrackPlaybackMode;
   redirect_url: string;
   external_links: ExternalTrackLink[];
+  duration?: number | null;
+  release_title?: string;
 };
 
 export const appName = "rapgospel.org";

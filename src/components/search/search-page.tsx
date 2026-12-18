@@ -1,182 +1,145 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { FooterSection } from "@/components/sections/footer-section";
 import { NavbarSection } from "@/components/sections/navbar-section";
+import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { usePreferences } from "@/components/ui/preferences-provider";
-
-type SearchType = "all" | "tracks" | "artists" | "playlists" | "articles" | "events" | "releases";
-
-type SearchItem = {
-  id: string;
-  type: Exclude<SearchType, "all">;
-  title: string;
-  subtitle: string;
-  href: string;
-  image: string;
-  meta: string;
-};
+import { listenerFetch } from "@/lib/api-base-url";
+import { getPublicArtistsApiBaseUrl, mapArtistListItem, type ArtistListItem } from "@/lib/api/artists";
+import { mapTrackListItem, type TrackListItem } from "@/lib/api/tracks";
+import { SectionTitle, StatusBox, TrackRows, VerifiedBadge, useLecteurTheme } from "@/components/lecteur/lecteur";
 
 function SearchIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5 shrink-0" aria-hidden="true">
       <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
+      <path d="m20 20-4-4" />
     </svg>
   );
 }
 
-const searchItems: SearchItem[] = [];
+async function getList(url: string, signal: AbortSignal) {
+  const response = await listenerFetch(url, { headers: { Accept: "application/json" }, signal });
+  if (!response.ok) throw new Error(String(response.status));
+  const payload = (await response.json()) as Record<string, unknown>;
+  return Array.isArray(payload.data) ? payload.data : [];
+}
 
 export function SearchPage() {
   const { locale, theme } = usePreferences();
   const isDark = theme === "dark";
+  const t = useLecteurTheme(isDark);
+  const fr = locale === "fr";
   const [query, setQuery] = useState("");
-  const [activeType, setActiveType] = useState<SearchType>("all");
+  const [artists, setArtists] = useState<ArtistListItem[]>([]);
+  const [tracks, setTracks] = useState<TrackListItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  const copy =
-    locale === "fr"
-      ? {
-          title: "Recherche",
-          subtitle: "Retrouvez titres, artistes, playlists, articles et événements depuis un seul champ.",
-          placeholder: "Rechercher un titre, un artiste, une playlist...",
-          emptyTitle: "Aucun résultat",
-          emptyText: "Essayez un autre mot-clé ou changez le filtre.",
-          filters: {
-            all: "Tout",
-            tracks: "Titres",
-            artists: "Artistes",
-            playlists: "Playlists",
-            articles: "Articles",
-            events: "Événements",
-            releases: "Sorties",
-          },
-        }
-      : {
-          title: "Search",
-          subtitle: "Find tracks, artists, playlists, articles, and events from one place.",
-          placeholder: "Search for a track, artist, playlist...",
-          emptyTitle: "No results found",
-          emptyText: "Try another keyword or switch the filter.",
-          filters: {
-            all: "All",
-            tracks: "Tracks",
-            artists: "Artists",
-            playlists: "Playlists",
-            articles: "Articles",
-            events: "Events",
-            releases: "Releases",
-          },
-        };
+  const copy = fr
+    ? { title: "Recherche", placeholder: "Un artiste, un titre…", artists: "Artistes", tracks: "Titres", latest: "Derniers sons", noArtists: "Aucun artiste ne correspond.", noTracks: "Aucun titre ne correspond. Essaie un autre mot.", failed: "La recherche ne répond pas. Réessaie dans un instant.", searching: "Recherche…", play: "Lire", pause: "Pause", verified: "Artiste vérifié" }
+    : { title: "Search", placeholder: "An artist, a track…", artists: "Artists", tracks: "Tracks", latest: "Latest tracks", noArtists: "No matching artist.", noTracks: "No matching track. Try another word.", failed: "Search is not responding. Try again in a moment.", searching: "Searching…", play: "Play", pause: "Pause", verified: "Verified artist" };
 
-  const filteredItems = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
+  useEffect(() => {
+    const initial = new URLSearchParams(window.location.search).get("q");
+    if (initial) setQuery(initial);
+  }, []);
 
-    return searchItems.filter((item) => {
-      const matchesType = activeType === "all" || item.type === activeType;
-      const matchesQuery =
-        normalizedQuery.length === 0 ||
-        item.title.toLowerCase().includes(normalizedQuery) ||
-        item.subtitle.toLowerCase().includes(normalizedQuery) ||
-        item.meta.toLowerCase().includes(normalizedQuery);
+  useEffect(() => {
+    const base = getPublicArtistsApiBaseUrl();
+    if (!base) {
+      setError(true);
+      setLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    const term = query.trim();
+    // Wait for a pause in typing before calling the API.
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      setError(false);
+      const search = term ? `&search=${encodeURIComponent(term)}` : "";
+      Promise.all([
+        getList(`${base}/artists?per_page=8${search}`, controller.signal),
+        getList(`${base}/tracks?per_page=${term ? 20 : 8}${search}`, controller.signal),
+      ])
+        .then(([rawArtists, rawTracks]) => {
+          setArtists(rawArtists.map(mapArtistListItem));
+          setTracks(rawTracks.map(mapTrackListItem));
+        })
+        .catch((reason: unknown) => {
+          if (reason instanceof DOMException && reason.name === "AbortError") return;
+          setError(true);
+        })
+        .finally(() => setLoading(false));
+      window.history.replaceState(null, "", term ? `/search?q=${encodeURIComponent(term)}` : "/search");
+    }, term ? 250 : 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
 
-      return matchesType && matchesQuery;
-    });
-  }, [activeType, query]);
+  const hasQuery = query.trim().length > 0;
 
   return (
-    <main className={isDark ? "min-h-screen bg-black text-white" : "min-h-screen bg-stone-100 text-stone-950"}>
+    <main className={t.page}>
       <NavbarSection />
 
-      <section className="px-4 py-8 sm:px-8 sm:py-14">
-        <div className="mx-auto max-w-6xl">
-          <div className="max-w-3xl">
-            <h1 className="text-3xl font-black tracking-tight sm:text-5xl">{copy.title}</h1>
-            <p className={isDark ? "mt-4 text-base text-zinc-400 sm:text-lg" : "mt-4 text-base text-stone-600 sm:text-lg"}>
-              {copy.subtitle}
-            </p>
-          </div>
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-8 md:py-12">
+        <h1 className="text-6xl leading-[0.9] sm:text-8xl">{copy.title}</h1>
+        <label htmlFor="search-query" className={`mt-6 flex min-h-14 max-w-2xl items-center gap-3 rounded-full border px-5 ${isDark ? "border-white/10 bg-zinc-900/70 focus-within:border-white/30" : "border-stone-300 bg-white focus-within:border-stone-500"}`}>
+          <span className={t.muted}><SearchIcon /></span>
+          <span className="sr-only">{copy.title}</span>
+          <input
+            id="search-query"
+            type="search"
+            autoFocus
+            autoComplete="off"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={copy.placeholder}
+            className="min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-zinc-500"
+          />
+          {loading ? <span className={`font-mono text-xs ${t.muted}`} aria-live="polite">{copy.searching}</span> : null}
+        </label>
 
-          <div className={isDark ? "mt-8 rounded-[2rem] border border-white/10 bg-zinc-950/90 p-4 shadow-2xl shadow-black/30" : "mt-8 rounded-[2rem] border border-stone-300 bg-white p-4 shadow-2xl shadow-stone-300/30"}>
-            <div className="flex items-center gap-3 rounded-2xl px-3">
-              <span className={isDark ? "text-zinc-400" : "text-stone-500"}>
-                <SearchIcon />
-              </span>
-              <input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={copy.placeholder}
-                className={isDark ? "h-14 w-full bg-transparent text-base text-white outline-none placeholder:text-zinc-500" : "h-14 w-full bg-transparent text-base text-stone-950 outline-none placeholder:text-stone-400"}
-              />
-            </div>
-
-            <div className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-              {(Object.keys(copy.filters) as SearchType[]).map((type) => {
-                const active = activeType === type;
-
-                return (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => setActiveType(type)}
-                    className={`shrink-0 ${
-                      active
-                        ? "rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition"
-                        : isDark
-                          ? "rounded-full border border-white/10 bg-black px-4 py-2 text-sm text-zinc-300 transition hover:border-white/20 hover:text-white"
-                          : "rounded-full border border-stone-300 bg-stone-50 px-4 py-2 text-sm text-stone-700 transition hover:border-stone-400 hover:text-stone-950"
-                    }`}
-                  >
-                    {copy.filters[type]}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {filteredItems.length > 0 ? (
-            <div className="mt-8 grid gap-3 sm:gap-4">
-              {filteredItems.map((item) => (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  className={isDark ? "group rounded-2xl border border-white/10 bg-zinc-950/80 p-3 transition hover:border-white/20 hover:bg-zinc-900 sm:p-4" : "group rounded-2xl border border-stone-300 bg-white p-3 transition hover:border-stone-400 hover:bg-stone-50 sm:p-4"}
-                >
-                  <div className="flex items-start gap-3 sm:gap-4">
-                    <Image
-                      src={item.image}
-                      alt={item.title}
-                      width={64}
-                      height={64}
-                      className="h-14 w-14 rounded-xl object-cover sm:h-16 sm:w-16"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-col gap-2">
-                        <p className="truncate text-sm font-semibold sm:text-base">{item.title}</p>
-                        <span className={isDark ? "inline-flex w-fit rounded-full border border-white/10 px-2 py-1 text-[10px] uppercase tracking-[0.18em] text-zinc-400" : "inline-flex w-fit rounded-full border border-stone-300 px-2 py-1 text-[10px] uppercase tracking-[0.18em] text-stone-500"}>
-                          {item.meta}
-                        </span>
-                      </div>
-                      <p className={isDark ? "mt-1 truncate text-sm text-zinc-400" : "mt-1 truncate text-sm text-stone-600"}>{item.subtitle}</p>
-                    </div>
-                  </div>
-                  <div className="mt-3 flex justify-start sm:justify-end">
-                    <span className={isDark ? "text-xs font-semibold text-zinc-500" : "text-xs font-semibold text-stone-500"}>
-                      Open
+        {error ? (
+          <div className="mt-8"><StatusBox isDark={isDark} tone="error">{copy.failed}</StatusBox></div>
+        ) : (
+          <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
+            <div className="min-w-0">
+              <SectionTitle>{copy.artists}</SectionTitle>
+              <div className="mt-4 space-y-3">
+                {artists.length > 0 ? artists.map((artist) => (
+                  <Link key={artist.username} href={`/artists/${artist.username}`} className={`flex min-h-14 items-center gap-3 rounded-xl px-2 py-2 transition ${t.hover}`}>
+                    <ImageWithFallback src={artist.avatar_url.small} alt="" width={52} height={52} className="h-13 w-13 shrink-0 rounded-full object-cover" />
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-1.5 font-semibold">
+                        <span className="truncate">{artist.full_name || artist.username}</span>
+                        {artist.badge === "established" ? <VerifiedBadge label={copy.verified} className="h-4 w-4" /> : null}
+                      </span>
+                      {artist.city ? <span className={`block truncate text-sm ${t.muted}`}>{artist.city}</span> : null}
                     </span>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                )) : !loading ? <p className={`text-sm ${t.muted}`}>{copy.noArtists}</p> : null}
+              </div>
             </div>
-          ) : (
-            <div className={isDark ? "mt-8 rounded-[2rem] border border-dashed border-white/10 bg-zinc-950/70 px-6 py-16 text-center" : "mt-8 rounded-[2rem] border border-dashed border-stone-300 bg-white px-6 py-16 text-center"}>
-              <h2 className="text-2xl font-bold">{copy.emptyTitle}</h2>
-              <p className={isDark ? "mt-3 text-zinc-400" : "mt-3 text-stone-600"}>{copy.emptyText}</p>
+            <div className="min-w-0">
+              <SectionTitle>{hasQuery ? copy.tracks : copy.latest}</SectionTitle>
+              <div className="mt-4">
+                {tracks.length > 0 ? (
+                  <TrackRows tracks={tracks} isDark={isDark} labels={copy} subtitle={(track) => [track.user.full_name, track.release_title && track.release_title !== track.title ? track.release_title : ""].filter(Boolean).join(" · ")} />
+                ) : !loading ? <p className={`text-sm ${t.muted}`}>{copy.noTracks}</p> : null}
+              </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </section>
+
+      <FooterSection />
     </main>
   );
 }

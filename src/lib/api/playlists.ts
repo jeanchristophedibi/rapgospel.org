@@ -52,6 +52,7 @@ export type PlaylistListItem = Playlist & {
   summary: string;
   description: string;
   saves_count: number;
+  release_date?: string;
 };
 
 export type PlaylistDetailItem = PlaylistListItem & {
@@ -91,12 +92,18 @@ function normalizeCover(value: unknown): Cover {
   };
 }
 
+// Profiles without a user account have no username: derive it from the stage name, like the artist URL.
+function usernameFromName(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
 function normalizeUser(value: unknown): UserRef {
   if (typeof value === "object" && value !== null) {
     const user = value as Record<string, unknown>;
     const username =
       (typeof user.username === "string" && user.username) ||
       (typeof user.name === "string" && user.name) ||
+      (typeof user.full_name === "string" && usernameFromName(user.full_name)) ||
       "rapgospel";
     const fullName =
       (typeof user.full_name === "string" && user.full_name) ||
@@ -163,6 +170,7 @@ export function mapPlaylistListItem(value: unknown): PlaylistListItem {
     summary: typeof item.summary === "string" ? item.summary : typeof item.description === "string" ? item.description : "",
     description: typeof item.description === "string" ? item.description : typeof item.summary === "string" ? item.summary : "",
     saves_count: Number(item.saves_count ?? 0),
+    release_date: typeof item.release_date === "string" ? item.release_date : undefined,
   };
 }
 
@@ -181,6 +189,8 @@ function mapTrack(value: unknown): Track {
     playback_mode: normalizeTrackPlaybackMode(item.playback_mode),
     redirect_url: typeof item.redirect_url === "string" ? item.redirect_url : "",
     external_links: mapExternalTrackLinks(item.external_links),
+    duration: typeof item.duration === "number" ? item.duration : null,
+    release_title: typeof item.release_title === "string" ? item.release_title : undefined,
   };
 }
 
