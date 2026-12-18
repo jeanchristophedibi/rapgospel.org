@@ -32,12 +32,6 @@ export function AboutPage() {
         heroBody: "rapgospel.org est une plateforme independante pensee pour les artistes et les communautes rap gospel. Nous fournissons les outils pour publier, vendre et creer du lien sans compromettre la foi ni la liberte artistique.",
         getStarted: "Commencer",
         exploreMusic: "Explorer la musique",
-        stats: [
-          { value: "1,200+", label: "Artistes" },
-          { value: "18,000+", label: "Titres" },
-          { value: "340+", label: "Evenements" },
-          { value: "60+", label: "Pays" },
-        ],
         missionTitle: "Une infrastructure pour les artistes independants de rap gospel.",
         missionBody: "Nous construisons des outils simples et puissants pour que les artistes chretiens puissent se concentrer sur leur musique : publication de morceaux, gestion d'evenements, boutique en ligne et connexion directe avec la communaute.",
         valuesList: [
@@ -70,12 +64,6 @@ export function AboutPage() {
         heroBody: "rapgospel.org is an independent platform built for rap gospel artists and communities. We provide the tools to publish, sell, and connect without compromising faith or artistic freedom.",
         getStarted: "Get started",
         exploreMusic: "Explore music",
-        stats: [
-          { value: "1,200+", label: "Artists" },
-          { value: "18,000+", label: "Tracks" },
-          { value: "340+", label: "Events" },
-          { value: "60+", label: "Countries" },
-        ],
         missionTitle: "Infrastructure for independent rap gospel artists.",
         missionBody: "We build simple, powerful tools so Christian artists can focus on their music: track publishing, event management, an online store, and direct connection with the community.",
         valuesList: [
@@ -145,18 +133,6 @@ export function AboutPage() {
             </div>
           </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {copy.stats.map((s) => (
-              <div key={s.label} className={isDark
-                ? "rounded-[1.5rem] border border-white/10 bg-zinc-950/85 p-6 text-center"
-                : "rounded-[1.5rem] border border-stone-200 bg-white p-6 text-center"}
-              >
-                <p className="text-4xl font-black tracking-tight">{s.value}</p>
-                <p className={`mt-2 text-xs uppercase tracking-[0.18em] ${isDark ? "text-zinc-500" : "text-stone-400"}`}>{s.label}</p>
-              </div>
-            ))}
-          </div>
 
           {/* Mission */}
           <div className={card}>

@@ -38,7 +38,7 @@ export function AuthShell({
       <div className={`grid min-h-screen ${compact ? "place-items-center px-4 py-12" : "lg:grid-cols-2"}`}>
         <section className={`relative z-10 ${compact ? `w-full ${compactWidthClassName}` : "flex items-center px-4 py-12 sm:px-8 lg:px-16 xl:px-24"}`}>
           <div className="w-full">
-            <div className="mb-10 flex items-center justify-between gap-4">
+            <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
               <Link href="/" className="inline-flex items-center gap-3">
                 <Image src={logoSrc} alt="rapgospel.org" width={36} height={36} className="h-9 w-auto" />
                 <span className={isDark ? "text-lg font-black italic uppercase tracking-tight text-white [font-family:var(--font-archivo)] [font-stretch:125%]" : "text-lg font-black italic uppercase tracking-tight text-stone-900 [font-family:var(--font-archivo)] [font-stretch:125%]"}>
@@ -46,7 +46,7 @@ export function AuthShell({
                 </span>
               </Link>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <ApplePillSwitch
                   value={locale}
                   onChange={setLocale}

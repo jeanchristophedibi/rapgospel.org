@@ -33,7 +33,7 @@ function FooterSectionView({ variant }: { variant: Theme }) {
   const bodyText = isDark ? "text-zinc-300" : "text-stone-700";
   const surface = isDark ? "bg-zinc-950 text-white" : "bg-white text-stone-950";
   const card = isDark ? "border-white/10 bg-white/[0.03]" : "border-stone-200 bg-stone-50";
-  const linkClass = isDark ? "text-sm text-zinc-300 transition hover:text-white" : "text-sm text-stone-700 transition hover:text-stone-950";
+  const linkClass = isDark ? "inline-block py-2.5 text-sm text-zinc-300 transition hover:text-white" : "inline-block py-2.5 text-sm text-stone-700 transition hover:text-stone-950";
   const headingClass = isDark ? "text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400" : "text-xs font-semibold uppercase tracking-[0.18em] text-stone-500";
   const copy = locale === "fr"
     ? {

@@ -756,3 +756,12 @@ a:active {
 
 /* Grid items shrink with their track instead of stretching the page on phones (min-width:auto default). */
 .grid > * { min-width: 0; }
+
+/* Smallest text stays readable on phones. */
+.text-\[10px\] { font-size: 0.75rem; }
+
+/* Touch devices: controls get a finger-sized hit area (44px guideline). */
+@media (pointer: coarse) {
+  :where(button, [role="button"], select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"])) { min-height: 44px; }
+  :where(input[type="checkbox"], input[type="radio"]) { width: 1.375rem; height: 1.375rem; }
+}

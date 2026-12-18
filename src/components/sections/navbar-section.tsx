@@ -611,7 +611,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
 
           <div className="flex gap-2 overflow-x-auto pb-3 md:hidden">
             {mobileQuickLinks.map((item) => (
-              <Link key={item.href} href={item.href} className={`whitespace-nowrap rounded-full border px-3 py-2 text-xs font-semibold ${mobileLinkClassName(item.href)}`}>
+              <Link key={item.href} href={item.href} className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-sm font-semibold ${mobileLinkClassName(item.href)}`}>
                 {item.label}
               </Link>
             ))}
