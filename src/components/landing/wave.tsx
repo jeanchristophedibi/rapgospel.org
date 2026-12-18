@@ -27,7 +27,7 @@ export function Wave() {
     ctx.clearRect(0, 0, c.width, c.height);
     heights.forEach((h, i) => {
       const bh = Math.max(8, h * c.height);
-      ctx.fillStyle = i / BARS < progress ? "#78F127" : "#4a4a4a";
+      ctx.fillStyle = i / BARS < progress ? "#A4EE22" : "#4a4a4a";
       ctx.fillRect(i * bw + 2, (c.height - bh) / 2, bw - 5, bh);
     });
   }, [progress]);

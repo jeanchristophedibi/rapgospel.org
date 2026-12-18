@@ -301,7 +301,7 @@ function Waveform({
               borderRadius: 2,
               transition: "background 0.15s",
               background: active
-                ? "#78F127"
+                ? "#A4EE22"
                 : isDark ? "rgba(255,255,255,0.15)" : "rgba(12,10,9,0.12)",
             }}
           />
@@ -1057,7 +1057,7 @@ export function GlobalMusicPlayer({
               <div
                 className="absolute inset-x-0 top-0 h-[2px]"
                 style={{
-                  background: "linear-gradient(to right, transparent 5%, #78F127 40%, #78F127 60%, transparent 95%)",
+                  background: "linear-gradient(to right, transparent 5%, #A4EE22 40%, #A4EE22 60%, transparent 95%)",
                   opacity: 0.7,
                 }}
               />
@@ -1171,8 +1171,8 @@ export function GlobalMusicPlayer({
               className="absolute inset-0"
               style={{
                 background: isDark
-                  ? "linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(120, 241, 39,0.10) 55%, rgba(9,9,11,0.95) 100%)"
-                  : "linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(120, 241, 39,0.06) 55%, rgba(255,255,255,0.96) 100%)",
+                  ? "linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(164, 238, 34,0.10) 55%, rgba(9,9,11,0.95) 100%)"
+                  : "linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(164, 238, 34,0.06) 55%, rgba(255,255,255,0.96) 100%)",
               }}
             />
             {/* drag handle — top left */}

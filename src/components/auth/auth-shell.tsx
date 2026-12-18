@@ -91,7 +91,7 @@ export function AuthShell({
               className="object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-br from-black/35 via-black/50 to-brand-700/70" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.22),_transparent_32%),radial-gradient(circle_at_bottom_right,_rgba(120, 241, 39,0.35),_transparent_28%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.22),_transparent_32%),radial-gradient(circle_at_bottom_right,_rgba(164, 238, 34,0.35),_transparent_28%)]" />
             <div className="absolute inset-x-10 bottom-10 rounded-[2rem] border border-white/15 bg-black/35 p-8 backdrop-blur-md xl:inset-x-14 xl:bottom-14">
               <p className="text-xs uppercase tracking-[0.32em] text-zinc-300">{locale === "fr" ? "Acces communaute" : "Community access"}</p>
               <h2 className="mt-4 text-3xl font-black tracking-tight xl:text-4xl">{asideTitle}</h2>

@@ -1,6 +1,6 @@
 /* Style "stories" : fond noir, vert vif, titres italiques très gras et larges, cartes ticket à encoches, chiffres géants, boutons pilule. */
 .lp {
-  --ink: #141414; --ink-2: #1d1d1d; --line: #2e2e2e; --lime: #78F127; --paper: #FFFFFF; --mint: #E8F9DB; --mute: #B6B6B6; --dim: #646464;
+  --ink: #141414; --ink-2: #1d1d1d; --line: #2e2e2e; --lime: #A4EE22; --paper: #FFFFFF; --mint: #EFF8D6; --mute: #B6B6B6; --dim: #646464;
   --font: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --disp: var(--font-archivo), "Arial Black", Impact, sans-serif;
   --mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
@@ -20,7 +20,7 @@
   /* Boutons pilule */
   .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 32px; border-radius: 16px; font: 700 16px var(--font); text-decoration: none; border: 0; cursor: pointer; }
   .pill-lime { background: var(--lime); color: var(--ink); }
-  .pill-lime:hover { background: #93F54E; }
+  .pill-lime:hover { background: #B8F44A; }
   .pill-white { background: var(--paper); color: var(--ink); }
   .pill-ink { background: var(--ink); color: var(--paper); }
   .pill-out { border: 2px solid #4a4a4a; color: var(--paper); background: transparent; }
@@ -93,7 +93,7 @@
   .player { margin-top: 36px; background: var(--ink); color: var(--paper); border-radius: 28px; padding: 28px; display: grid; gap: 24px; position: relative; }
   .top-row { display: flex; align-items: center; gap: 20px; }
   .play { flex: none; width: 76px; height: 76px; border-radius: 22px; border: 0; background: var(--lime); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
-  .play:hover { background: #93F54E; }
+  .play:hover { background: #B8F44A; }
   .play svg { width: 28px; height: 28px; fill: currentColor; }
   .play .pause { display: none; } .play[aria-pressed="true"] .pause { display: block; } .play[aria-pressed="true"] .tri { display: none; }
   .player h3 { font-size: clamp(26px, 3.6vw, 44px); }
@@ -199,7 +199,7 @@
 @keyframes pop { from { opacity: 0; transform: translateY(60%) skewY(6deg); } }
 @keyframes fade { from { opacity: 0; transform: translateY(16px); } }
 @keyframes wob { from { rotate: -3deg; } to { rotate: 4deg; } }
-@keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(120, 241, 39, .18); } }
+@keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(164, 238, 34, .18); } }
 @keyframes rise { from { opacity: 0; transform: translateY(70px) scale(.94); } }
 @keyframes drift { from { translate: 14% 0; } to { translate: -14% 0; } }
 @keyframes spin { from { rotate: -70deg; } to { rotate: 110deg; } }

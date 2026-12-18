@@ -205,7 +205,7 @@ function getTrackLinkEmbedUrl(link: ExternalTrackLink | null | undefined) {
   }
 
   if (platform === "soundcloud") {
-    return `https://w.soundcloud.com/player/?url=${encodeURIComponent(link.url)}&color=%2378F127&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false`;
+    return `https://w.soundcloud.com/player/?url=${encodeURIComponent(link.url)}&color=%23A4EE22&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false`;
   }
 
   return null;
