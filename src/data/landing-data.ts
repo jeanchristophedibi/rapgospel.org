@@ -15,20 +15,21 @@ export type LandingData = {
   counts: { tracks: number; artists: number; playlists: number };
 };
 
-async function list(path: string): Promise<unknown[] & { total?: number }> {
+// null = hub unreachable (use the mock), [] = hub answered with nothing (show nothing).
+async function list(path: string): Promise<(unknown[] & { total?: number }) | null> {
   try {
     const res = await fetchApi(path, { headers: { Accept: "application/json" }, next: { revalidate: 60 } });
-    if (!res.ok) return [];
+    if (!res.ok) return null;
     const body = (await res.json()) as { data?: unknown; meta?: { total?: number } };
     const items: unknown[] & { total?: number } = Array.isArray(body.data) ? body.data : [];
     items.total = Number(body.meta?.total ?? items.length);
     return items;
   } catch {
-    return [];
+    return null;
   }
 }
 
-// Each block falls back to the mock catalogue while the hub has no content for it.
+// Each block falls back to the mock catalogue only when the hub cannot be reached.
 export async function getLandingData(): Promise<LandingData> {
   const [t, a, p] = await Promise.all([
     list("/tracks?per_page=9"),
@@ -36,19 +37,19 @@ export async function getLandingData(): Promise<LandingData> {
     list("/playlists?kind=playlist&per_page=4"),
   ]);
 
-  const tracks = t.map(mapTrackListItem).map((x) => ({ slug: x.slug, title: x.title, artist: x.user?.name || x.user?.full_name || x.user?.username || "" }));
-  const artists = a.map(mapArtistListItem).map((x) => ({ name: x.full_name || x.username, username: x.username }));
-  const playlists = p.map(mapPlaylistListItem).map((x) => ({ title: x.title, description: x.summary || x.description, slug: x.slug }));
+  const tracks = t ? t.map(mapTrackListItem).map((x) => ({ slug: x.slug, title: x.title, artist: x.user?.name || x.user?.full_name || x.user?.username || "" })) : mockTracks;
+  const artists = a ? a.map(mapArtistListItem).map((x) => ({ name: x.full_name || x.username, username: x.username })) : mockArtists.map((name) => ({ name }));
+  const playlists = p ? p.map(mapPlaylistListItem).map((x) => ({ title: x.title, description: x.summary || x.description, slug: x.slug })) : mockPlaylists;
 
   return {
-    tracks: tracks.length ? tracks : mockTracks,
-    artists: artists.length ? artists : mockArtists.map((name) => ({ name })),
-    playlists: playlists.length ? playlists : mockPlaylists,
+    tracks,
+    artists,
+    playlists,
     counts: {
-      tracks: tracks.length ? t.total ?? tracks.length : mockTracks.length,
-      artists: artists.length ? a.total ?? artists.length : mockArtists.length,
-      playlists: playlists.length ? p.total ?? playlists.length : mockPlaylists.length,
+      tracks: t ? t.total ?? tracks.length : tracks.length,
+      artists: a ? a.total ?? artists.length : artists.length,
+      playlists: p ? p.total ?? playlists.length : playlists.length,
     },
-    live: { tracks: tracks.length > 0, artists: artists.length > 0, playlists: playlists.length > 0 },
+    live: { tracks: Boolean(t), artists: Boolean(a), playlists: Boolean(p) },
   };
 }

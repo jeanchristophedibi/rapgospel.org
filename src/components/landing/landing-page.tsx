@@ -65,13 +65,15 @@ export async function LandingPage() {
             <h2 className="disp rise">Quelle <span className="lime">scène</span>.</h2>
             <div className="grid">
               <div className="ticket-card big rise">
-                <div><div className="t disp">Des sons à écouter</div><p className="s">Au catalogue en ce moment</p></div>
-                <div className="n" data-count={counts.tracks}>{counts.tracks}</div>
+                {counts.tracks > 0
+                  ? <div><div className="t disp">Des sons à écouter</div><p className="s">Au catalogue en ce moment</p></div>
+                  : <div><div className="t disp">Des artistes à découvrir</div><p className="s">Sur la scène en ce moment</p></div>}
+                <div className="n" data-count={counts.tracks > 0 ? counts.tracks : counts.artists}>{counts.tracks > 0 ? counts.tracks : counts.artists}</div>
               </div>
               <div className="tiles">
-                <div className="tile rise"><span>Artistes sur la scène</span><b data-count={counts.artists}>{counts.artists}</b></div>
-                <div className="tile rise"><span>Playlists à suivre</span><b data-count={counts.playlists}>{counts.playlists}</b></div>
-                                <div className="tile rise wide"><span>Designs de t-shirts</span><b data-count={6}>6</b></div>
+                {counts.tracks > 0 && <div className="tile rise"><span>Artistes sur la scène</span><b data-count={counts.artists}>{counts.artists}</b></div>}
+                {counts.playlists > 0 && <div className="tile rise"><span>Playlists à suivre</span><b data-count={counts.playlists}>{counts.playlists}</b></div>}
+                <div className={(Number(counts.tracks > 0) + Number(counts.playlists > 0)) % 2 === 0 ? "tile rise wide" : "tile rise"}><span>Designs de t-shirts</span><b data-count={6}>6</b></div>
               </div>
             </div>
           </div>
@@ -98,13 +100,13 @@ export async function LandingPage() {
               <div className="fact rise"><i>?</i><div><b>Pourquoi ce son</b><span>Le message que l&apos;artiste veut faire passer.</span></div></div>
               <div className="fact rise"><i>✦</i><div><b>Le témoignage derrière</b><span>Ce qui a été vécu, ce qui a changé.</span></div></div>
             </div>
-            <ul className="tl">
+            {tracks.length > 0 && <ul className="tl">
               {tracks.map((tr) => (
                 <li key={tr.slug} className="rise">
                   <Link href={`/tracks/${tr.slug}`}><span className="n">{tr.title}</span><span className="a">{tr.artist}</span></Link>
                 </li>
               ))}
-            </ul>
+            </ul>}
           </div>
         </section>
 
@@ -122,14 +124,14 @@ export async function LandingPage() {
           </div>
         </section>
 
-        <section className="sec" id="playlists">
+        {playlists.length > 0 && <section className="sec" id="playlists">
           <div className="wrap">
             <h2 className="disp rise">Les <span className="lime">playlists</span></h2>
             <ul className="pl" aria-label="Playlists">
               {playlists.map((p) => <li key={p.title} className="rise"><b>{p.title}</b><span>{p.description}</span></li>)}
             </ul>
           </div>
-        </section>
+        </section>}
 
         <section className="sec merch" id="merch">
           <div className="wrap">

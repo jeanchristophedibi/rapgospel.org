@@ -16,7 +16,6 @@ export const mockArtists = ["Golden 2KSI", "Mschimea", "Kanael", "Doxa", "Atamar
 
 export const mockPlaylists = [
   { title: "RapGospel Starter Playlist", description: "Entre gospel urbain, foi et culture." },
-  { title: "Republic Festival RF6 Selection", description: "L'univers Republic Festival, couleur gospel urbaine d'Abidjan." },
   { title: "Rap Gospel Hymne A", description: "Hymne par défaut de la plateforme." },
   { title: "Rap Gospel Hymne B", description: "Second hymne pour les écoutes." },
 ];
