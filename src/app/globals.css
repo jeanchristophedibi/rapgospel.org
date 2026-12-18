@@ -753,3 +753,6 @@ a:active {
 .dark :is(.bg-black, .bg-zinc-950, .bg-stone-950, .bg-neutral-950):not(.lp *) { background-color: #141414; }
 .dark :is(a, button).bg-white:not(.lp *) { background-color: #A4EE22; color: #141414; }
 .dark :is(a, button).bg-white:not(.lp *):hover { background-color: #B8F44A; }
+
+/* Grid items shrink with their track instead of stretching the page on phones (min-width:auto default). */
+.grid > * { min-width: 0; }

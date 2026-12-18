@@ -182,7 +182,7 @@ export function ArtistDetailPage({ username }: { username: string }) {
         <div className="mx-auto max-w-6xl">
           <BackLink href="/artists" label={copy.back} isDark={isDark} />
 
-          <div className="mt-5 grid gap-5 lg:mt-8 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="mt-5 grid grid-cols-1 gap-5 lg:mt-8 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="space-y-5 sm:space-y-8">
               <section className={isDark ? "animate-[rg-card-rise_760ms_ease-out_both] overflow-hidden rounded-[1.5rem] border border-white/10 bg-zinc-950/85 sm:rounded-[2rem]" : "animate-[rg-card-rise_760ms_ease-out_both] overflow-hidden rounded-[1.5rem] border border-stone-300 bg-white sm:rounded-[2rem]"}>
                 <div className="relative aspect-[4/5] overflow-hidden sm:aspect-[5/4] lg:aspect-[16/7]">
@@ -207,17 +207,17 @@ export function ArtistDetailPage({ username }: { username: string }) {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 p-4 sm:gap-4 sm:p-6">
-                  <div className={isDark ? "rounded-2xl border border-white/10 bg-black/35 p-4 sm:p-5" : "rounded-2xl border border-stone-300 bg-stone-50 p-4 sm:p-5"}>
-                    <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.tracks}</p>
+                <div className="grid grid-cols-3 gap-2 p-3 sm:gap-4 sm:p-6">
+                  <div className={isDark ? "rounded-2xl border border-white/10 bg-black/35 p-3 sm:p-5" : "rounded-2xl border border-stone-300 bg-stone-50 p-3 sm:p-5"}>
+                    <p className={isDark ? "truncate text-[10px] uppercase tracking-[0.12em] text-zinc-500 sm:text-xs sm:tracking-[0.18em]" : "truncate text-[10px] uppercase tracking-[0.12em] text-stone-500 sm:text-xs sm:tracking-[0.18em]"}>{copy.tracks}</p>
                     <p className="mt-3 text-2xl font-black sm:text-3xl">{artist.tracks_count}</p>
                   </div>
-                  <div className={isDark ? "rounded-2xl border border-white/10 bg-black/35 p-4 sm:p-5" : "rounded-2xl border border-stone-300 bg-stone-50 p-4 sm:p-5"}>
-                    <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.eps}</p>
+                  <div className={isDark ? "rounded-2xl border border-white/10 bg-black/35 p-3 sm:p-5" : "rounded-2xl border border-stone-300 bg-stone-50 p-3 sm:p-5"}>
+                    <p className={isDark ? "truncate text-[10px] uppercase tracking-[0.12em] text-zinc-500 sm:text-xs sm:tracking-[0.18em]" : "truncate text-[10px] uppercase tracking-[0.12em] text-stone-500 sm:text-xs sm:tracking-[0.18em]"}>{copy.eps}</p>
                     <p className="mt-3 text-2xl font-black sm:text-3xl">{artist.releases.filter((r) => r.kind === "ep").length}</p>
                   </div>
-                  <div className={isDark ? "rounded-2xl border border-white/10 bg-black/35 p-4 sm:p-5" : "rounded-2xl border border-stone-300 bg-stone-50 p-4 sm:p-5"}>
-                    <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.albums}</p>
+                  <div className={isDark ? "rounded-2xl border border-white/10 bg-black/35 p-3 sm:p-5" : "rounded-2xl border border-stone-300 bg-stone-50 p-3 sm:p-5"}>
+                    <p className={isDark ? "truncate text-[10px] uppercase tracking-[0.12em] text-zinc-500 sm:text-xs sm:tracking-[0.18em]" : "truncate text-[10px] uppercase tracking-[0.12em] text-stone-500 sm:text-xs sm:tracking-[0.18em]"}>{copy.albums}</p>
                     <p className="mt-3 text-2xl font-black sm:text-3xl">{artist.releases.filter((r) => r.kind === "album").length}</p>
                   </div>
                 </div>
