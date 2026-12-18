@@ -248,7 +248,7 @@ function getTrackHref(track: Track) {
 }
 
 function getArtistHref(track: Track) {
-  return `/artists/${track.user.username}`;
+  return `/artists/${track.user.full_name || track.user.username}`;
 }
 
 // ─── Waveform component ───────────────────────────────────────────────────────
@@ -442,9 +442,9 @@ export function GlobalMusicPlayer({
     if (savedShuffle === "true") setShuffle(true);
     if (savedRepeat === "one" || savedRepeat === "all") setRepeat(savedRepeat);
 
-    const fallbackMini = { x: Math.max(12, window.innerWidth - 232), y: Math.max(72, window.innerHeight - 104) };
+    const fallbackMini = { x: Math.max(12, window.innerWidth - 226), y: Math.max(72, window.innerHeight - 104) };
     if (savedMiniPos) {
-      try { const p = JSON.parse(savedMiniPos); if (typeof p.x === "number") setMiniPos(p); else setMiniPos(fallbackMini); }
+      try { const p = JSON.parse(savedMiniPos); if (typeof p.x === "number") setMiniPos({ x: Math.min(Math.max(10, p.x), Math.max(10, window.innerWidth - 226)), y: Math.min(Math.max(86, p.y), Math.max(86, window.innerHeight - 76)) }); else setMiniPos(fallbackMini); }
       catch { setMiniPos(fallbackMini); }
     } else setMiniPos(fallbackMini);
 
@@ -514,12 +514,12 @@ export function GlobalMusicPlayer({
 
   // ── Clamp / snap helpers ───────────────────────────────────────────────────
   const clampMini = (pos: FloatingPosition) => ({
-    x: Math.min(Math.max(10, pos.x), Math.max(10, window.innerWidth - 196)),
+    x: Math.min(Math.max(10, pos.x), Math.max(10, window.innerWidth - 226)),
     y: Math.min(Math.max(86, pos.y), Math.max(86, window.innerHeight - 76)),
   });
   const snapMini = (pos: FloatingPosition) => {
     const c = clampMini(pos);
-    return { x: c.x + 98 < window.innerWidth / 2 ? 10 : Math.max(10, window.innerWidth - 196), y: c.y };
+    return { x: c.x + 108 < window.innerWidth / 2 ? 10 : Math.max(10, window.innerWidth - 226), y: c.y };
   };
   const clampDesk = (pos: FloatingPosition) => ({
     x: Math.min(Math.max(16, pos.x), Math.max(16, window.innerWidth - 464)),
@@ -805,7 +805,7 @@ export function GlobalMusicPlayer({
               href={getArtistHref(track)}
               className={`block truncate text-xs hover:underline ${t.muted}`}
             >
-              {track.user.username}
+              {track.user.full_name || track.user.username}
             </Link>
           </div>
           <PlaybackSignal active={isPlaying} compact />
@@ -843,7 +843,7 @@ export function GlobalMusicPlayer({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium leading-tight">{item.title}</p>
                   <p className={`mt-1 truncate text-xs ${active ? (isDark ? "text-zinc-300" : "text-stone-600") : t.muted}`}>
-                    {item.user.username}
+                    {item.user.full_name || item.user.username}
                   </p>
                 </div>
                 <PlaybackSignal active={active && isPlaying} compact />
@@ -903,7 +903,7 @@ export function GlobalMusicPlayer({
             href={getArtistHref(track)}
             className={`truncate text-xs hover:underline ${t.muted}`}
           >
-            {track.user.username}
+            {track.user.full_name || track.user.username}
           </Link>
           <span className={`rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] ${t.badge}`}>
             {getTrackSourceLabel(track, locale)}
@@ -949,7 +949,7 @@ export function GlobalMusicPlayer({
       aria-label={isMobile ? "Expand player" : "Show player panel"}
         className={`cursor-grab items-center gap-2 rounded-[2rem] px-2 py-2 text-left transition-all duration-300 ${t.miniChip} ${
           visible ? "translate-y-0 scale-100 opacity-100 pointer-events-auto" : "translate-y-4 scale-95 opacity-0 pointer-events-none"
-        } ${isMobile ? "inline-flex sm:hidden" : "hidden md:inline-flex"}`}
+        } ${isMobile ? "inline-flex w-[13.5rem] max-w-[calc(100vw-1.25rem)] sm:hidden" : "hidden md:inline-flex"}`}
       style={style}
     >
       <ImageWithFallback
@@ -959,7 +959,7 @@ export function GlobalMusicPlayer({
         height={40}
         className={`h-10 w-10 shrink-0 rounded-[1.25rem] object-cover ${isDark ? "border border-white/10" : "border border-stone-200"}`}
       />
-      <div className="min-w-0 pl-1 pr-1">
+      <div className="min-w-0 flex-1 pl-1 pr-1">
         <div className="flex items-center gap-2">
           <Link
             href={getTrackHref(track)}
@@ -977,7 +977,7 @@ export function GlobalMusicPlayer({
           onPointerDown={(event) => event.stopPropagation()}
           className={`block truncate text-[10px] hover:underline ${t.muted}`}
         >
-          {track.user.username}
+          {track.user.full_name || track.user.username}
         </Link>
       </div>
       <button
@@ -1219,7 +1219,7 @@ export function GlobalMusicPlayer({
                   href={getArtistHref(track)}
                   className={`truncate text-sm hover:underline ${t.muted}`}
                 >
-                  {track.user.username}
+                  {track.user.full_name || track.user.username}
                 </Link>
                 <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] ${t.badge}`}>
                   {getTrackSourceLabel(track, locale)}
