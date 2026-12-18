@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Archivo, Geist_Mono, Inter } from "next/font/google";
 import { getLandingData } from "@/data/landing-data";
+import { NavbarSection } from "@/components/sections/navbar-section";
 import { Motion } from "./motion";
 import { Reveal } from "./reveal";
 import { Wave } from "./wave";
@@ -27,22 +28,10 @@ export async function LandingPage() {
   const { tracks: allTracks, artists, playlists, counts } = await getLandingData();
   const tracks = allTracks.slice(1);
   return (
+    <>
+    <NavbarSection />
     <div className={`lp ${inter.variable} ${geistMono.variable} ${archivo.variable}`}>
-      <header className="top">
-        <div className="wrap">
-          <Link className="brand" href="/" aria-label="Rap Gospel, accueil">
-            <Image src="/brand/mark-light.png" alt="" width={40} height={40} />
-            <span><b>Rap Gospel</b></span>
-          </Link>
-          <nav className="nav" aria-label="Navigation principale">
-            <Link href="/tracks">Écouter</Link>
-            <Link href="/artists">La scène</Link>
-            <Link href="/store">Merch</Link>
-          </nav>
-          <Link className="pill pill-lime" href="/dashboard">Espace artiste</Link>
-        </div>
-        <Motion />
-      </header>
+      <Motion />
 
       <main>
         <section className="hero">
@@ -174,5 +163,6 @@ export async function LandingPage() {
         </div>
       </footer>
     </div>
+    </>
   );
 }

@@ -260,14 +260,10 @@ export function ArtistsPage() {
                   </div>
 
                   <div className="grid gap-4 p-5">
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <div className="grid grid-cols-2 gap-3">
                       <div>
                         <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.tracks}</p>
                         <p className="mt-2 text-lg font-semibold">{artist.tracks_count}</p>
-                      </div>
-                      <div>
-                        <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.followers}</p>
-                        <p className="mt-2 text-lg font-semibold">{artist.followers_count.toLocaleString("en-US")}</p>
                       </div>
                       <div>
                         <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.city}</p>

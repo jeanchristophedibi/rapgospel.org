@@ -414,6 +414,14 @@ export function GlobalMusicPlayer({
   const [miniPos, setMiniPos] = useState<FloatingPosition>({ x: 0, y: 0 });
   const [desktopPos, setDesktopPos] = useState<FloatingPosition>({ x: 0, y: 0 });
   const [activeEmbedUrl, setActiveEmbedUrl] = useState<string | null>(null);
+  const [isDesktop, setIsDesktop] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 768px)");
+    const update = () => setIsDesktop(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
   // ── Drag refs ──────────────────────────────────────────────────────────────
   const miniDragOffset = useRef<FloatingPosition>({ x: 0, y: 0 });
@@ -625,10 +633,11 @@ export function GlobalMusicPlayer({
   if (!track) return null;
 
   // ─── Shared expanded controls ──────────────────────────────────────────────
-  const expandedControls = (
+  // Rendered twice (mobile bar + desktop panel): only one copy gets the Spotify iframe, or two players fight over playback.
+  const expandedControls = (withEmbed: boolean) => (
     <div className="space-y-4">
       {external ? (
-        activeEmbedUrl ? (
+        activeEmbedUrl && withEmbed ? (
           <div className={`overflow-hidden rounded-[1.5rem] border ${isDark ? "border-white/10 bg-black" : "border-stone-200 bg-white"}`}>
             <iframe
               src={activeEmbedUrl}
@@ -1120,7 +1129,7 @@ export function GlobalMusicPlayer({
               </div>
 
               <div className={`overflow-hidden transition-[max-height,opacity,margin,transform] duration-500 ${mobileMode === "expanded" ? "mt-4 max-h-[26rem] translate-y-0 opacity-100" : "mt-0 max-h-0 translate-y-2 opacity-0"}`}>
-                {expandedControls}
+                {expandedControls(!isDesktop)}
               </div>
 
               <div className={`overflow-hidden transition-[max-height,opacity,margin,transform] duration-500 ${queueOpen && mobileMode === "expanded" ? "mt-3 max-h-[34rem] translate-y-0 opacity-100" : "mt-0 max-h-0 translate-y-2 opacity-0"}`}>
@@ -1230,7 +1239,7 @@ export function GlobalMusicPlayer({
 
           {/* Desktop controls body */}
           <div className="flex-1 overflow-auto px-4 py-4">
-            {expandedControls}
+            {expandedControls(isDesktop)}
           </div>
         </div>
       </div>

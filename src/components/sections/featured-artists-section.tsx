@@ -49,8 +49,6 @@ export function FeaturedArtistsSection({ artists }: { artists: Artist[] }) {
                       <p className="text-lg font-medium text-zinc-200 transition-colors duration-300 group-hover:text-white">{artist.username}</p>
                       <div className="flex items-center gap-4 text-sm text-zinc-200">
                         <span>{artist.tracks_count} {copy.tracks}</span>
-                        <span className="w-1 h-1 rounded-full bg-white/40" />
-                        <span>{artist.followers_count} {copy.followers}</span>
                       </div>
                     </div>
                   </div>
