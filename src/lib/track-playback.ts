@@ -123,7 +123,7 @@ export function getTrackPlatformLabel(platform: string) {
     case "boomplay":
       return "Boomplay";
     default:
-      return platform || "External";
+      return platform || "Lien";
   }
 }
 
@@ -237,17 +237,18 @@ export function getTrackEmbedUrl(track: Pick<Track, "source" | "redirect_url" | 
   return getTrackLinkEmbedUrl(getTrackPrimaryExternalLink(track));
 }
 
-export function getTrackSourceLabel(track: Pick<Track, "source">, locale: string) {
+export function getTrackSourceLabel(track: Pick<Track, "source"> & Partial<Pick<Track, "redirect_url" | "external_links">>, locale: string) {
   if (track.source === "external") {
-    return "External";
+    const platform = getTrackPrimaryExternalLink({ source: track.source, redirect_url: track.redirect_url ?? "", external_links: track.external_links ?? [] })?.platform;
+    return platform ? getTrackPlatformLabel(platform) : (locale === "fr" ? "Lien" : "Link");
   }
 
-  return "Hosted";
+  return "Rap Gospel";
 }
 
-export function getTrackActionLabel(track: Pick<Track, "source">, locale: string) {
+export function getTrackActionLabel(track: Pick<Track, "source"> & Partial<Pick<Track, "redirect_url" | "external_links">>, locale: string) {
   if (track.source === "external") {
-    return locale === "fr" ? "Redirect" : "Redirect";
+    return getTrackRedirectCtaLabel({ source: track.source, redirect_url: track.redirect_url ?? "", external_links: track.external_links ?? [] }, locale);
   }
 
   return locale === "fr" ? "Lire" : "Play";
@@ -263,7 +264,7 @@ export function getTrackRedirectCtaLabel(track: Pick<Track, "source" | "redirect
 
   const prefix = platformLabel.toLowerCase().includes("youtube")
     ? (locale === "fr" ? "Voir sur" : "Watch on")
-    : (locale === "fr" ? "Ecouter sur" : "Listen on");
+    : (locale === "fr" ? "Écouter sur" : "Listen on");
 
   return `${prefix} ${platformLabel}`;
 }

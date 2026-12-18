@@ -317,6 +317,7 @@ export function mapTrackDetailItem(value: unknown): TrackDetailItem {
     description: typeof item.description === "string" ? item.description : "",
     genre: typeof item.genre === "string" ? item.genre : kind === "podcast" ? "Podcast" : "Rap Gospel",
     createdAt:
+      (typeof item.release_date === "string" && item.release_date) ||
       (typeof item.created_at === "string" && item.created_at) ||
       (typeof item.createdAt === "string" && item.createdAt) ||
       new Date().toISOString(),
