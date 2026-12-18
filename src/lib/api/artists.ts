@@ -311,6 +311,8 @@ function mapRelease(value: unknown): Release {
     title: typeof item.title === "string" ? item.title : "Untitled release",
     cover_url: normalizeCover(item.cover_url),
     user: normalizeUser(item.user),
+    kind: typeof item.kind === "string" ? item.kind : undefined,
+    release_date: typeof item.release_date === "string" ? item.release_date : undefined,
   };
 }
 

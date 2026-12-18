@@ -30,6 +30,8 @@ export function ArtistDetailPage({ username }: { username: string }) {
         back: "Retour aux artistes",
         tracks: "Titres",
         followers: "Followers",
+        eps: "EP",
+        albums: "Albums",
         profile: "Profil",
         active: "Actif",
         about: "A propos",
@@ -60,6 +62,8 @@ export function ArtistDetailPage({ username }: { username: string }) {
         back: "Back to artists",
         tracks: "Tracks",
         followers: "Followers",
+        eps: "EP",
+        albums: "Albums",
         profile: "Profile",
         active: "Active",
         about: "About",
@@ -189,13 +193,6 @@ export function ArtistDetailPage({ username }: { username: string }) {
                     <p className="text-[10px] uppercase tracking-[0.22em] text-zinc-300 sm:text-sm">{artist.city}</p>
                     <h1 className="mt-3 max-w-[14ch] text-2xl font-black leading-none tracking-tight text-white sm:max-w-none sm:text-4xl md:text-5xl animate-[rg-hero-copy-rise_720ms_ease-out_both]">{artist.full_name || artist.username}</h1>
                     <p className="mt-2 text-sm text-zinc-300 sm:text-base">@{artist.username}</p>
-                    {artist.catalog_import_status ? (
-                      <div className="mt-3">
-                        <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">
-                          {copy.importStatus}: {artist.catalog_import_status}
-                        </span>
-                      </div>
-                    ) : null}
                     {followError ? <p className="mt-3 text-xs text-red-300">{followError}</p> : null}
                     {user && !isOwnProfile ? (
                       <button
@@ -210,18 +207,18 @@ export function ArtistDetailPage({ username }: { username: string }) {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-2 sm:gap-4 sm:p-6 md:grid-cols-3">
+                <div className="grid grid-cols-3 gap-3 p-4 sm:gap-4 sm:p-6">
                   <div className={isDark ? "rounded-2xl border border-white/10 bg-black/35 p-4 sm:p-5" : "rounded-2xl border border-stone-300 bg-stone-50 p-4 sm:p-5"}>
                     <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.tracks}</p>
                     <p className="mt-3 text-2xl font-black sm:text-3xl">{artist.tracks_count}</p>
                   </div>
                   <div className={isDark ? "rounded-2xl border border-white/10 bg-black/35 p-4 sm:p-5" : "rounded-2xl border border-stone-300 bg-stone-50 p-4 sm:p-5"}>
-                    <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.followers}</p>
-                    <p className="mt-3 text-2xl font-black sm:text-3xl">{artist.followers_count.toLocaleString("en-US")}</p>
+                    <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.eps}</p>
+                    <p className="mt-3 text-2xl font-black sm:text-3xl">{artist.releases.filter((r) => r.kind === "ep").length}</p>
                   </div>
-                  <div className={isDark ? "col-span-2 rounded-2xl border border-white/10 bg-black/35 p-4 sm:col-span-1 sm:p-5" : "col-span-2 rounded-2xl border border-stone-300 bg-stone-50 p-4 sm:col-span-1 sm:p-5"}>
-                    <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.profile}</p>
-                    <p className="mt-3 text-2xl font-black sm:text-3xl">{copy.active}</p>
+                  <div className={isDark ? "rounded-2xl border border-white/10 bg-black/35 p-4 sm:p-5" : "rounded-2xl border border-stone-300 bg-stone-50 p-4 sm:p-5"}>
+                    <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.albums}</p>
+                    <p className="mt-3 text-2xl font-black sm:text-3xl">{artist.releases.filter((r) => r.kind === "album").length}</p>
                   </div>
                 </div>
               </section>
@@ -342,9 +339,15 @@ export function ArtistDetailPage({ username }: { username: string }) {
                 <h3 className="text-lg font-semibold">{copy.releases}</h3>
                 <div className="mt-4 space-y-3">
                   {artist.releases.length > 0 ? artist.releases.map((release) => (
-                    <div key={release.id} className={isDark ? "rounded-xl border border-white/10 bg-black/35 p-4" : "rounded-xl border border-stone-300 bg-stone-50 p-4"}>
-                      <p className="text-sm font-semibold">{release.title}</p>
-                      <p className={isDark ? "mt-2 text-xs text-zinc-400" : "mt-2 text-xs text-stone-600"}>{release.user.username}</p>
+                    <div key={release.id} className={isDark ? "flex items-center gap-4 rounded-xl border border-white/10 bg-black/35 p-3" : "flex items-center gap-4 rounded-xl border border-stone-300 bg-stone-50 p-3"}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- covers come from the hub or Spotify CDN */}
+                      <img src={release.cover_url.medium} alt="" width={64} height={64} loading="lazy" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold">{release.title}</p>
+                        <p className={isDark ? "mt-1 text-xs uppercase text-zinc-400" : "mt-1 text-xs uppercase text-stone-600"}>
+                          {[release.kind === "ep" ? "EP" : release.kind === "album" ? "Album" : release.kind, release.release_date?.slice(0, 4)].filter(Boolean).join(" · ")}
+                        </p>
+                      </div>
                     </div>
                   )) : (
                     <div className={isDark ? "rounded-xl border border-dashed border-white/10 bg-black/35 p-4 text-sm text-zinc-400" : "rounded-xl border border-dashed border-stone-300 bg-stone-50 p-4 text-sm text-stone-600"}>

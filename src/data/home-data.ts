@@ -46,6 +46,8 @@ export type Release = {
   title: string;
   cover_url: Cover;
   user: UserRef;
+  kind?: string;
+  release_date?: string;
 };
 
 export type Playlist = {
