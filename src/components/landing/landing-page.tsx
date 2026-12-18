@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Archivo, Geist_Mono, Inter } from "next/font/google";
-import { mockArtists, mockEvent, mockPlaylists, mockTracks } from "@/data/landing-mock";
+import { getLandingData } from "@/data/landing-data";
 import { Motion } from "./motion";
 import { Reveal } from "./reveal";
 import { Wave } from "./wave";
@@ -23,8 +23,9 @@ function Orbit() {
   );
 }
 
-export function LandingPage() {
-  const tracks = mockTracks.slice(1);
+export async function LandingPage() {
+  const { tracks: allTracks, artists, event, playlists } = await getLandingData();
+  const tracks = allTracks.slice(1);
   return (
     <div className={`lp ${inter.variable} ${geistMono.variable} ${archivo.variable}`}>
       <header className="top">
@@ -66,11 +67,11 @@ export function LandingPage() {
             <div className="grid">
               <div className="ticket-card big rise">
                 <div><div className="t disp">Des sons à écouter</div><p className="s">Au catalogue en ce moment</p></div>
-                <div className="n" data-count={mockTracks.length}>{mockTracks.length}</div>
+                <div className="n" data-count={allTracks.length}>{allTracks.length}</div>
               </div>
               <div className="tiles">
-                <div className="tile rise"><span>Artistes sur la scène</span><b data-count={mockArtists.length}>{mockArtists.length}</b></div>
-                <div className="tile rise"><span>Playlists à suivre</span><b data-count={mockPlaylists.length}>{mockPlaylists.length}</b></div>
+                <div className="tile rise"><span>Artistes sur la scène</span><b data-count={artists.length}>{artists.length}</b></div>
+                <div className="tile rise"><span>Playlists à suivre</span><b data-count={playlists.length}>{playlists.length}</b></div>
                 <div className="tile rise"><span>Festival à venir</span><b>1</b></div>
                 <div className="tile rise"><span>Designs de t-shirts</span><b data-count={6}>6</b></div>
               </div>
@@ -118,7 +119,7 @@ export function LandingPage() {
               <div className="role rise"><span className="mono lime">Églises et collectifs</span><div><h3 className="disp">Tes événements</h3><p>Publie un concert, vends des billets, accueille.</p></div></div>
             </div>
             <ul className="names" aria-label="Artistes">
-              {mockArtists.map((a) => <li key={a}><Link href="/artists">{a}</Link></li>)}
+              {artists.map((a) => <li key={a.name}><Link href={a.username ? `/artists/${a.username}` : "/artists"}>{a.name}</Link></li>)}
             </ul>
           </div>
         </section>
@@ -126,21 +127,20 @@ export function LandingPage() {
         <section className="sec event" id="evenements">
           <div className="wrap">
             <article className="ticket-card tilt">
-              <span className="echo dark" aria-hidden="true">RF6</span>
+              <span className="echo dark" aria-hidden="true">{event.title.split(" ")[0]}</span>
               <div>
-                <span className="mono">{mockEvent.venue} · {mockEvent.city}</span>
-                <h2 className="disp rise" style={{ marginTop: 12 }}>RF6 Abidjan</h2>
-                <p className="meta">{mockEvent.description}</p>
-                <div className="chips">{mockEvent.highlights.map((h) => <span key={h}>{h}</span>)}</div>
+                <span className="mono">{[event.venue, event.city].filter(Boolean).join(" · ")}</span>
+                <h2 className="disp rise" style={{ marginTop: 12 }}>{event.title}</h2>
+                <p className="meta">{event.description.length > 220 ? `${event.description.slice(0, 220)}…` : event.description}</p>
+                {event.highlights.length > 0 && <div className="chips">{event.highlights.map((h) => <span key={h}>{h}</span>)}</div>}
               </div>
               <div className="bubble">
-                <span className="mono" style={{ color: "var(--mute)" }}>Pass Standard</span>
-                <b>15 USD</b>
-                <Link className="pill pill-lime" href={`/events/${mockEvent.slug}`}>Réserver</Link>
+                {event.ticket ? <><span className="mono" style={{ color: "var(--mute)" }}>{event.ticket.split(" · ")[0]}</span><b>{event.ticket.split(" · ")[1]}</b></> : <span className="mono" style={{ color: "var(--mute)" }}>Billets</span>}
+                <Link className="pill pill-lime" href={`/events/${event.slug}`}>Réserver</Link>
               </div>
             </article>
             <ul className="pl" aria-label="Playlists">
-              {mockPlaylists.map((p) => <li key={p.title} className="rise"><b>{p.title}</b><span>{p.description}</span></li>)}
+              {playlists.map((p) => <li key={p.title} className="rise"><b>{p.title}</b><span>{p.description}</span></li>)}
             </ul>
           </div>
         </section>
