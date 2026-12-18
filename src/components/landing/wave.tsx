@@ -27,7 +27,7 @@ export function Wave() {
     ctx.clearRect(0, 0, c.width, c.height);
     heights.forEach((h, i) => {
       const bh = Math.max(8, h * c.height);
-      ctx.fillStyle = i / BARS < progress ? "#FF6B00" : "#5a5a5a";
+      ctx.fillStyle = i / BARS < progress ? "#B9EE1A" : "#4a4a4a";
       ctx.fillRect(i * bw + 2, (c.height - bh) / 2, bw - 5, bh);
     });
   }, [progress]);
@@ -61,7 +61,7 @@ export function Wave() {
           <svg className="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z" /></svg>
         </button>
         <div>
-          <h3>Hymne Rap Gospel</h3>
+          <h3 className="disp">Hymne Rap Gospel</h3>
           <p className="by">Rap Gospel</p>
         </div>
       </div>

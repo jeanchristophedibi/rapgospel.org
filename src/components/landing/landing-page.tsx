@@ -1,21 +1,35 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Geist_Mono, Inter } from "next/font/google";
+import { Archivo, Geist_Mono, Inter } from "next/font/google";
 import { mockArtists, mockEvent, mockPlaylists, mockTracks } from "@/data/landing-mock";
+import { Reveal } from "./reveal";
 import { Wave } from "./wave";
 import "./landing.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], style: ["normal", "italic"], axes: ["wdth"] });
+
+function Orbit() {
+  return (
+    <svg viewBox="0 0 560 560" fill="none" aria-hidden="true">
+      <ellipse cx="280" cy="280" rx="250" ry="195" transform="rotate(-24 280 280)" stroke="rgba(255,255,255,.4)" />
+      <ellipse cx="280" cy="280" rx="235" ry="160" transform="rotate(32 280 280)" stroke="rgba(255,255,255,.4)" />
+      <circle cx="120" cy="120" r="7" fill="#B9EE1A" />
+      <path d="M452 452c0-14 8-22 22-22-14 0-22-8-22-22 0 14-8 22-22 22 14 0 22 8 22 22z" fill="#B9EE1A" />
+    </svg>
+  );
+}
 
 export function LandingPage() {
+  const tracks = mockTracks.slice(1);
   return (
-    <div className={`lp ${inter.variable} ${geistMono.variable}`}>
+    <div className={`lp ${inter.variable} ${geistMono.variable} ${archivo.variable}`}>
       <header className="top">
         <div className="wrap">
           <Link className="brand" href="/" aria-label="Rap Gospel, accueil">
             <Image src="/brand/mark-light.png" alt="" width={40} height={40} />
-            <span>Rap Gospel<small>by Dibi</small></span>
+            <span><b>Rap Gospel</b><small>by Dibi</small></span>
           </Link>
           <nav className="nav" aria-label="Navigation principale">
             <Link href="/tracks">Écouter</Link>
@@ -23,69 +37,82 @@ export function LandingPage() {
             <Link href="/events">Événements</Link>
             <Link href="/store">Merch</Link>
           </nav>
-          <Link className="btn btn-accent" href="/dashboard">Espace artiste</Link>
+          <Link className="pill pill-lime" href="/dashboard">Espace artiste</Link>
         </div>
       </header>
 
       <main>
         <section className="hero">
-          <Image className="big" src="/brand/mark-light.png" alt="" width={560} height={560} priority />
+          <span className="echo" aria-hidden="true">Gospel</span>
+          <span className="echo b" aria-hidden="true">2026</span>
           <div className="wrap">
-            <div className="rule" />
-            <h1>Le rap qui porte la foi.</h1>
-            <p className="lead">Des sons, des messages et des témoignages du rap gospel francophone. À écouter, à partager, à vivre en vrai.</p>
+            <div className="ticket-card sticker disp" aria-hidden="true"><div><span>Saison<br />2026</span><small className="mono">Rap Gospel</small></div></div>
+            <span className="kick mono">Rap chrétien francophone</span>
+            <h1 className="disp">Le rap qui porte la <span className="lime">foi.</span></h1>
+            <p className="lead">Des sons, des messages et des témoignages. À écouter, à partager, à vivre en vrai.</p>
             <div className="cta">
-              <Link className="btn btn-accent" href="/tracks">Écouter maintenant</Link>
-              <Link className="btn btn-ghost" href="/artists">Découvrir la scène</Link>
+              <Link className="pill pill-lime" href="/tracks">Écouter maintenant</Link>
+              <Link className="pill pill-out" href="/artists">Découvrir la scène</Link>
             </div>
-          </div>
-          <div className="strip"><div className="wrap mono"><span><b>Écouter</b></span><span>Découvrir</span><span>Assister</span><span>Soutenir</span></div></div>
-        </section>
-
-        <section className="verse">
-          <div className="wrap">
-            <div className="rule" />
-            <blockquote>« Faites éclater votre allégresse, et chantez ! »</blockquote>
-            <cite className="mono">Psaumes 98:4</cite>
           </div>
         </section>
 
-        <section className="listen" id="ecouter">
+        <section className="sec stats">
           <div className="wrap">
-            <div className="head">
-              <div><span className="mono">À l&apos;écoute</span><h2>Chaque son a un message.</h2></div>
-              <Link className="more" href="/tracks">Tous les morceaux</Link>
-            </div>
-            <article className="track">
-              <div className="player"><Wave /></div>
-              <div className="story">
-                <div><h4 className="mono">Pourquoi ce son</h4><p>Le message que l&apos;artiste veut faire passer, écrit par lui, à côté du morceau.</p></div>
-                <div><h4 className="mono">Le témoignage derrière</h4><p>L&apos;histoire cachée dans les lignes : ce qui a été vécu, ce qui a changé.</p></div>
-                <div className="tags"><span className="tag">Rap</span><span className="tag">Gospel</span><span className="tag">Français</span></div>
+            <h2 className="disp">Quelle <span className="lime">scène</span>.</h2>
+            <div className="grid">
+              <div className="ticket-card big">
+                <div><div className="t disp">Des sons à écouter</div><p className="s">Au catalogue en ce moment</p></div>
+                <div className="n">{mockTracks.length}</div>
               </div>
-            </article>
+              <div className="tiles">
+                <div className="tile"><span>Artistes sur la scène</span><b>{mockArtists.length}</b></div>
+                <div className="tile"><span>Playlists à suivre</span><b>{mockPlaylists.length}</b></div>
+                <div className="tile"><span>Festival à venir</span><b>1</b></div>
+                <div className="tile"><span>Designs de t-shirts</span><b>6</b></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="sec reveal">
+          <div className="wrap">
+            <h2 className="disp">Ton verset <br /><span className="lime">du jour</span> est</h2>
+            <div className="orbit">
+              <Orbit />
+              <div className="num disp">98:4</div>
+            </div>
+            <Reveal />
+          </div>
+        </section>
+
+        <section className="sec listen" id="ecouter">
+          <span className="echo dark" aria-hidden="true">Message</span>
+          <div className="wrap">
+            <h2 className="disp">Chaque son a un message</h2>
+            <p className="sub">Le pourquoi du son et le témoignage derrière, écrits par l&apos;artiste.</p>
+            <article className="player"><Wave /></article>
+            <div className="facts">
+              <div className="fact"><i>?</i><div><b>Pourquoi ce son</b><span>Le message que l&apos;artiste veut faire passer.</span></div></div>
+              <div className="fact"><i>✦</i><div><b>Le témoignage derrière</b><span>Ce qui a été vécu, ce qui a changé.</span></div></div>
+            </div>
             <ul className="tl">
-              {mockTracks.slice(1).map((tr) => (
+              {tracks.map((tr) => (
                 <li key={tr.slug}>
-                  <Link href={`/tracks/${tr.slug}`}>
-                    <span className="n">{tr.title}</span>
-                    <span className="a">{tr.artist}</span>
-                  </Link>
+                  <Link href={`/tracks/${tr.slug}`}><span className="n">{tr.title}</span><span className="a">{tr.artist}</span></Link>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section className="who" id="scene">
+        <section className="sec" id="scene">
           <div className="wrap">
-            <div className="head"><div><span className="mono">La scène</span><h2>Une plateforme pour tous ceux qui la font vivre.</h2></div></div>
-            <div className="bento">
-              <div className="cell c1"><span className="mono">Rappeurs</span><div><h3>Ta musique, ton message, ta communauté.</h3><p style={{ marginTop: 12 }}>Publie tes sons, raconte l&apos;histoire derrière chaque titre et suis ceux qui t&apos;écoutent.</p></div></div>
-              <div className="cell c2"><span className="mono">Beatmakers</span><div><h3>Le beatstore.</h3><p style={{ marginTop: 12 }}>Vends tes prods aux artistes de la scène.</p></div></div>
-              <div className="cell c3"><span className="mono">Labels</span><div><h3>Ton catalogue.</h3><p style={{ marginTop: 12 }}>Rassemble tes artistes et leurs sorties.</p></div></div>
-              <div className="cell c4"><span className="mono">Auditeurs</span><div><h3>Ta playlist.</h3><p style={{ marginTop: 12 }}>Sauvegarde, commente, partage les sons qui te touchent.</p></div></div>
-              <div className="cell c5"><span className="mono">Églises et collectifs</span><div><h3>Tes événements.</h3><p style={{ marginTop: 12 }}>Publie un concert, vends des billets, accueille.</p></div></div>
+            <h2 className="disp">Pour ceux qui la font <span className="lime">vivre</span></h2>
+            <div className="roles">
+              <div className="role hi"><span className="mono">Rappeurs</span><div><h3 className="disp">Ta musique, ton message</h3><p>Publie tes sons, raconte l&apos;histoire derrière chaque titre.</p></div></div>
+              <div className="role"><span className="mono lime">Beatmakers</span><div><h3 className="disp">Le beatstore</h3><p>Vends tes prods aux artistes de la scène.</p></div></div>
+              <div className="role"><span className="mono lime">Églises et collectifs</span><div><h3 className="disp">Tes événements</h3><p>Publie un concert, vends des billets, accueille.</p></div></div>
             </div>
             <ul className="names" aria-label="Artistes">
               {mockArtists.map((a) => <li key={a}><Link href="/artists">{a}</Link></li>)}
@@ -93,20 +120,21 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="events" id="evenements">
+        <section className="sec event" id="evenements">
           <div className="wrap">
-            <div className="head">
-              <div><span className="mono">Agenda</span><h2>On se retrouve en vrai.</h2></div>
-              <Link className="more" href="/events">Voir l&apos;agenda</Link>
-            </div>
-            <article className="ticket">
-              <div className="d"><span className="mono">{mockEvent.city}</span><b>RF6</b></div>
-              <div className="m">
-                <h3 style={{ fontSize: 26 }}>{mockEvent.title}</h3>
-                <p>{mockEvent.description}</p>
-                <p className="mono">{mockEvent.venue} · {mockEvent.highlights.join(" · ")} · {mockEvent.ticket}</p>
+            <article className="ticket-card">
+              <span className="echo dark" aria-hidden="true">RF6</span>
+              <div>
+                <span className="mono">{mockEvent.venue} · {mockEvent.city}</span>
+                <h2 className="disp" style={{ marginTop: 12 }}>RF6 Abidjan</h2>
+                <p className="meta">{mockEvent.description}</p>
+                <div className="chips">{mockEvent.highlights.map((h) => <span key={h}>{h}</span>)}</div>
               </div>
-              <div className="a"><Link className="btn btn-accent" href={`/events/${mockEvent.slug}`}>Réserver</Link></div>
+              <div className="bubble">
+                <span className="mono" style={{ color: "var(--mute)" }}>Pass Standard</span>
+                <b>15 USD</b>
+                <Link className="pill pill-lime" href={`/events/${mockEvent.slug}`}>Réserver</Link>
+              </div>
             </article>
             <ul className="pl" aria-label="Playlists">
               {mockPlaylists.map((p) => <li key={p.title}><b>{p.title}</b><span>{p.description}</span></li>)}
@@ -114,14 +142,13 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="merch" id="merch">
+        <section className="sec merch" id="merch">
           <div className="wrap">
             <div>
-              <div className="rule" style={{ marginBottom: 24 }} />
-              <span className="mono" style={{ color: "var(--muted)" }}>Merch by Dibi</span>
-              <h2 style={{ marginTop: 12 }}>Faith over fear.</h2>
+              <span className="mono" style={{ color: "var(--dim)" }}>Merch by Dibi</span>
+              <h2 className="disp" style={{ marginTop: 12 }}>Faith over fear</h2>
               <p>T-shirts oversize : le monogramme discret devant, le message dans le dos.</p>
-              <Link className="btn btn-accent" href="/store">Voir la boutique</Link>
+              <Link className="pill pill-ink" href="/store">Voir la boutique</Link>
             </div>
             <div>
               <div className="shot"><Image src="/brand/merch.jpg" alt="Six t-shirts oversize blancs, noirs, gris et crème avec le monogramme Dibi et des messages comme Faith over fear" width={1280} height={853} /></div>
@@ -130,21 +157,17 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="pro">
+        <section className="sec end">
+          <span className="echo" aria-hidden="true">Jouer</span>
           <div className="wrap">
-            <div>
-              <span className="mono" style={{ color: "var(--muted)" }}>Pour les artistes</span>
-              <h2 style={{ marginTop: 12 }}>Ton espace, à part.</h2>
-              <div className="cta">
-                <Link className="btn btn-accent" href="/dashboard">Ouvrir mon espace</Link>
-                <span className="mono">dashboard.rapgospel.org</span>
-              </div>
-            </div>
-            <ul>
-              <li><b>Mes morceaux</b><span>Ajoute un son, sa pochette, son message et son témoignage.</span></li>
-              <li><b>Mes événements</b><span>Crée, publie, vends des billets, suis les inscrits.</span></li>
-              <li><b>Ma boutique</b><span>Musique, merch et services depuis un seul endroit.</span></li>
-              <li><b>Mes ventes</b><span>Suis ce qui se vend et ce qui t&apos;est dû.</span></li>
+            <h2 className="disp">À toi de <span className="lime">jouer</span></h2>
+            <p className="url mono">dashboard.rapgospel.org</p>
+            <div className="cta"><Link className="pill pill-lime" href="/dashboard">Ouvrir mon espace artiste</Link></div>
+            <ul className="feat">
+              <li><b>Mes morceaux</b><span>Un son, sa pochette, son message et son témoignage.</span></li>
+              <li><b>Mes événements</b><span>Crée, publie, vends des billets.</span></li>
+              <li><b>Ma boutique</b><span>Musique, merch et services au même endroit.</span></li>
+              <li><b>Mes ventes</b><span>Ce qui se vend et ce qui t&apos;est dû.</span></li>
             </ul>
           </div>
         </section>
