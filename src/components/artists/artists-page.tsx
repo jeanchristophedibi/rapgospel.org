@@ -32,8 +32,8 @@ export function ArtistsPage() {
         description: "Parcourez les artistes qui faconnent le catalogue RapGospel, leur audience et les titres qui poussent actuellement la plateforme.",
         search: "Rechercher un artiste, un nom ou une ville",
         all: "Tout",
-        rising: "Emergents",
-        established: "Confirmes",
+        rising: "Émergents",
+        established: "Confirmés",
         tracks: "Titres",
         followers: "Followers",
         city: "Ville",
@@ -251,7 +251,7 @@ export function ArtistsPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_36%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                     <div className="absolute left-5 top-5 rounded-full border border-white/15 bg-black/45 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white">
-                      {artist.badge}
+                      {artist.badge === "rising" ? copy.rising : copy.established}
                     </div>
                     <div className="absolute inset-x-0 bottom-0 p-5 text-white">
                       <h2 className="text-2xl font-black tracking-tight transition-transform duration-500 group-hover:-translate-y-1">{artist.full_name || artist.username}</h2>

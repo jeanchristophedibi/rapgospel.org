@@ -664,7 +664,13 @@ export function GlobalMusicPlayer({
                 playing={isPlaying}
                 onPlayingChange={(playing) => { if (playing !== isPlaying) onToggle(); }}
                 onProgress={(position, duration) => setSpotifyProgress({ position, duration })}
-                onEnded={() => setPreviewEnded(true)}
+                onEnded={() => {
+                  // Continuous play: chain to the next track (or replay with repeat one) instead of stopping.
+                  if (repeat === "one") { spotifyRef.current?.restart(); return true; }
+                  if (tracks.length > 1) { onNext(); return true; }
+                  setPreviewEnded(true);
+                  return false;
+                }}
               />
             </div>
             {previewEnded ? (

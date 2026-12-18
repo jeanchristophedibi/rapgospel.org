@@ -42,7 +42,7 @@ export function spotifyUriFromEmbedUrl(url: string | null | undefined) {
   return match ? `spotify:${match[1]}:${match[2]}` : null;
 }
 
-export type SpotifyEmbedHandle = { seek: (seconds: number) => void };
+export type SpotifyEmbedHandle = { seek: (seconds: number) => void; restart: () => void };
 
 type Props = {
   uri: string;
@@ -51,7 +51,8 @@ type Props = {
   onPlayingChange: (playing: boolean) => void;
   onProgress: (positionMs: number, durationMs: number) => void;
   // Spotify stopped at the end of the track (for visitors without Spotify, the end of the 30 s preview).
-  onEnded?: () => void;
+  // Return true when the caller keeps playing (next track or repeat): playback is then not marked as stopped.
+  onEnded?: () => boolean | void;
 };
 
 // Commands we send take a moment to show up in playback_update: ignore the stale updates in between.
@@ -68,8 +69,8 @@ export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function Spoti
   const endPlayback = () => {
     endTimerRef.current = null;
     endedRef.current = true;
-    callbacksRef.current.onEnded?.();
-    if (playingRef.current) callbacksRef.current.onPlayingChange(false);
+    const continued = callbacksRef.current.onEnded?.() === true;
+    if (!continued && playingRef.current) callbacksRef.current.onPlayingChange(false);
   };
   const playingRef = useRef(playing);
   const callbacksRef = useRef({ onPlayingChange, onProgress, onEnded });
@@ -80,6 +81,12 @@ export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function Spoti
     seek: (seconds) => {
       lastCommandRef.current = Date.now();
       controllerRef.current?.seek(seconds);
+    },
+    restart: () => {
+      lastCommandRef.current = Date.now();
+      endedRef.current = false;
+      controllerRef.current?.seek(0);
+      controllerRef.current?.resume();
     },
   }), []);
 
