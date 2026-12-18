@@ -2,6 +2,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  --brand-text: #2c6f0e;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -25,11 +26,12 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
+  --brand-text: #78F127;
+  --background: #141414;
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
+  --card: #141414;
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
+  --popover: #141414;
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.985 0 0);
   --primary-foreground: oklch(0.205 0 0);
@@ -71,9 +73,12 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --font-sans: var(--font-host-grotesk);
-  --color-brand-200: #fbcfe8;
-  --color-brand-600: #db2777;
-  --color-brand-700: #be185d;
+  --color-brand-200: #c9f9a8;
+  --color-brand-300: #a8f56f;
+  --color-brand-400: #93f54e;
+  --color-brand-500: #78F127;
+  --color-brand-600: #78F127;
+  --color-brand-700: #93f54e;
 }
 
 * {
@@ -113,7 +118,7 @@ body {
   -webkit-appearance: none;
   appearance: none;
   --rg-range-fill: 0%;
-  --rg-range-fill-color: #db2777;
+  --rg-range-fill-color: #78F127;
   --rg-range-track-color: rgba(0, 0, 0, 0.12);
   background: transparent;
 }
@@ -175,8 +180,8 @@ body {
   width: 1rem;
   border-radius: 9999px;
   border: 2px solid #ffffff;
-  background: #db2777;
-  box-shadow: 0 2px 12px rgba(219, 39, 119, 0.45);
+  background: #78F127;
+  box-shadow: 0 2px 12px rgba(120, 241, 39, 0.45);
 }
 
 .rg-range::-moz-range-thumb {
@@ -184,8 +189,8 @@ body {
   width: 1rem;
   border-radius: 9999px;
   border: 2px solid #ffffff;
-  background: #db2777;
-  box-shadow: 0 2px 12px rgba(219, 39, 119, 0.45);
+  background: #78F127;
+  box-shadow: 0 2px 12px rgba(120, 241, 39, 0.45);
 }
 
 .rg-player-range {
@@ -202,7 +207,7 @@ body {
 
 .rg-player-range:hover::-webkit-slider-thumb {
   transform: scale(1.08);
-  box-shadow: 0 4px 16px rgba(219, 39, 119, 0.5);
+  box-shadow: 0 4px 16px rgba(120, 241, 39, 0.5);
 }
 
 .rg-player-range::-moz-range-thumb {
@@ -482,8 +487,8 @@ html.rg-reveal-ready [data-rg-reveal].is-visible {
 .rg-navbar-note {
   position: absolute;
   bottom: 4px;
-  color: rgba(219, 39, 119, 0.64);
-  text-shadow: 0 3px 8px rgba(219, 39, 119, 0.14);
+  color: rgba(120, 241, 39, 0.64);
+  text-shadow: 0 3px 8px rgba(120, 241, 39, 0.14);
   animation: rg-navbar-note-float 2.8s ease-in-out infinite;
 }
 
@@ -609,11 +614,11 @@ html.rg-reveal-ready [data-rg-reveal].is-visible {
 
 @keyframes rg-player-pulse-ring {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(219, 39, 119, 0.16), 0 16px 34px rgba(219, 39, 119, 0.3);
+    box-shadow: 0 0 0 0 rgba(120, 241, 39, 0.16), 0 16px 34px rgba(120, 241, 39, 0.3);
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    box-shadow: 0 0 0 10px rgba(219, 39, 119, 0), 0 20px 42px rgba(219, 39, 119, 0.38);
+    box-shadow: 0 0 0 10px rgba(120, 241, 39, 0), 0 20px 42px rgba(120, 241, 39, 0.38);
     transform: translate3d(0, -1px, 0) scale(1.03);
   }
 }
@@ -736,3 +741,8 @@ button:not([disabled]):active,
 a:active {
   transform: scale(0.95);
 }
+
+/* Brand green is bright: content on it is black, and brand-coloured text switches to a dark green on light surfaces.
+   Unlayered on purpose so it wins over Tailwind's text-white utilities on the same element. */
+.bg-brand-500, .bg-brand-600, .bg-brand-700, .hover\:bg-brand-700:hover { color: #141414; }
+.text-brand-500, .text-brand-600, .text-brand-700, .hover\:text-brand-700:hover { color: var(--brand-text); }

@@ -76,7 +76,7 @@ export function HeroSliderSection({
       })}
       <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/70 to-black/50" />
       <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/20" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(255,255,255,0.12),transparent_26%),radial-gradient(circle_at_80%_20%,rgba(219,39,119,0.18),transparent_28%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(255,255,255,0.12),transparent_26%),radial-gradient(circle_at_80%_20%,rgba(120, 241, 39,0.18),transparent_28%)]" />
 
       <div className="relative mx-auto flex min-h-screen max-w-7xl items-end px-4 pb-20 pt-24 sm:px-8 sm:items-center sm:pb-24">
         <div key={active.id} className="max-w-3xl animate-[rg-hero-copy-rise_820ms_cubic-bezier(0.22,1,0.36,1)]">

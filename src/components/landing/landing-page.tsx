@@ -17,8 +17,8 @@ function Orbit() {
     <svg viewBox="0 0 560 560" fill="none" aria-hidden="true">
       <ellipse cx="280" cy="280" rx="250" ry="195" transform="rotate(-24 280 280)" stroke="rgba(255,255,255,.4)" />
       <ellipse cx="280" cy="280" rx="235" ry="160" transform="rotate(32 280 280)" stroke="rgba(255,255,255,.4)" />
-      <circle cx="120" cy="120" r="7" fill="#B9EE1A" />
-      <path d="M452 452c0-14 8-22 22-22-14 0-22-8-22-22 0 14-8 22-22 22 14 0 22 8 22 22z" fill="#B9EE1A" />
+      <circle cx="120" cy="120" r="7" fill="#78F127" />
+      <path d="M452 452c0-14 8-22 22-22-14 0-22-8-22-22 0 14-8 22-22 22 14 0 22 8 22 22z" fill="#78F127" />
     </svg>
   );
 }

@@ -4,8 +4,8 @@ export function AppLoader() {
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-background/72 backdrop-blur-xl">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <span className="absolute inset-y-0 left-[-18%] w-[38%] rotate-[10deg] bg-[linear-gradient(90deg,transparent,rgba(219,39,119,0.16),transparent)] animate-[rg-route-veil_760ms_cubic-bezier(0.22,1,0.36,1)_both]" />
-        <span className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(219,39,119,0.10),transparent_52%)] animate-[rg-route-fade_520ms_ease-out_both]" />
+        <span className="absolute inset-y-0 left-[-18%] w-[38%] rotate-[10deg] bg-[linear-gradient(90deg,transparent,rgba(120, 241, 39,0.16),transparent)] animate-[rg-route-veil_760ms_cubic-bezier(0.22,1,0.36,1)_both]" />
+        <span className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(120, 241, 39,0.10),transparent_52%)] animate-[rg-route-fade_520ms_ease-out_both]" />
       </div>
       <div className="rg-apple-popup flex min-w-[18rem] flex-col items-center gap-5 px-8 py-8 text-center">
         <div className="relative flex h-20 w-20 items-center justify-center">

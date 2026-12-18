@@ -288,8 +288,8 @@ export function CheckoutPaymentPage() {
 
   // ── Design tokens ──────────────────────────────────────────────────────────
   const bg        = isDark
-    ? "bg-[radial-gradient(circle_at_top,rgba(219,39,119,0.12),transparent_26%),linear-gradient(180deg,#09090b_0%,#0f1117_100%)]"
-    : "bg-[radial-gradient(circle_at_top,rgba(219,39,119,0.08),transparent_24%),linear-gradient(180deg,#fcfcfd_0%,#f3f4f6_100%)]";
+    ? "bg-[radial-gradient(circle_at_top,rgba(120, 241, 39,0.12),transparent_26%),linear-gradient(180deg,#09090b_0%,#0f1117_100%)]"
+    : "bg-[radial-gradient(circle_at_top,rgba(120, 241, 39,0.08),transparent_24%),linear-gradient(180deg,#fcfcfd_0%,#f3f4f6_100%)]";
   const surface   = isDark ? "bg-[#16181f]/92 border-white/8" : "bg-white/92 border-[#e3e8ee]";
   const inputCls  = isDark
     ? "w-full rounded-xl border border-white/12 bg-[#1e2130] px-3.5 py-3 text-sm text-white placeholder-zinc-600 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Host_Grotesk } from "next/font/google";
-import { ArtistRecommendationFab } from "@/components/artists/artist-recommendation-fab";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { UpcomingEventsPopup } from "@/components/events/upcoming-events-popup";
 import { InAppNotificationProvider } from "@/components/notifications/in-app-notification-provider";
@@ -55,7 +54,6 @@ export default async function RootLayout({
                 <PlayerProvider>
                   <RouteTransitionFeedback />
                   {children}
-                  <ArtistRecommendationFab fallbackVerse={process.env.VERSET ?? ""} />
                   <UpcomingEventsPopup />
                 </PlayerProvider>
               </InAppNotificationProvider>
