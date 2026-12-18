@@ -20,7 +20,7 @@ const PLATFORM_MARKS: Record<string, string> = {
   website: "WB",
 };
 
-function platformMark(platform: string) {
+export function platformMark(platform: string) {
   return PLATFORM_MARKS[platform.toLowerCase()] ?? platform.slice(0, 2).toUpperCase();
 }
 
