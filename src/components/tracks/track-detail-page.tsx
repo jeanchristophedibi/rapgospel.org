@@ -969,10 +969,12 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
                 </div>
               </div>
 
-              <div className={isDark ? "mt-8 animate-[rg-card-rise_920ms_ease-out_both] rounded-2xl border border-white/10 bg-zinc-950/70 p-6" : "mt-8 animate-[rg-card-rise_920ms_ease-out_both] rounded-2xl border border-stone-300 bg-white p-6"}>
-                <dt className={isDark ? "text-sm font-medium text-zinc-500" : "text-sm font-medium text-stone-500"}>{copy.about}</dt>
-                <dd className="mt-2 max-w-prose text-base leading-7">{track.description}</dd>
-              </div>
+              {track.description ? (
+                <div className={isDark ? "mt-8 animate-[rg-card-rise_920ms_ease-out_both] rounded-2xl border border-white/10 bg-zinc-950/70 p-6" : "mt-8 animate-[rg-card-rise_920ms_ease-out_both] rounded-2xl border border-stone-300 bg-white p-6"}>
+                  <dt className={isDark ? "text-sm font-medium text-zinc-500" : "text-sm font-medium text-stone-500"}>{copy.about}</dt>
+                  <dd className="mt-2 max-w-prose text-base leading-7">{track.description}</dd>
+                </div>
+              ) : null}
 
               <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className={isDark ? "animate-[rg-card-rise_1000ms_ease-out_both] rounded-2xl border border-white/10 bg-zinc-950/70 p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/15" : "animate-[rg-card-rise_1000ms_ease-out_both] rounded-2xl border border-stone-300 bg-white p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-stone-400"}>
