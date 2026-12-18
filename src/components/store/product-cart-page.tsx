@@ -208,6 +208,7 @@ export function ProductCartPage({
       .then((payload) => {
         const nextCart = mapCartPayload(payload);
         setCart(nextCart);
+        window.dispatchEvent(new Event("rg-cart-changed"));
         setShippingAddress((current) => ({
           name: asSafeString(current.name).trim() ? asSafeString(current.name) : (nextCart.profile_defaults.name || defaultFullName),
           line1: asSafeString(current.line1).trim() ? asSafeString(current.line1) : (nextCart.profile_defaults.address || defaultAddress),

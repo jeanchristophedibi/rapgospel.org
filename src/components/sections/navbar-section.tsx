@@ -152,6 +152,12 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useInAppNotifications();
   const [isMounted, setIsMounted] = useState(false);
   const [cartCount, setCartCount] = useState(0);
+  const [cartVersion, setCartVersion] = useState(0);
+  useEffect(() => {
+    const bump = () => setCartVersion((v) => v + 1);
+    window.addEventListener("rg-cart-changed", bump);
+    return () => window.removeEventListener("rg-cart-changed", bump);
+  }, []);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
   const [desktopCurrencyOpen, setDesktopCurrencyOpen] = useState(false);
@@ -245,7 +251,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
       });
 
     return () => controller.abort();
-  }, [currency, sessionUser]);
+  }, [currency, sessionUser, cartVersion]);
 
   const handleCurrencyChange = (nextCurrency: string) => {
     setCurrency(nextCurrency as typeof currency);
@@ -437,7 +443,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                 </div>
               ) : null}
 
-              {isMounted ? (
+              {isMounted && cartCount > 0 ? (
                 <Link href={cartHref} aria-label={locale === "fr" ? "Panier" : "Cart"} className={iconButtonClassName}>
                   <CartIcon />
                   {cartCount > 0 ? (
@@ -446,10 +452,9 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                     </span>
                   ) : null}
                 </Link>
-              ) : (
-                <div className="h-10 w-10" aria-hidden="true" />
-              )}
+              ) : null}
 
+              {sessionUser ? (
               <div className="relative" data-rg-desktop-menu>
                   <button
                     type="button"
@@ -560,6 +565,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                     </div>
                   ) : null}
                 </div>
+              ) : null}
             </div>
 
             <div className="flex items-center gap-2 md:hidden">
@@ -583,7 +589,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                 </button>
               ) : null}
 
-              {isMounted ? (
+              {isMounted && cartCount > 0 ? (
                 <Link href={cartHref} aria-label={locale === "fr" ? "Panier" : "Cart"} className={iconButtonClassName}>
                   <CartIcon />
                   {cartCount > 0 ? (
@@ -592,10 +598,9 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                     </span>
                   ) : null}
                 </Link>
-              ) : (
-                <div className="h-10 w-10" aria-hidden="true" />
-              )}
+              ) : null}
 
+              {sessionUser ? (
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((value) => !value)}
@@ -605,6 +610,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
               >
                 {mobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
               </button>
+              ) : null}
             </div>
           </div>
 

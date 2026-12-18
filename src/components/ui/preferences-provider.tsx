@@ -46,7 +46,7 @@ export function PreferencesProvider({
   const [currency, setCurrency] = useState<CurrencyCode>(defaultCurrency);
 
   useEffect(() => {
-    const storedLocale = window.localStorage.getItem("rg-locale");
+    const storedLocale = window.localStorage.getItem("rg-lang");
     const storedTheme = window.localStorage.getItem("rg-theme");
     const currencyFromLocation = readCurrencyFromLocation();
     const storedCurrency = readStoredCurrency();
@@ -61,7 +61,7 @@ export function PreferencesProvider({
   }, [defaultCurrency, defaultLocale, defaultTheme]);
 
   useEffect(() => {
-    window.localStorage.setItem("rg-locale", locale);
+    window.localStorage.setItem("rg-lang", locale);
   }, [locale]);
 
   useEffect(() => {

@@ -192,6 +192,7 @@ export function StoreDetailPage({ slug }: { slug: string }) {
       }
 
       setCartMessage(copy.addedToCart);
+      window.dispatchEvent(new Event("rg-cart-changed"));
     } catch (error) {
       setCartMessage(toUserFacingErrorMessage(error instanceof Error ? error.message : "Unable to add product to cart.", locale));
     } finally {

@@ -3,7 +3,7 @@ import { normalizeCurrency, type CurrencyCode } from "@/lib/currency";
 export type Locale = "en" | "fr";
 export type Theme = "dark" | "light";
 
-const defaultLocale: Locale = "en";
+const defaultLocale: Locale = "fr";
 const defaultTheme: Theme = "dark";
 
 export function normalizeLocale(value: string | null | undefined, fallback: Locale = defaultLocale): Locale {
