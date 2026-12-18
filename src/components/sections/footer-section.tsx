@@ -27,7 +27,7 @@ type FooterSectionComponent = () => React.JSX.Element;
 function FooterSectionView({ variant }: { variant: Theme }) {
   const { setTheme, locale, setLocale } = usePreferences();
   const isDark = variant === "dark";
-  const logoSrc = isDark ? "/logo/logo-black.png" : "/logo/logo-white.png";
+  const logoSrc = isDark ? "/brand/mark-light.png" : "/brand/mark-dark.png";
   const border = isDark ? "border-white/10" : "border-stone-200";
   const mutedText = isDark ? "text-zinc-400" : "text-stone-500";
   const bodyText = isDark ? "text-zinc-300" : "text-stone-700";

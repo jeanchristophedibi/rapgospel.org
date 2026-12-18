@@ -145,7 +145,7 @@ type NavbarSectionComponent = () => React.JSX.Element;
 function NavbarSectionView({ variant }: { variant: Theme }) {
   const { locale, setLocale, theme, setTheme, currency, setCurrency, supportedCurrencies } = usePreferences();
   const isDark = variant === "dark";
-  const logoSrc = isDark ? "/logo/logo-black.png" : "/logo/logo-white.png";
+  const logoSrc = isDark ? "/brand/mark-light.png" : "/brand/mark-dark.png";
   const pathname = usePathname();
   const router = useRouter();
   const { user: sessionUser, setUser } = useAuth();
@@ -356,11 +356,8 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
             <Link href="/" className="flex min-w-0 items-center gap-3">
               <Image key={logoSrc} src={logoSrc} alt="rapgospel.org" width={36} height={36} className="h-9 w-auto shrink-0" />
               <div className="min-w-0">
-                <span className={isDark ? "block truncate text-sm font-semibold tracking-wide text-white" : "block truncate text-sm font-semibold tracking-wide text-stone-900"}>
-                  RAPGOSPEL.ORG
-                </span>
-                <span className={isDark ? "block text-[10px] uppercase tracking-[0.22em] text-zinc-500 md:hidden" : "block text-[10px] uppercase tracking-[0.22em] text-stone-500 md:hidden"}>
-                  Mobile first
+                <span className={isDark ? "block truncate text-lg font-black italic uppercase tracking-tight text-white [font-family:var(--font-archivo)] [font-stretch:125%]" : "block truncate text-lg font-black italic uppercase tracking-tight text-stone-900 [font-family:var(--font-archivo)] [font-stretch:125%]"}>
+                  Rap Gospel
                 </span>
               </div>
             </Link>

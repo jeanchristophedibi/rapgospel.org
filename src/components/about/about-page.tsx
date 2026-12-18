@@ -9,7 +9,7 @@ import { usePreferences } from "@/components/ui/preferences-provider";
 export function AboutPage() {
   const { theme, locale } = usePreferences();
   const isDark = theme === "dark";
-  const logoSrc = isDark ? "/logo/logo-black.png" : "/logo/logo-white.png";
+  const logoSrc = isDark ? "/brand/mark-light.png" : "/brand/mark-dark.png";
 
   const card = isDark
     ? "rounded-[1.75rem] border border-white/10 bg-zinc-950/85 p-6 md:p-8"

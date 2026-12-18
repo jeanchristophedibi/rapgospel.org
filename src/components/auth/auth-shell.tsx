@@ -31,7 +31,7 @@ export function AuthShell({
 }: AuthShellProps) {
   const { locale, setLocale, theme, setTheme } = usePreferences();
   const isDark = theme === "dark";
-  const logoSrc = isDark ? "/logo/logo-black.png" : "/logo/logo-white.png";
+  const logoSrc = isDark ? "/brand/mark-light.png" : "/brand/mark-dark.png";
 
   return (
     <main className={isDark ? "min-h-screen bg-black text-white" : "min-h-screen bg-stone-100 text-stone-950"}>
@@ -41,8 +41,8 @@ export function AuthShell({
             <div className="mb-10 flex items-center justify-between gap-4">
               <Link href="/" className="inline-flex items-center gap-3">
                 <Image src={logoSrc} alt="rapgospel.org" width={36} height={36} className="h-9 w-auto" />
-                <span className={isDark ? "text-sm font-semibold tracking-[0.24em] text-zinc-200" : "text-sm font-semibold tracking-[0.24em] text-stone-700"}>
-                  RAPGOSPEL.ORG
+                <span className={isDark ? "text-lg font-black italic uppercase tracking-tight text-white [font-family:var(--font-archivo)] [font-stretch:125%]" : "text-lg font-black italic uppercase tracking-tight text-stone-900 [font-family:var(--font-archivo)] [font-stretch:125%]"}>
+                  Rap Gospel
                 </span>
               </Link>
 
