@@ -11,7 +11,7 @@ import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { usePreferences } from "@/components/ui/preferences-provider";
 import { toggleArtistFollow } from "@/lib/api/social-dashboard";
 import { getPublicArtistsApiBaseUrl, mapArtistDetail, type ArtistDetailItem } from "@/lib/api/artists";
-import { getTrackActionLabel, getTrackSourceLabel } from "@/lib/track-playback";
+import { getTrackActionLabel } from "@/lib/track-playback";
 import { listenerFetch } from "@/lib/api-base-url";
 
 export function ArtistDetailPage({ username }: { username: string }) {
@@ -274,14 +274,11 @@ export function ArtistDetailPage({ username }: { username: string }) {
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-base font-semibold">{track.title}</p>
                         <div className="mt-1 flex flex-wrap items-center gap-2">
-                          <p className={isDark ? "truncate text-sm text-zinc-400" : "truncate text-sm text-stone-600"}>@{track.user.username}</p>
-                          <span className={isDark ? "rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-300" : "rounded-full border border-stone-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-600"}>
-                            {getTrackSourceLabel(track, locale)}
-                          </span>
+                          <p className={isDark ? "truncate text-sm text-zinc-400" : "truncate text-sm text-stone-600"}>{track.user.full_name || track.user.name || artist.full_name || artist.username}</p>
                         </div>
                       </div>
                       <span className={isDark ? "mt-1 rounded-full border border-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-200 sm:mt-0" : "mt-1 rounded-full border border-stone-200 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-700 sm:mt-0"}>
-                        {getTrackActionLabel(track, locale)}
+                        {track.redirect_url?.includes("spotify.") ? (locale === "fr" ? "Écouter sur Spotify" : "Listen on Spotify") : getTrackActionLabel(track, locale)}
                       </span>
                     </Link>
                   )) : (
