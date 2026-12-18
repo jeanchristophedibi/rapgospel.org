@@ -58,16 +58,6 @@ function BookmarkIcon() {
   );
 }
 
-function RepeatIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-      <path d="M17 2v4h-4" />
-      <path d="M7 22v-4h4" />
-      <path d="M20 8a8 8 0 0 0-14.91-2" />
-      <path d="M4 16a8 8 0 0 0 14.91 2" />
-    </svg>
-  );
-}
 
 function EditIcon() {
   return (
@@ -1274,13 +1264,6 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
                       </span>
                     </button>
 
-                    <button
-                      type="button"
-                      className={isDark ? "inline-flex items-center gap-2 rounded-full px-2 py-2 text-zinc-300 transition hover:text-white" : "inline-flex items-center gap-2 rounded-full px-2 py-2 text-stone-600 transition hover:text-stone-950"}
-                    >
-                      <RepeatIcon />
-                      <span className="text-sm">{copy.repost}</span>
-                    </button>
                   </div>
                 </div>
               </div>
