@@ -6,6 +6,7 @@ import { InAppNotificationProvider } from "@/components/notifications/in-app-not
 import { PlayerProvider } from "@/components/player/player-provider";
 import { PreferencesProvider } from "@/components/ui/preferences-provider";
 import { RouteTransitionFeedback } from "@/components/ui/route-transition-feedback";
+import { OfflineSupport } from "@/components/system/offline-support";
 import { AUTH_COOKIE_NAME, BACKEND_AUTH_COOKIE_NAME, readSessionToken } from "@/lib/auth-constants";
 import { ScrollRevealProvider } from "@/components/ui/scroll-reveal-provider";
 import { getPreferenceDefaults } from "@/lib/preferences";
@@ -51,6 +52,7 @@ export default async function RootLayout({
               <InAppNotificationProvider>
                 <PlayerProvider>
                   <RouteTransitionFeedback />
+                  <OfflineSupport />
                   {children}
                 </PlayerProvider>
               </InAppNotificationProvider>
