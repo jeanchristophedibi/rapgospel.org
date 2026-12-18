@@ -39,7 +39,6 @@ export async function LandingPage() {
           <span className="echo b" aria-hidden="true">2026</span>
           <div className="wrap">
             <div className="ticket-card sticker disp" aria-hidden="true"><div><span>Saison<br />2026</span><small className="mono">Rap Gospel</small></div></div>
-            <span className="kick mono">Rap chrétien francophone</span>
             <h1 className="disp">{["Le", "rap", "qui", "porte", "la"].map((w, i) => <span key={w} className="w" style={{ "--i": i } as CSSProperties}>{w} </span>)}<span className="w lime" style={{ "--i": 5 } as CSSProperties}>foi.</span></h1>
             <p className="lead">Des sons, des messages et des témoignages. À écouter, à partager, à vivre en vrai.</p>
             <div className="cta">
