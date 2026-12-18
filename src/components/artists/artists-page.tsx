@@ -250,11 +250,17 @@ export function ArtistsPage() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_36%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                    <div className="absolute left-5 top-5 rounded-full border border-white/15 bg-black/45 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white">
-                      {artist.badge === "rising" ? copy.rising : copy.established}
-                    </div>
                     <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                      <h2 className="text-2xl font-black tracking-tight transition-transform duration-500 group-hover:-translate-y-1">{artist.full_name || artist.username}</h2>
+                      <h2 className="flex items-center gap-2 text-2xl font-black tracking-tight transition-transform duration-500 group-hover:-translate-y-1">
+                        <span className="min-w-0 truncate">{artist.full_name || artist.username}</span>
+                        {artist.badge === "established" ? (
+                          <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" role="img" aria-label={locale === "fr" ? "Artiste confirmé" : "Established artist"}>
+                            <title>{locale === "fr" ? "Artiste confirmé" : "Established artist"}</title>
+                            <path fill="#A4EE22" d="M12 1.5l2.6 1.9 3.2-.2.9 3.1 2.6 1.9-1 3 1 3-2.6 1.9-.9 3.1-3.2-.2L12 22.5l-2.6-1.9-3.2.2-.9-3.1-2.6-1.9 1-3-1-3 2.6-1.9.9-3.1 3.2.2z" />
+                            <path fill="none" stroke="#141414" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d="M8 12.3l2.6 2.6L16.2 9.3" />
+                          </svg>
+                        ) : null}
+                      </h2>
                       <p className="mt-1 text-sm text-zinc-300">{artist.username}</p>
                     </div>
                   </div>
