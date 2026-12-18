@@ -62,6 +62,15 @@ export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function Spoti
   const controllerRef = useRef<EmbedController | null>(null);
   const loadedUriRef = useRef<string | null>(null);
   const lastCommandRef = useRef(0);
+  const endTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastPositionRef = useRef(-1);
+  const endedRef = useRef(false);
+  const endPlayback = () => {
+    endTimerRef.current = null;
+    endedRef.current = true;
+    callbacksRef.current.onEnded?.();
+    if (playingRef.current) callbacksRef.current.onPlayingChange(false);
+  };
   const playingRef = useRef(playing);
   const callbacksRef = useRef({ onPlayingChange, onProgress, onEnded });
   playingRef.current = playing;
@@ -95,8 +104,18 @@ export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function Spoti
         });
         controller.addListener("playback_update", ({ data }) => {
           callbacksRef.current.onProgress(data.position, data.duration);
-          if (data.isPaused && data.duration > 0 && data.position >= data.duration - 1000) callbacksRef.current.onEnded?.();
-          if (Date.now() - lastCommandRef.current < COMMAND_GRACE_MS || data.isBuffering) return;
+          if (endTimerRef.current) { clearTimeout(endTimerRef.current); endTimerRef.current = null; }
+          // At the end of a preview Spotify shows its upsell and may stop sending updates without ever
+          // reporting "paused": treat reaching the end as the end, after the remaining time has elapsed.
+          const stalled = data.position === lastPositionRef.current;
+          lastPositionRef.current = data.position;
+          if (data.duration > 0 && data.position >= data.duration - 1500) {
+            // Repeated updates at the same position near the end mean playback is over: no need to wait.
+            const delay = stalled ? 0 : Math.max(0, data.duration - data.position) + 600;
+            endTimerRef.current = setTimeout(endPlayback, delay);
+          }
+          // Once ended, Spotify may keep reporting "playing" behind its upsell: only a new command from us resumes.
+          if (endedRef.current || Date.now() - lastCommandRef.current < COMMAND_GRACE_MS || data.isBuffering) return;
           const spotifyPlaying = !data.isPaused;
           if (spotifyPlaying !== playingRef.current) callbacksRef.current.onPlayingChange(spotifyPlaying);
         });
@@ -105,6 +124,7 @@ export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function Spoti
 
     return () => {
       cancelled = true;
+      if (endTimerRef.current) clearTimeout(endTimerRef.current);
       // Unmounting stops Spotify's audio: tell the app so its play button does not keep showing "playing".
       if (playingRef.current) callbacksRef.current.onPlayingChange(false);
       controllerRef.current?.destroy();
@@ -121,6 +141,7 @@ export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function Spoti
     if (!controller || loadedUriRef.current === uri) return;
     loadedUriRef.current = uri;
     lastCommandRef.current = Date.now();
+    endedRef.current = false;
     controller.loadUri(uri);
     if (playingRef.current) controller.play();
   }, [uri]);
@@ -129,8 +150,11 @@ export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function Spoti
     const controller = controllerRef.current;
     if (!controller) return;
     lastCommandRef.current = Date.now();
-    if (playing) controller.resume();
-    else controller.pause();
+    if (playing) {
+      // Replaying after the end restarts from the beginning.
+      if (endedRef.current) { endedRef.current = false; controller.seek(0); }
+      controller.resume();
+    } else controller.pause();
   }, [playing]);
 
   return <div ref={hostRef} className="min-h-[80px] w-full" />;

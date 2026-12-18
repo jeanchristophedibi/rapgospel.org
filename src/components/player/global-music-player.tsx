@@ -1236,8 +1236,8 @@ export function GlobalMusicPlayer({
               className="absolute inset-0"
               style={{
                 background: isDark
-                  ? "linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(164, 238, 34,0.10) 55%, rgba(9,9,11,0.95) 100%)"
-                  : "linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(164, 238, 34,0.06) 55%, rgba(255,255,255,0.96) 100%)",
+                  ? "linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(164,238,34,0.10) 55%, rgba(9,9,11,0.95) 100%)"
+                  : "linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(164,238,34,0.06) 55%, rgba(255,255,255,0.96) 100%)",
               }}
             />
             {/* drag handle — top left */}

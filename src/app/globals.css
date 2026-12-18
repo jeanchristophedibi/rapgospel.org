@@ -765,3 +765,15 @@ a:active {
   :where(button, [role="button"], select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"])) { min-height: 44px; }
   :where(input[type="checkbox"], input[type="radio"]) { width: 1.375rem; height: 1.375rem; }
 }
+
+/* Brand loader (components/ui/app-loader.tsx) */
+.rg-loader { animation: rg-loader-in 240ms ease-out both; }
+.rg-loader-bar { height: 30%; animation: rg-loader-eq 900ms ease-in-out infinite; }
+.rg-loader-mark { animation: rg-loader-breathe 1800ms ease-in-out infinite; }
+@keyframes rg-loader-in { from { opacity: 0; } }
+@keyframes rg-loader-eq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+@keyframes rg-loader-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  .rg-loader, .rg-loader-bar, .rg-loader-mark { animation: none; }
+  .rg-loader-bar { height: 60%; }
+}
