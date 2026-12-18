@@ -41,7 +41,7 @@ export function StorePage() {
     ? {
         label: "Marketplace musical",
         title: "Boutique",
-        subtitle: "Musique, equipements, vetements et services proposes par la communaute RapGospel.",
+        subtitle: "Musique, équipements, vêtements et services proposés par la communauté RapGospel.",
         loading: "Chargement des produits...",
         empty: "Aucun produit disponible pour ce filtre.",
         by: "Par",
@@ -51,7 +51,7 @@ export function StorePage() {
           all: "Tout",
           music: "Musique",
           gear: "Equipement",
-          merch: "Vetements et goodies",
+          merch: "Vêtements et goodies",
           service: "Service",
         },
       }
@@ -132,7 +132,7 @@ export function StorePage() {
       <ConstructionPage
         title={locale === "fr" ? "Boutique en construction" : "Store under construction"}
         description={locale === "fr"
-          ? "La boutique n'affiche pas encore de contenu exploitable. Le rendu public bascule sur l'etat site en construction tant que l'API n'est pas stable."
+          ? "La boutique n'affiche pas encore de contenu exploitable. Le rendu public bascule sur l'état site en construction tant que l'API n'est pas stable."
           : "The store does not return usable content yet. The public view falls back to the under construction state until the API is stable."}
         primaryHref="/"
         primaryLabel={locale === "fr" ? "Retour a l'accueil" : "Back home"}

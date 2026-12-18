@@ -23,7 +23,7 @@ export function ConversationsPage({ user }: { user: SessionUser }) {
     ? {
         label: "Messagerie",
         title: "Conversations et suivi",
-        sub: "Retrouvez vos echanges avec l'equipe, les artistes et les organisateurs dès que l'API messagerie sera branchée.",
+        sub: "Retrouvez vos échanges avec l'équipe, les artistes et les organisateurs dès que l'API messagerie sera branchée.",
         cta: "Nouvelle conversation",
         unread: "non lus",
         open: "Ouvrir",

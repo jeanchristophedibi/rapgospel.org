@@ -81,15 +81,15 @@ export function DashboardSalesPage({ user }: { user: SessionUser }) {
         back: "Tableau de bord",
         label: "Finances",
         title: "Ventes & revenus",
-        sub: "Les ventes sont maintenant chargees depuis l'endpoint backend dedie.",
+        sub: "Les ventes sont maintenant chargées depuis l'endpoint backend dédié.",
         totalEarned: "Total encaisse",
         thisMonth: "Ce mois",
         pending: "En attente",
         transactions: "Transactions",
         recentTitle: "Transactions recentes",
         typeLabels: { track: "Titre", ticket: "Billet", product: "Produit" },
-        statusLabels: { paid: "Paye", pending: "En attente", failed: "Echec" },
-        noSales: "Aucune vente remontee par l'API pour le moment.",
+        statusLabels: { paid: "Paye", pending: "En attente", failed: "Échec" },
+        noSales: "Aucune vente remontée par l'API pour le moment.",
         loading: "Chargement des ventes...",
       }
     : {

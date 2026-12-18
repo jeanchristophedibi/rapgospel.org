@@ -16,7 +16,7 @@ function formatEventTitleFromSlug(slug: string) {
 export function EventEditPage({ slug, user }: { slug: string; user: SessionUser }) {
   const { theme, locale } = usePreferences();
   const isDark = theme === "dark";
-  const eventTitle = formatEventTitleFromSlug(slug) || (locale === "fr" ? "Evenement" : "Event");
+  const eventTitle = formatEventTitleFromSlug(slug) || (locale === "fr" ? "Événement" : "Event");
   const [saved, setSaved] = useState(false);
   const [form, setForm] = useState({
     title: eventTitle,
@@ -29,8 +29,8 @@ export function EventEditPage({ slug, user }: { slug: string; user: SessionUser 
   const inputClass = isDark ? "w-full rounded-2xl border border-white/10 bg-black/35 px-4 py-3 text-sm text-white outline-none transition focus:border-white/25" : "w-full rounded-2xl border border-stone-300 bg-stone-50 px-4 py-3 text-sm text-stone-950 outline-none transition focus:border-stone-500";
   const copy = locale === "fr"
     ? {
-        title: "Modifier l'evenement",
-        sub: "Mettez a jour les informations principales avant le branchement API.",
+        title: "Modifier l'événement",
+        sub: "Mettez à jour les informations principales avant le branchement API.",
         save: "Enregistrer les modifications",
         saved: "Modifications enregistrees",
       }

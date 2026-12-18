@@ -148,12 +148,12 @@ export function AdminDashboard({ user }: { user: SessionUser }) {
         signingOut: "Deconnexion...",
         modes: {
           user: {
-            overviewTitle: "Commandes, billets et activite",
-            overviewSub: "Retrouvez vos achats, acces evenements, musiques sauvegardees et raccourcis.",
+            overviewTitle: "Commandes, billets et activité",
+            overviewSub: "Retrouvez vos achats, accès événements, musiques sauvegardées et raccourcis.",
             purchases: "Achats recents",
             openStore: "Ouvrir la boutique",
             tickets: "Mes billets",
-            reviewEvents: "Voir les evenements",
+            reviewEvents: "Voir les événements",
             followingTitle: "Artistes que vous suivez",
             stats: [
               { label: "Orders", value: "12", sub: "+2 this week" },
@@ -164,7 +164,7 @@ export function AdminDashboard({ user }: { user: SessionUser }) {
           },
           artist: {
             overviewTitle: "Brouillons, sorties et audience",
-            overviewSub: "Passez du role d'utilisateur a celui d'artiste pour gerer vos morceaux, vos previews et vos prochaines publications.",
+            overviewSub: "Passez du rôle d'utilisateur à celui d'artiste pour gérer vos morceaux, vos previews et vos prochaines publications.",
             purchases: "Mes tracks en cours",
             openStore: "Upload a track",
             tickets: "Mes prochaines sorties",
@@ -179,12 +179,12 @@ export function AdminDashboard({ user }: { user: SessionUser }) {
           },
           organizer: {
             overviewTitle: "Planning, tickets et lives",
-            overviewSub: "Passez en mode organisateur pour suivre vos evenements, la capacite, les acces lives et les prochaines activations.",
+            overviewSub: "Passez en mode organisateur pour suivre vos événements, la capacité, les accès lives et les prochaines activations.",
             purchases: "Events a piloter",
             openStore: "Create an event",
             tickets: "Tickets et live access",
             reviewEvents: "Ouvrir agenda",
-            followingTitle: "Hosts et artistes confirmes",
+            followingTitle: "Hosts et artistes confirmés",
             stats: [
               { label: "Upcoming", value: "4", sub: "next 30 days" },
               { label: "Tickets sold", value: "182", sub: "+27 today" },

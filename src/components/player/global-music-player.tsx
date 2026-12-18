@@ -438,7 +438,7 @@ export function GlobalMusicPlayer({
 
   // ── Persist / restore ─────────────────────────────────────────────────────
   useEffect(() => {
-    const saved = localStorage.getItem("rg-player-mobile-mode");
+    const saved = localStorage.getItem("rg-player-mobile-mode-v2");
     const savedDesk = localStorage.getItem("rg-player-desk-collapsed");
     const savedMiniPos = localStorage.getItem("rg-player-mini-pos");
     const savedDeskPos = localStorage.getItem("rg-player-desk-pos");
@@ -446,7 +446,7 @@ export function GlobalMusicPlayer({
     const savedRepeat = localStorage.getItem("rg-player-repeat");
 
     if (saved === "floating" || saved === "docked") setMobileMode(saved);
-    else setMobileMode("floating");
+    else setMobileMode("docked");
     setDesktopCollapsed(true);
     if (savedShuffle === "true") setShuffle(true);
     if (savedRepeat === "one" || savedRepeat === "all") setRepeat(savedRepeat);
@@ -465,7 +465,7 @@ export function GlobalMusicPlayer({
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("rg-player-mobile-mode", mobileMode);
+    localStorage.setItem("rg-player-mobile-mode-v2", mobileMode);
     localStorage.setItem("rg-player-desk-collapsed", String(desktopCollapsed));
     localStorage.setItem("rg-player-mini-pos", JSON.stringify(miniPos));
     localStorage.setItem("rg-player-desk-pos", JSON.stringify(desktopPos));
@@ -714,7 +714,7 @@ export function GlobalMusicPlayer({
         ) : (
           <div className={`rounded-[1.5rem] border p-4 ${isDark ? "border-white/10 bg-white/[0.04] text-zinc-300" : "border-stone-200 bg-stone-50 text-stone-600"}`}>
             <p className="text-sm">
-              {locale === "fr" ? "Aucun lecteur embarque disponible pour cette plateforme." : "No embedded player is available for this platform."}
+              {locale === "fr" ? "Aucun lecteur embarqué disponible pour cette plateforme." : "No embedded player is available for this platform."}
             </p>
             <button
               type="button"

@@ -76,10 +76,10 @@ export function HomePage() {
   const splitCopy = locale === "fr"
     ? {
         eyebrow: "Nouvelle separation",
-        title: "RapGospel Web reste concentre sur l'ecoute.",
-        body: "Les beats, licences, kits et services producer vivent maintenant dans un beatstore dedie afin que les titres, playlists et pages artistes restent entierement tournes vers l'ecoute.",
+        title: "RapGospel Web reste concentre sur l'écoute.",
+        body: "Les beats, licences, kits et services producer vivent maintenant dans un beatstore dédié afin que les titres, playlists et pages artistes restent entièrement tournes vers l'écoute.",
         browseTracks: "Parcourir les titres",
-        discoverBeatstore: "Decouvrir le beatstore",
+        discoverBeatstore: "Découvrir le beatstore",
       }
     : {
         eyebrow: "New split",
@@ -91,11 +91,11 @@ export function HomePage() {
   const sectionsCopy = locale === "fr"
     ? {
         podcastsTitle: "Podcasts",
-        podcastsSubtitle: "Ecoutez les podcasts de la communaute",
+        podcastsSubtitle: "Écoutez les podcasts de la communauté",
         recentReleasesTitle: "Sorties recentes",
-        recentReleasesSubtitle: "Ecoutez les dernieres sorties sur rapgospel.org",
+        recentReleasesSubtitle: "Écoutez les dernières sorties sur rapgospel.org",
         latestTracksTitle: "Derniers titres",
-        latestTracksSubtitle: "Ecoutez les derniers morceaux de notre communaute",
+        latestTracksSubtitle: "Écoutez les derniers morceaux de notre communauté",
         curatedPlaylistsTitle: "Playlists selectionnees",
         curatedPlaylistsSubtitle: "Des collections choisies pour chaque humeur",
       }

@@ -19,7 +19,7 @@ export function EventTeamPage({ slug, user }: { slug: string; user: SessionUser 
   const [inviteRole, setInviteRole] = useState("");
 
   const copy = locale === "fr"
-    ? { title: "Equipe", sub: "Invitez des collaborateurs et definissez leurs roles pour cet evenement.", invite: "Inviter un membre", emailLabel: "Email ou @username", roleLabel: "Role", send: "Envoyer l'invitation", cancel: "Annuler", confirmed: "Confirme", pending: "En attente", remove: "Retirer", sectionLabel: "Equipe", emailPlaceholder: "email@example.com", rolePlaceholder: "Technicien, Artiste, Benevole..." }
+    ? { title: "Equipe", sub: "Invitez des collaborateurs et definissez leurs rôles pour cet événement.", invite: "Inviter un membre", emailLabel: "Email ou @username", roleLabel: "Role", send: "Envoyer l'invitation", cancel: "Annuler", confirmed: "Confirme", pending: "En attente", remove: "Retirer", sectionLabel: "Equipe", emailPlaceholder: "email@example.com", rolePlaceholder: "Technicien, Artiste, Benevole..." }
     : { title: "Team", sub: "Invite collaborators and define their roles for this event.", invite: "Invite member", emailLabel: "Email or @username", roleLabel: "Role", send: "Send invitation", cancel: "Cancel", confirmed: "Confirmed", pending: "Pending", remove: "Remove", sectionLabel: "Team", emailPlaceholder: "email@example.com", rolePlaceholder: "Technician, Artist, Volunteer..." };
 
   const card = isDark ? "rounded-[1.75rem] border border-white/10 bg-zinc-950/85 p-6 md:p-8" : "rounded-[1.75rem] border border-stone-200 bg-white p-6 md:p-8";

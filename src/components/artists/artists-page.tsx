@@ -27,9 +27,9 @@ export function ArtistsPage() {
 
   const copy = locale === "fr"
     ? {
-        pill: "Artistes de la communaute",
+        pill: "Artistes de la communauté",
         title: "Artistes",
-        description: "Parcourez les artistes qui faconnent le catalogue RapGospel, leur audience et les titres qui poussent actuellement la plateforme.",
+        description: "Parcourez les artistes qui façonnent le catalogue RapGospel, leur audience et les titres qui poussent actuellement la plateforme.",
         search: "Rechercher un artiste, un nom ou une ville",
         all: "Tout",
         rising: "Émergents",
@@ -42,7 +42,7 @@ export function ArtistsPage() {
         loading: "Chargement des artistes...",
         empty: "Aucun artiste ne correspond a ce filtre.",
         recommendTitle: "Tu connais un artiste fort qui manque encore au catalogue ?",
-        recommendBody: "Propose-le a l'equipe editoriale avec son contexte, ses meilleurs liens et pourquoi il merite d'etre mis en avant.",
+        recommendBody: "Propose-le à l'équipe éditoriale avec son contexte, ses meilleurs liens et pourquoi il mérite d'être mis en avant.",
         recommendCta: "Recommander un artiste",
       }
     : {
@@ -213,7 +213,7 @@ export function ArtistsPage() {
           <div className={isDark ? "mt-8 rounded-[1.75rem] border border-white/10 bg-[linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] p-6 md:p-8 animate-[rg-card-rise_900ms_ease-out_both]" : "mt-8 rounded-[1.75rem] border border-stone-200 bg-[linear-gradient(135deg,rgba(255,255,255,0.96),rgba(245,245,244,0.92))] p-6 md:p-8 animate-[rg-card-rise_900ms_ease-out_both]"}>
             <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-3xl">
-                <p className={isDark ? "text-xs uppercase tracking-[0.22em] text-zinc-500" : "text-xs uppercase tracking-[0.22em] text-stone-500"}>Editorial input</p>
+                <p className={isDark ? "text-xs uppercase tracking-[0.22em] text-zinc-500" : "text-xs uppercase tracking-[0.22em] text-stone-500"}>{locale === "fr" ? "Proposition" : "Editorial input"}</p>
                 <h2 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">{copy.recommendTitle}</h2>
                 <p className={isDark ? "mt-3 text-sm leading-7 text-zinc-300" : "mt-3 text-sm leading-7 text-stone-600"}>{copy.recommendBody}</p>
               </div>

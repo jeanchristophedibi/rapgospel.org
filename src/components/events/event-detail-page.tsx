@@ -79,10 +79,10 @@ export function EventDetailPage({ slug }: { slug: string }) {
 
   const copy = locale === "fr"
     ? {
-        back: "Retour aux evenements",
+        back: "Retour aux événements",
         about: "A propos",
         lineup: "Lineup",
-        relatedEvents: "Autres evenements",
+        relatedEvents: "Autres événements",
         date: "Date",
         time: "Heure",
         location: "Lieu",
@@ -93,10 +93,10 @@ export function EventDetailPage({ slug }: { slug: string }) {
         online: "En ligne",
         free: "Gratuit",
         share: "Partager",
-        loading: "Chargement de l'evenement...",
-        failed: "Impossible de charger cet evenement.",
+        loading: "Chargement de l'événement...",
+        failed: "Impossible de charger cet événement.",
         noLineup: "Aucun lineup disponible.",
-        noRelated: "Aucun evenement lie.",
+        noRelated: "Aucun événement lie.",
       }
     : {
         back: "Back to events",

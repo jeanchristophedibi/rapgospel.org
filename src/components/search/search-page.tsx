@@ -39,17 +39,17 @@ export function SearchPage() {
     locale === "fr"
       ? {
           title: "Recherche",
-          subtitle: "Retrouvez titres, artistes, playlists, articles et evenements depuis un seul champ.",
+          subtitle: "Retrouvez titres, artistes, playlists, articles et événements depuis un seul champ.",
           placeholder: "Rechercher un titre, un artiste, une playlist...",
-          emptyTitle: "Aucun resultat",
-          emptyText: "Essayez un autre mot-cle ou changez le filtre.",
+          emptyTitle: "Aucun résultat",
+          emptyText: "Essayez un autre mot-clé ou changez le filtre.",
           filters: {
             all: "Tout",
             tracks: "Titres",
             artists: "Artistes",
             playlists: "Playlists",
             articles: "Articles",
-            events: "Evenements",
+            events: "Événements",
             releases: "Sorties",
           },
         }

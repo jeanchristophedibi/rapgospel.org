@@ -45,7 +45,7 @@ export function StoreDetailPage({ slug }: { slug: string }) {
 
   const copy = locale === "fr"
     ? {
-        back: "Retour a la boutique",
+        back: "Retour à la boutique",
         by: "Par",
         stock: "Stock",
         category: "Categorie",
@@ -57,7 +57,7 @@ export function StoreDetailPage({ slug }: { slug: string }) {
         failed: "Impossible de charger ce produit.",
         noRelated: "Aucun produit lie.",
         addedToCart: "Produit ajoute au panier.",
-        cartAuthRequired: "Vous devez etre connecte pour ajouter ce produit au panier.",
+        cartAuthRequired: "Vous devez être connecte pour ajouter ce produit au panier.",
       }
     : {
         back: "Back to store",
@@ -123,10 +123,10 @@ export function StoreDetailPage({ slug }: { slug: string }) {
       <ConstructionPage
         title={locale === "fr" ? "Produit en construction" : "Product under construction"}
         description={locale === "fr"
-          ? "Cette fiche produit n'est pas encore servie correctement par l'API. Elle utilise donc le meme rendu site en construction."
+          ? "Cette fiche produit n'est pas encore servie correctement par l'API. Elle utilise donc le même rendu site en construction."
           : "This product detail is not served correctly by the API yet. It therefore uses the same under construction layout."}
         primaryHref="/store"
-        primaryLabel={locale === "fr" ? "Retour a la boutique" : "Back to store"}
+        primaryLabel={locale === "fr" ? "Retour à la boutique" : "Back to store"}
         secondaryLabel={locale === "fr" ? "Recharger la page" : "Reload page"}
         onSecondaryClick={() => {
           window.location.reload();

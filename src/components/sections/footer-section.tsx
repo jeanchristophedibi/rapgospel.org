@@ -37,9 +37,9 @@ function FooterSectionView({ variant }: { variant: Theme }) {
   const headingClass = isDark ? "text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400" : "text-xs font-semibold uppercase tracking-[0.18em] text-stone-500";
   const copy = locale === "fr"
     ? {
-        description: "RapGospel Web reste centre sur l'ecoute, les artistes, les sorties et les evenements. Le licensing de beats vit maintenant dans une experience beatstore dediee.",
-        discoverBeatstore: "Decouvrir le beatstore",
-        listenNow: "Ecouter maintenant",
+        description: "RapGospel Web reste centre sur l'écoute, les artistes, les sorties et les événements. Le licensing de beats vit maintenant dans une expérience beatstore dédiée.",
+        discoverBeatstore: "Découvrir le beatstore",
+        listenNow: "Écouter maintenant",
         copyright: "Tous droits reserves.",
         privacy: "Confidentialite",
         columns: [

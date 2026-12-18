@@ -63,9 +63,9 @@ export function DashboardEventsPage({ user }: { user: SessionUser }) {
     ? {
         back: "Tableau de bord",
         label: user.role === "event_organizer" ? "Organisateur" : "Artiste",
-        title: "Mes evenements",
-        sub: "Les evenements viennent du backend via votre profil artiste public.",
-        create: "Creer un evenement",
+        title: "Mes événements",
+        sub: "Les événements viennent du backend via votre profil artiste public.",
+        create: "Créer un événement",
         statUpcoming: "A venir",
         statPast: "Passes",
         statOnline: "En ligne",
@@ -75,8 +75,8 @@ export function DashboardEventsPage({ user }: { user: SessionUser }) {
         saves: "Sauvegardes",
         date: "Date",
         edit: "Gerer",
-        empty: "Aucun evenement remonte depuis l'API pour ce profil.",
-        loading: "Chargement des evenements...",
+        empty: "Aucun événement remonte depuis l'API pour ce profil.",
+        loading: "Chargement des événements...",
       }
     : {
         back: "Dashboard",

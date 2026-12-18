@@ -17,12 +17,12 @@ export function DashboardFollowersPage({ user }: { user: SessionUser }) {
     ? {
         back: "Tableau de bord",
         title: "Abonnes",
-        subtitle: "Resume de votre audience actuelle.",
-        empty: "Aucune liste detaillee disponible pour le moment sur cette route.",
+        subtitle: "Résumé de votre audience actuelle.",
+        empty: "Aucune liste détaillée disponible pour le moment sur cette route.",
         label: "Audience",
         total: "Total abonnes",
-        status: "Etat",
-        pending: "Liste detaillee bientot",
+        status: "État",
+        pending: "Liste détaillée bientôt",
       }
     : {
         back: "Dashboard",

@@ -45,11 +45,11 @@ export function CreateEventPage() {
     ? {
         eyebrow: "Calendrier artiste",
         title: "Create an event",
-        subtitle: "Construisez votre page event, vos acces live et vos informations de billetterie avant le branchement backend final.",
+        subtitle: "Construisez votre page event, vos accès live et vos informations de billetterie avant le branchement backend final.",
         basics: "Event basics",
         access: "Access & ticketing",
         production: "Production details",
-        titleLabel: "Nom de l'evenement",
+        titleLabel: "Nom de l'événement",
         hostLabel: "Host / collectf",
         dateLabel: "Date",
         timeLabel: "Heure",

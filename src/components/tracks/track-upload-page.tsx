@@ -56,7 +56,7 @@ export function TrackUploadPage({ user }: { user: SessionUser }) {
         trackTitle: "Titre du morceau",
         genre: "Genre",
         description: "Description",
-        descriptionHelp: "Pourquoi ce sound ? C'est quoi le message à passer ? C'est quoi le temoignage cache derriere ce sound ?",
+        descriptionHelp: "Pourquoi ce sound ? C'est quoi le message à passer ? C'est quoi le témoignage cache derrière ce sound ?",
         audioFile: "Fichier audio",
         coverImage: "Image de couverture",
         private: "Rendre ce titre privé",
@@ -325,7 +325,7 @@ export function TrackUploadPage({ user }: { user: SessionUser }) {
                       rows={5}
                       value={form.description}
                       onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                      placeholder={locale === "fr" ? "Pourquoi ce sound, quel message portes-tu, et quel temoignage racontes-tu ?" : "Why this track, what message does it carry, and what testimony does it tell?"}
+                      placeholder={locale === "fr" ? "Pourquoi ce sound, quel message portes-tu, et quel témoignage racontes-tu ?" : "Why this track, what message does it carry, and what testimony does it tell?"}
                       className={`${inputClass} resize-none`}
                     />
                   </div>

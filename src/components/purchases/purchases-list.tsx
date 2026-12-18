@@ -91,7 +91,7 @@ export function PurchasesPage({ filter, embedded = false }: { filter?: "music" |
   const subLabel = isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-400";
   const muted = isDark ? "text-zinc-400" : "text-stone-500";
   const copy = locale === "fr"
-    ? { orders: "Commandes", spent: "Depenses", empty: "Aucun achat dans cette categorie.", loading: "Chargement des achats...", authRequired: "Vous devez etre connecte pour voir vos achats." }
+    ? { orders: "Commandes", spent: "Depenses", empty: "Aucun achat dans cette catégorie.", loading: "Chargement des achats...", authRequired: "Vous devez être connecte pour voir vos achats." }
     : { orders: "Orders", spent: "Spent", empty: "No purchases in this category.", loading: "Loading purchases...", authRequired: "You need to be signed in to view your purchases." };
 
   useEffect(() => {

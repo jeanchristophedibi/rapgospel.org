@@ -41,9 +41,9 @@ export function UploadTrackPage() {
     ? {
         eyebrow: "Publication artiste",
         title: "Upload a track",
-        subtitle: "Preparez votre prochain titre avec un formulaire editorial simple, pense pour etre remplace ensuite par les vraies APIs du back-office.",
+        subtitle: "Preparez votre prochain titre avec un formulaire éditorial simple, pense pour être remplace ensuite par les vraies APIs du back-office.",
         draft: "Enregistrement",
-        draftText: "Aucune soumission reelle pour l'instant. Cette page prepare le flux produit et les champs backend.",
+        draftText: "Aucune soumission réelle pour l'instant. Cette page prepare le flux produit et les champs backend.",
         audioTitle: "Audio et couverture",
         metadataTitle: "Metadata",
         releaseTitle: "Release settings",
@@ -71,7 +71,7 @@ export function UploadTrackPage() {
         },
         tipsTitle: "Avant publication",
         tips: [
-          "Verifiez la pochette en format carre.",
+          "Verifiez la pochette en format carré.",
           "Ajoutez une description claire pour la home et la recherche.",
           "Gardez des tags courts pour faciliter les futurs filtres API.",
         ],

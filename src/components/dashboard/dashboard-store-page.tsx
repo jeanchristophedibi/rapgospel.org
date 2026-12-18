@@ -63,7 +63,7 @@ export function DashboardStorePage({ user }: { user: SessionUser }) {
         loading: "Chargement des produits...",
         categories: {
           music: "Music",
-          merch: "Vetements et goodies",
+          merch: "Vêtements et goodies",
           service: "Service",
         },
         stock: "Stock",

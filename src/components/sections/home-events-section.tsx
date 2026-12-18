@@ -7,8 +7,8 @@ export function HomeEventsSection({ events }: { events: Event[] }) {
   const { locale } = usePreferences();
   const copy = locale === "fr"
     ? {
-        title: "Evenements a venir",
-        subtitle: "Decouvrez les evenements de notre communaute",
+        title: "Événements a venir",
+        subtitle: "Découvrez les événements de notre communauté",
         cta: "Voir tout",
         online: "En ligne",
       }

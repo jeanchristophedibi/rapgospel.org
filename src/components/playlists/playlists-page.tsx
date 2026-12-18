@@ -37,7 +37,7 @@ export function PlaylistsPage() {
   const copy = locale === "fr"
     ? {
         title: "Playlists",
-        description: "Playlists, albums, EP et demos regroupes dans une vue de decouverte inspiree de Rauversion.",
+        description: "Playlists, albums, EP et demos regroupes dans une vue de découverte inspirée de Rauversion.",
         empty: "Aucune collection disponible pour ce filtre.",
         loading: "Chargement des playlists...",
         by: "Par",

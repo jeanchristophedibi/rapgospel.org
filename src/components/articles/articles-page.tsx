@@ -24,7 +24,7 @@ export function ArticlesPage() {
   const isDark = theme === "dark";
 
   const copy = locale === "fr"
-    ? { title: "Demos", sub: "Parcours, cas d'usage et demonstrations des experiences RapGospel.", all: "Tout", readMore: "Voir la demo", by: "par" }
+    ? { title: "Demos", sub: "Parcours, cas d'usage et demonstrations des expériences RapGospel.", all: "Tout", readMore: "Voir la demo", by: "par" }
     : { title: "Demos", sub: "Flows, use cases, and product demonstrations for RapGospel experiences.", all: "All", readMore: "View demo", by: "by" };
 
   const muted = isDark ? "text-zinc-400" : "text-stone-500";

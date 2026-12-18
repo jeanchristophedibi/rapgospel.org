@@ -7,7 +7,7 @@ export function FeaturedArtistsSection({ artists }: { artists: Artist[] }) {
   const copy = locale === "fr"
     ? {
         title: "Artistes mis en avant",
-        subtitle: "Decouvrez de nouveaux artistes et morceaux",
+        subtitle: "Découvrez de nouveaux artistes et morceaux",
         cta: "Voir tout",
         tracks: "Titres",
         followers: "Followers",

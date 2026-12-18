@@ -28,7 +28,7 @@ export function PurchaseDetailPage({ id, embedded = false }: { id: string; embed
 
   const copy = locale === "fr"
     ? {
-        back: "Mes achats", title: "Detail de la commande", ref: "Reference", date: "Date",
+        back: "Mes achats", title: "Détail de la commande", ref: "Reference", date: "Date",
         type: "Type", amount: "Montant", status: "Statut", artist: "Vendeur",
         summary: "Resume",
         actions: "Actions",
@@ -40,7 +40,7 @@ export function PurchaseDetailPage({ id, embedded = false }: { id: string; embed
         waitingSeller: "En attente de la confirmation du vendeur",
         loading: "Chargement de l'achat...",
         failed: "Impossible de charger cet achat.",
-        authRequired: "Vous devez etre connecte pour voir cet achat.",
+        authRequired: "Vous devez être connecte pour voir cet achat.",
         invoiceMissing: "Facture non disponible pour le moment.",
       }
     : {

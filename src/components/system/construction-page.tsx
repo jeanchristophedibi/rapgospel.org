@@ -113,7 +113,7 @@ export function ConstructionPage({
 
               <div className="space-y-4">
                 <div className={isDark ? "rounded-[1.5rem] border border-white/10 bg-zinc-950/80 p-5" : "rounded-[1.5rem] border border-stone-200 bg-white p-5"}>
-                  <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{locale === "fr" ? "Etat" : "Status"}</p>
+                  <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{locale === "fr" ? "État" : "Status"}</p>
                   <p className="mt-3 text-lg font-bold tracking-tight">{locale === "fr" ? "Les blocs API reviennent vides ou indisponibles." : "API blocks are returning empty or unavailable."}</p>
                 </div>
                 <div className={isDark ? "rounded-[1.5rem] border border-white/10 bg-zinc-950/80 p-5" : "rounded-[1.5rem] border border-stone-200 bg-white p-5"}>

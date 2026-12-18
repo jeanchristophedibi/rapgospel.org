@@ -27,7 +27,7 @@ export function ArticleDetailPage({ slug }: { slug: string }) {
   }, [slug]);
 
   const copy = locale === "fr"
-    ? { back: "Demos", by: "par", readMore: "Voir aussi", readMoreSub: "D'autres demos produit qui peuvent vous aider a comprendre l'application." }
+    ? { back: "Demos", by: "par", readMore: "Voir aussi", readMoreSub: "D'autres demos produit qui peuvent vous aider à comprendre l'application." }
     : { back: "Demos", by: "by", readMore: "View more", readMoreSub: "More product demos that help explain the application." };
 
   const muted = isDark ? "text-zinc-400" : "text-stone-500";

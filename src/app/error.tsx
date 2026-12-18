@@ -22,9 +22,9 @@ export default function GlobalError({
     return (
       <ConstructionPage
         title="Page en maintenance"
-        description="Cette page est temporairement indisponible. L'experience publique reste volontairement propre tant que le contenu ou le service n'est pas stable."
+        description="Cette page est temporairement indisponible. L'expérience publique reste volontairement propre tant que le contenu ou le service n'est pas stable."
         primaryLabel="Retour a l'accueil"
-        secondaryLabel="Reessayer"
+        secondaryLabel="Réessayer"
         onSecondaryClick={() => {
           reset();
           window.location.reload();

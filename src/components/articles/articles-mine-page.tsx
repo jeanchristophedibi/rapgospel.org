@@ -37,7 +37,7 @@ export function ArticlesMinePage({ user }: { user: SessionUser }) {
         back: "Demos",
         label: "Mes demos",
         title: "Mes demos",
-        sub: "Retrouvez toutes vos demos publiees et vos brouillons de demonstration." ,
+        sub: "Retrouvez toutes vos demos publiées et vos brouillons de demonstration." ,
         write: "Créer une demo",
         stats: [
           { label: "Publiés", value: "2" },
@@ -48,7 +48,7 @@ export function ArticlesMinePage({ user }: { user: SessionUser }) {
         views: "vues",
         edit: "Modifier",
         noAccess: "Vous n'avez pas les droits pour publier des demos.",
-        noArticles: "Vous n'avez encore cree aucune demo.",
+        noArticles: "Vous n'avez encore créé aucune demo.",
       }
     : {
         back: "Demos",

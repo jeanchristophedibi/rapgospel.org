@@ -51,18 +51,18 @@ export function EventsPage() {
   const copy = locale === "fr"
     ? {
         label: "Agenda communautaire",
-        title: "Evenements",
+        title: "Événements",
         subtitle: "Sessions, showcases live, formats hybrides et rassemblements communautaires.",
         upcoming: "A venir",
         past: "Passes",
-        featured: "Prochain evenement",
+        featured: "Prochain événement",
         free: "Gratuit",
         online: "En ligne",
         tickets: "Billets",
         watchLive: "Regarder en direct",
         getTickets: "Prendre des billets",
-        loading: "Chargement des evenements...",
-        empty: "Aucun evenement disponible.",
+        loading: "Chargement des événements...",
+        empty: "Aucun événement disponible.",
       }
     : {
         label: "Community Calendar",
@@ -151,9 +151,9 @@ export function EventsPage() {
   if (isMaintenanceMessage(errorMessage, locale)) {
     return (
       <ConstructionPage
-        title={locale === "fr" ? "Evenements en construction" : "Events under construction"}
+        title={locale === "fr" ? "Événements en construction" : "Events under construction"}
         description={locale === "fr"
-          ? "La page evenements ne recoit pas encore un flux exploitable. Elle bascule donc sur l'etat site en construction tant que le service reste instable."
+          ? "La page événements ne reçoit pas encore un flux exploitable. Elle bascule donc sur l'état site en construction tant que le service reste instable."
           : "The events page does not receive usable content yet. It falls back to the under construction state while the service remains unstable."}
         primaryHref="/"
         primaryLabel={locale === "fr" ? "Retour a l'accueil" : "Back home"}

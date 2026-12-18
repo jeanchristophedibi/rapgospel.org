@@ -147,7 +147,7 @@ export function DashboardSettingsPage({ user }: { user: SessionUser }) {
         back: "Tableau de bord",
         label: "Compte",
         title: "Paramètres",
-        sub: "Gerez votre profil, vos liens plateformes, votre securite et vos preferences.",
+        sub: "Gérez votre profil, vos liens plateformes, votre sécurité et vos préférences.",
         sections: {
           profile: "Profil",
           password: "Mot de passe",
@@ -162,7 +162,7 @@ export function DashboardSettingsPage({ user }: { user: SessionUser }) {
         bioPlaceholder: "Quelques mots sur vous...",
         website: "Site web",
         platformsTitle: "Profils plateformes",
-        platformsSub: "Ajoutez les liens officiels a afficher sur votre page artiste et vos smart links.",
+        platformsSub: "Ajoutez les liens officiels à afficher sur votre page artiste et vos smart links.",
         platformLabel: "Plateforme",
         platformUrl: "URL du profil",
         platformCta: "Label bouton",
@@ -567,7 +567,7 @@ export function DashboardSettingsPage({ user }: { user: SessionUser }) {
         const actualSignature = buildPlatformSignature(normalizeEditablePlatformProfiles(nextPlatformProfiles));
 
         if (expectedSignature !== actualSignature) {
-          throw new Error(locale === "fr" ? "Les liens plateformes n'ont pas ete confirmes par le serveur." : "Platform links were not confirmed by the server.");
+          throw new Error(locale === "fr" ? "Les liens plateformes n'ont pas ete confirmés par le serveur." : "Platform links were not confirmed by the server.");
         }
       }
 
@@ -616,7 +616,7 @@ export function DashboardSettingsPage({ user }: { user: SessionUser }) {
             value={activeSection}
             onChange={setActiveSection}
             isDark={isDark}
-            ariaLabel={locale === "fr" ? "Sections des parametres" : "Settings sections"}
+            ariaLabel={locale === "fr" ? "Sections des paramètres" : "Settings sections"}
             className="w-full overflow-x-auto"
             options={sections.map((section) => ({
               value: section,
@@ -772,7 +772,7 @@ export function DashboardSettingsPage({ user }: { user: SessionUser }) {
                           value={item.label}
                           onChange={(event) => setPlatformProfiles((current) => current.map((profile) => profile.id === item.id ? { ...profile, label: event.target.value } : profile))}
                           className={inputClass}
-                          placeholder={locale === "fr" ? "Ecouter sur Spotify" : "Listen on Spotify"}
+                          placeholder={locale === "fr" ? "Écouter sur Spotify" : "Listen on Spotify"}
                           disabled={isLoadingProfile || isSavingSection === "platforms"}
                         />
                       </label>

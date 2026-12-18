@@ -22,12 +22,12 @@ export function StoreCreatePage({ user }: { user: SessionUser }) {
     ? {
         title: "Nouveau produit", sub: "Publiez un article dans la boutique RapGospel.",
         name: "Nom du produit", category: "Catégorie", price: "Prix (€)", description: "Description",
-        stock: "Stock / disponibilité", format: "Format (ex: Vinyl, Service, Vetements et goodies…)",
+        stock: "Stock / disponibilité", format: "Format (ex: Vinyl, Service, Vêtements et goodies…)",
         cover: "Image du produit", publish: "Publier", successTitle: "Produit publié !",
-        successSub: "Votre article est maintenant visible dans la boutique.", back: "Retour a la boutique",
+        successSub: "Votre article est maintenant visible dans la boutique.", back: "Retour à la boutique",
         dashboard: "Tableau de bord",
         eyebrow: "Store management",
-        categories: { music: "Musique", gear: "Équipement", merch: "Vetements et goodies", service: "Service" },
+        categories: { music: "Musique", gear: "Équipement", merch: "Vêtements et goodies", service: "Service" },
       }
     : {
         title: "New product", sub: "Publish an item to the RapGospel store.",

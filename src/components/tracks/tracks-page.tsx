@@ -87,9 +87,9 @@ export function TracksPage({
           labelsSubtitle: "Independent structures shaping the scene",
           searchLabel: "Rechercher un titre",
           searchPlaceholder: "Titre, artiste, username, pays...",
-          searchResults: "resultats",
-          noSearchResults: "Aucun titre ne correspond a votre recherche.",
-          previous: "Precedent",
+          searchResults: "résultats",
+          noSearchResults: "Aucun titre ne correspond à votre recherche.",
+          previous: "Précédent",
           next: "Suivant",
           page: "Page",
         }
@@ -316,7 +316,7 @@ export function TracksPage({
       <ConstructionPage
         title={locale === "fr" ? "Catalogue en construction" : "Catalog under construction"}
         description={locale === "fr"
-          ? "Le catalogue et les sections editoriales ne renvoient pas encore un contenu stable. La page adopte donc le meme rendu site en construction."
+          ? "Le catalogue et les sections éditoriales ne renvoient pas encore un contenu stable. La page adopte donc le même rendu site en construction."
           : "The catalog and editorial sections do not return stable content yet. The page therefore switches to the same under construction layout."}
         primaryHref="/"
         primaryLabel={locale === "fr" ? "Retour a l'accueil" : "Back home"}
@@ -511,7 +511,7 @@ export function TracksPage({
 
           {isDiscoverLoading ? (
             <div className={isDark ? "mb-8 rounded-2xl border border-dashed border-white/10 bg-zinc-950/60 px-5 py-8 text-sm text-zinc-400" : "mb-8 rounded-2xl border border-dashed border-stone-300 bg-white px-5 py-8 text-sm text-stone-600"}>
-              {locale === "fr" ? "Chargement des sections editoriales..." : "Loading editorial sections..."}
+              {locale === "fr" ? "Chargement des sections éditoriales..." : "Loading editorial sections..."}
             </div>
           ) : null}
 
@@ -544,7 +544,7 @@ export function TracksPage({
 
           {!isDiscoverLoading && !discoverErrorMessage && featuredLabels.length === 0 ? (
             <div className={isDark ? "mt-8 rounded-2xl border border-dashed border-white/10 bg-zinc-950/60 px-5 py-8 text-sm text-zinc-400" : "mt-8 rounded-2xl border border-dashed border-stone-300 bg-white px-5 py-8 text-sm text-stone-600"}>
-              {locale === "fr" ? "Aucun label editorial disponible pour le moment." : "No editorial labels available yet."}
+              {locale === "fr" ? "Aucun label éditorial disponible pour le moment." : "No editorial labels available yet."}
             </div>
           ) : null}
         </div>

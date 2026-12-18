@@ -86,7 +86,7 @@ export function TrackEditPage({ slug, user }: { slug: string; user: SessionUser 
         trackTitle: "Titre du morceau",
         genre: "Genre",
         description: "Description",
-        descriptionHelp: "Pourquoi ce sound ? C'est quoi le message à passer ? C'est quoi le temoignage cache derriere ce sound ?",
+        descriptionHelp: "Pourquoi ce sound ? C'est quoi le message à passer ? C'est quoi le témoignage cache derrière ce sound ?",
         private: "Rendre ce titre privé",
         save: "Enregistrer les modifications",
         saving: "Enregistrement...",

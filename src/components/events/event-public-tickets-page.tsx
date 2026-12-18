@@ -148,15 +148,15 @@ export function EventPublicTicketsPage({ slug }: { slug: string }) {
 
   const copy = locale === "fr"
     ? {
-        back: "Retour a l'evenement",
+        back: "Retour a l'événement",
         title: "Billets",
-        subtitle: "Choisissez votre acces et preparez votre reservation.",
+        subtitle: "Choisissez votre accès et preparez votre reservation.",
         loading: "Chargement des billets...",
         failed: "Impossible de charger cette billetterie.",
         date: "Date",
         venue: "Lieu",
-        about: "A propos de l'evenement",
-        accessType: "Type d'acces",
+        about: "A propos de l'événement",
+        accessType: "Type d'accès",
         ticketMode: "Mode billetterie",
         availableTickets: "Billets disponibles",
         quantity: "Quantite",
@@ -165,7 +165,7 @@ export function EventPublicTicketsPage({ slug }: { slug: string }) {
         continue: "Continuer",
         selectFirst: "Selectionnez au moins un billet",
         unavailable: "Aucune grille de billets disponible pour le moment.",
-        helper: "Le paiement billet n'est pas encore branche sur cette route. Cette page vous laisse deja choisir votre acces.",
+        helper: "Le paiement billet n'est pas encore branche sur cette route. Cette page vous laisse déjà choisir votre accès.",
         free: "Gratuit",
         remaining: "places",
         unlimited: "Disponibilite ouverte",

@@ -18,7 +18,7 @@ export function ConversationNewPage({ user }: { user: SessionUser }) {
     ? {
         back: "Conversations",
         label: "Nouvelle conversation",
-        title: "Demarrer un nouvel echange",
+        title: "Demarrer un nouvel échange",
         sub: "Preparez un brief, une demande ou un suivi d'action avant l'integration de la vraie messagerie.",
         recipient: "Destinataire",
         subject: "Sujet",

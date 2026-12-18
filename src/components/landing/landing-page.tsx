@@ -79,7 +79,7 @@ export async function LandingPage() {
           </div>
         </section>
 
-        <section className="sec listen" id="ecouter">
+        <section className="sec listen" id="écouter">
           <span className="echo dark" aria-hidden="true">Message</span>
           <div className="wrap">
             <h2 className="disp rise">Chaque son a un message</h2>
