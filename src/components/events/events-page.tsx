@@ -130,8 +130,9 @@ export function EventsPage() {
     return () => controller.abort();
   }, [currency]);
 
+  // Fixed when the page opens: the upcoming/past split must not depend on a clock read during render.
+  const [now] = useState(() => Date.now());
   const [featured, upcoming, past] = useMemo(() => {
-    const now = Date.now();
     const upcomingItems = events
       .filter((item) => new Date(item.event_start).getTime() >= now)
       .sort((left, right) => new Date(left.event_start).getTime() - new Date(right.event_start).getTime());
@@ -140,7 +141,7 @@ export function EventsPage() {
       .sort((left, right) => new Date(right.event_start).getTime() - new Date(left.event_start).getTime());
 
     return [upcomingItems[0] ?? null, upcomingItems.slice(1), pastItems] as const;
-  }, [events]);
+  }, [events, now]);
 
   const dateLocale = locale === "fr" ? "fr-FR" : "en-US";
   const formatDate = (value: string) =>

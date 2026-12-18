@@ -116,7 +116,6 @@ export function ArtistDetailPage({ username }: { username: string }) {
         importStatus: "Import",
       };
 
-  const dateLocale = locale === "fr" ? "fr-FR" : "en-US";
 
   useEffect(() => {
     const apiBaseUrl = getPublicArtistsApiBaseUrl();
@@ -236,7 +235,7 @@ export function ArtistDetailPage({ username }: { username: string }) {
             {artist.badge === "established" ? <VerifiedBadge label={copy.verified} /> : null}
             {[artist.badge === "established" ? copy.verified : "", artist.city].filter(Boolean).join(" · ")}
           </p>
-          <h1 className={`mt-2 text-6xl leading-[0.9] sm:text-8xl lg:text-9xl ${isDark ? "text-white" : "text-stone-950"}`}>{name}</h1>
+          <h1 className={`mt-2 rg-title-xl ${isDark ? "text-white" : "text-stone-950"}`}>{name}</h1>
         </div>
       </section>
 

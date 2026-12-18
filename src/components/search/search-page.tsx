@@ -89,7 +89,7 @@ export function SearchPage() {
       <NavbarSection />
 
       <section className="mx-auto max-w-6xl px-4 py-8 sm:px-8 md:py-12">
-        <h1 className="text-6xl leading-[0.9] sm:text-8xl">{copy.title}</h1>
+        <h1 className="rg-title">{copy.title}</h1>
         <label htmlFor="search-query" className={`mt-6 flex min-h-14 max-w-2xl items-center gap-3 rounded-full border px-5 ${isDark ? "border-white/10 bg-zinc-900/70 focus-within:border-white/30" : "border-stone-300 bg-white focus-within:border-stone-500"}`}>
           <span className={t.muted}><SearchIcon /></span>
           <span className="sr-only">{copy.title}</span>

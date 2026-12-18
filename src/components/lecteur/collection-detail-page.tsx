@@ -135,7 +135,7 @@ export function CollectionDetailPage({ slug, endpoint }: { slug: string; endpoin
           <ImageWithFallback src={item.cover_url.large} alt="" width={576} height={576} priority className="aspect-square w-full max-w-[16rem] rounded-2xl object-cover shadow-[0_26px_70px_rgba(0,0,0,0.45)] sm:max-w-none" />
           <div className="min-w-0">
             <MonoLabel isDark={isDark}>{[releaseKindLabel(item.kind), date].filter(Boolean).join(" · ")}</MonoLabel>
-            <h1 className="mt-2 text-5xl leading-[0.9] sm:text-6xl lg:text-7xl">{item.title}</h1>
+            <h1 className="mt-2 rg-title-md">{item.title}</h1>
             <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
               {artist ? <ImageWithFallback src={artist.avatar_url.small} alt="" width={28} height={28} className="h-7 w-7 rounded-full object-cover" /> : null}
               {artistHandle ? <Link href={`/artists/${artistHandle}`} className="font-semibold hover:underline">{owner}</Link> : <span className="font-semibold">{owner}</span>}

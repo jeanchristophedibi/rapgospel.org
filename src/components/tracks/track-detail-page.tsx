@@ -78,7 +78,6 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [saved, setSaved] = useState(false);
-  const [saveCount, setSaveCount] = useState(0);
   const [comments, setComments] = useState<TrackComment[]>([]);
   const [commentBody, setCommentBody] = useState("");
   const [commentError, setCommentError] = useState("");
@@ -272,7 +271,6 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
 
     setLikeCount(track.likes);
     setLiked(false);
-    setSaveCount(track.saves_count);
     setSaved(false);
   }, [track, user]);
 
@@ -412,12 +410,6 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
   const displayedArtistAvatar = artistAvatarUrl ?? track.user.avatar_url.medium;
 
   const currentSeconds = isCurrentTrack ? Math.round(playerCurrentTime) : 0;
-  const formatTime = (secs: number) => {
-    const minutes = Math.floor(secs / 60);
-    const seconds = secs % 60;
-    return `${minutes}:${String(seconds).padStart(2, "0")}`;
-  };
-
   const handleTogglePlayback = () => {
     toggleTrack(track);
   };
@@ -550,7 +542,6 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
       setSaveError("");
       const payload = await toggleTrackSave(track.slug, !saved);
       setSaved(payload.saved);
-      setSaveCount(payload.saves_count);
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : copy.saveErrorGeneric);
     } finally {
@@ -727,7 +718,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
           />
           <div className="min-w-0">
             <MonoLabel isDark={isDark}>{[locale === "fr" ? "Titre" : "Track", releaseTitle && releaseTitle !== track.title ? releaseTitle : "", releaseYear].filter(Boolean).join(" · ")}</MonoLabel>
-            <h1 className="mt-2 text-5xl leading-[0.9] sm:text-6xl lg:text-7xl">{track.title}</h1>
+            <h1 className="mt-2 rg-title-md">{track.title}</h1>
             <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
               <ImageWithFallback src={displayedArtistAvatar} alt="" width={28} height={28} className="h-7 w-7 rounded-full object-cover" />
               <Link href={artistHref} className="font-semibold hover:underline">{track.user.full_name || track.user.username}</Link>

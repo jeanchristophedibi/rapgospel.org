@@ -2,13 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useAuth } from "@/components/auth/auth-provider";
 import { FooterSection } from "@/components/sections/footer-section";
 import { NavbarSection } from "@/components/sections/navbar-section";
 import { ConstructionPage } from "@/components/system/construction-page";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { usePreferences } from "@/components/ui/preferences-provider";
-import { toggleArtistFollow } from "@/lib/api/social-dashboard";
 import { getPublicArtistsApiBaseUrl, mapArtistListItem, type ArtistFilter, type ArtistListItem } from "@/lib/api/artists";
 import { listenerFetch } from "@/lib/api-base-url";
 import { isMaintenanceMessage, toUserFacingErrorMessage } from "@/lib/debug-mode";
@@ -17,7 +15,6 @@ import { usePlayer } from "@/components/player/player-provider";
 import { PlayIcon, StatusBox, VerifiedBadge, useLecteurTheme } from "@/components/lecteur/lecteur";
 
 export function ArtistsPage() {
-  const { user } = useAuth();
   const { locale, theme } = usePreferences();
   const isDark = theme === "dark";
   const [query, setQuery] = useState("");
@@ -25,8 +22,6 @@ export function ArtistsPage() {
   const [artists, setArtists] = useState<ArtistListItem[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [followingUsernames, setFollowingUsernames] = useState<string[]>([]);
-  const [pendingFollowUsername, setPendingFollowUsername] = useState<string | null>(null);
   const [loadingPlay, setLoadingPlay] = useState<string | null>(null);
   const { playTrackList } = usePlayer();
   const t = useLecteurTheme(isDark);
@@ -135,35 +130,6 @@ export function ArtistsPage() {
     return () => controller.abort();
   }, [filter, query]);
 
-  const handleToggleFollow = async (artist: ArtistListItem) => {
-    const viewerSlug = user?.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_");
-
-    if (!user || viewerSlug === artist.username.toLowerCase()) {
-      return;
-    }
-
-    const nextFollow = !followingUsernames.includes(artist.username);
-
-    try {
-      setPendingFollowUsername(artist.username);
-      const payload = await toggleArtistFollow(artist.username, nextFollow);
-      setFollowingUsernames((current) =>
-        payload.following
-          ? [...current.filter((item) => item !== artist.username), artist.username]
-          : current.filter((item) => item !== artist.username),
-      );
-      setArtists((current) =>
-        current.map((item) =>
-          item.username === artist.username ? { ...item, followers_count: payload.followers_count } : item,
-        ),
-      );
-    } catch (error) {
-      setErrorMessage(toUserFacingErrorMessage(error instanceof Error ? error.message : "Unable to update follow.", locale));
-    } finally {
-      setPendingFollowUsername(null);
-    }
-  };
-
   if (isMaintenanceMessage(errorMessage, locale)) {
     return (
       <ConstructionPage
@@ -209,7 +175,7 @@ export function ArtistsPage() {
 
       <section className="mx-auto max-w-6xl px-4 py-8 sm:px-8 md:py-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="text-6xl leading-[0.9] sm:text-8xl">{copy.title}</h1>
+          <h1 className="rg-title">{copy.title}</h1>
           {!isLoading ? <p className={`font-mono text-xs uppercase tracking-[0.12em] ${t.muted}`}>{artists.length} {copy.count}</p> : null}
         </div>
 

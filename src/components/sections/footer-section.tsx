@@ -31,7 +31,7 @@ function FooterSectionView({ variant }: { variant: Theme }) {
   const border = isDark ? "border-white/10" : "border-stone-200";
   const muted = isDark ? "text-zinc-400" : "text-stone-600";
   const surface = isDark ? "bg-[#141414] text-white" : "bg-stone-100 text-stone-950";
-  const linkClass = `inline-flex min-h-9 items-center text-sm transition ${isDark ? "text-zinc-300 hover:text-white" : "text-stone-700 hover:text-stone-950"}`;
+  const linkClass = `inline-flex min-h-11 items-center text-sm transition ${isDark ? "text-zinc-300 hover:text-white" : "text-stone-700 hover:text-stone-950"}`;
   const ghost = isDark ? "border-white/15 text-zinc-300 hover:border-white/40 hover:text-white" : "border-stone-300 text-stone-700 hover:border-stone-600 hover:text-stone-950";
   const copy = locale === "fr"
     ? {

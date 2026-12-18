@@ -49,7 +49,10 @@
   .hero .echo.b { top: auto; bottom: 2%; left: auto; right: -3%; }
   .hero .kick { display: inline-flex; gap: 10px; align-items: center; color: var(--lime); }
   .hero .kick::before { content: ""; width: 28px; height: 3px; background: var(--lime); border-radius: 2px; }
-  .hero h1 { font-size: clamp(56px, 11.5vw, 156px); margin-top: 24px; position: relative; }
+  /* min(…vh) : sur un écran bas, le titre ne doit pas repousser les boutons sous la ligne de flottaison */
+  .hero h1 { font-size: clamp(56px, min(11.5vw, 15vh), 156px); margin-top: 24px; position: relative; }
+  /* le ticket occupe le coin bas-droit : le titre lui laisse sa place */
+  @media (min-width: 761px) { .hero h1 { max-width: calc(100% - clamp(150px, 17vw, 215px)); } }
   .hero .lead { font-size: 20px; max-width: 34ch; margin-top: 28px; color: #e6e6e6; position: relative; font-weight: 500; }
   .hero .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 36px; position: relative; }
   .hero .sticker { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: 0; width: clamp(130px, 15vw, 190px); aspect-ratio: 1; display: grid; place-items: center; text-align: center; transform: rotate(8deg); padding: 24px; }
@@ -170,8 +173,8 @@
   footer { border-top: 1px solid var(--line); padding-block: 40px; color: var(--mute); font-size: 14px; }
   footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; }
   footer img { width: 40px; height: 40px; }
-  footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
-  footer a { text-decoration: none; } footer a:hover { color: var(--paper); }
+  footer nav { display: flex; column-gap: 20px; flex-wrap: wrap; }
+  footer a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; } footer a:hover { color: var(--paper); }
 
   @media (prefers-reduced-motion: no-preference) { .pill, .play, .tl a, .names a { transition: background .15s, color .15s, border-color .15s; } }
 

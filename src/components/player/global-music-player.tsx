@@ -7,7 +7,6 @@ import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { usePreferences } from "@/components/ui/preferences-provider";
 import {
   getTrackActionLabel,
-  getTrackRedirectCtaLabel,
   getTrackEmbedUrl,
   getTrackSourceLabel,
   isExternalTrack,
@@ -415,6 +414,8 @@ export function GlobalMusicPlayer({
   const [repeat, setRepeat] = useState<RepeatMode>("none");
   const [miniPos, setMiniPos] = useState<FloatingPosition>({ x: 0, y: 0 });
   const [desktopPos, setDesktopPos] = useState<FloatingPosition>({ x: 0, y: 0 });
+  // The collapsed chip leaves its bottom-right corner only once the user has moved the panel.
+  const [desktopMoved, setDesktopMoved] = useState(false);
   const [activeEmbedUrl, setActiveEmbedUrl] = useState<string | null>(null);
   const [isDesktop, setIsDesktop] = useState(false);
   useEffect(() => {
@@ -440,9 +441,8 @@ export function GlobalMusicPlayer({
   // ── Persist / restore ─────────────────────────────────────────────────────
   useEffect(() => {
     const saved = localStorage.getItem("rg-player-mobile-mode-v2");
-    const savedDesk = localStorage.getItem("rg-player-desk-collapsed");
     const savedMiniPos = localStorage.getItem("rg-player-mini-pos");
-    const savedDeskPos = localStorage.getItem("rg-player-desk-pos");
+    const savedDeskPos = localStorage.getItem("rg-player-desk-pos-v2");
     const savedShuffle = localStorage.getItem("rg-player-shuffle");
     const savedRepeat = localStorage.getItem("rg-player-repeat");
 
@@ -460,7 +460,7 @@ export function GlobalMusicPlayer({
 
     const fallbackDesk = { x: Math.max(16, window.innerWidth - 464), y: Math.max(80, window.innerHeight - 600) };
     if (savedDeskPos) {
-      try { const p = JSON.parse(savedDeskPos); if (typeof p.x === "number") setDesktopPos(p); else setDesktopPos(fallbackDesk); }
+      try { const p = JSON.parse(savedDeskPos); if (typeof p.x === "number") { setDesktopPos(p); setDesktopMoved(true); } else setDesktopPos(fallbackDesk); }
       catch { setDesktopPos(fallbackDesk); }
     } else setDesktopPos(fallbackDesk);
   }, []);
@@ -469,7 +469,7 @@ export function GlobalMusicPlayer({
     localStorage.setItem("rg-player-mobile-mode-v2", mobileMode);
     localStorage.setItem("rg-player-desk-collapsed", String(desktopCollapsed));
     localStorage.setItem("rg-player-mini-pos", JSON.stringify(miniPos));
-    localStorage.setItem("rg-player-desk-pos", JSON.stringify(desktopPos));
+    if (desktopMoved) localStorage.setItem("rg-player-desk-pos-v2", JSON.stringify(desktopPos));
     localStorage.setItem("rg-player-shuffle", String(shuffle));
     localStorage.setItem("rg-player-repeat", repeat);
     // CSS offset hooks (same as before)
@@ -478,7 +478,7 @@ export function GlobalMusicPlayer({
       mobileMode === "expanded" ? "8.25rem" : mobileMode === "docked" ? "4.75rem" : "1.5rem"
     );
     document.documentElement.style.setProperty("--rg-player-offset-desktop", desktopCollapsed ? "1.5rem" : "7rem");
-  }, [desktopCollapsed, desktopPos, miniPos, mobileMode, shuffle, repeat]);
+  }, [desktopCollapsed, desktopMoved, desktopPos, miniPos, mobileMode, shuffle, repeat]);
 
   useEffect(() => {
     document.documentElement.style.setProperty("--rg-player-sidebar-right", queueOpen ? "22rem" : "0px");
@@ -577,6 +577,7 @@ export function GlobalMusicPlayer({
     deskDragOffset.current = { x: e.clientX - desktopPos.x, y: e.clientY - desktopPos.y };
     const onMove = (ev: PointerEvent) => {
       deskMoved.current = true;
+      setDesktopMoved(true);
       setDesktopPos(clampDesk({ x: ev.clientX - deskDragOffset.current.x, y: ev.clientY - deskDragOffset.current.y }));
     };
     const onUp = () => {
@@ -1115,7 +1116,7 @@ export function GlobalMusicPlayer({
       {miniChip({
         isMobile: false,
         visible: desktopCollapsed,
-        style: desktopPos.x > 0 || desktopPos.y > 0
+        style: desktopMoved
           ? {
               position: "fixed",
               zIndex: 50,

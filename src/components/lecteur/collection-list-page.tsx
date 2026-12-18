@@ -106,7 +106,7 @@ export function CollectionListPage({ endpoint }: { endpoint: Endpoint }) {
 
       <section className="mx-auto max-w-6xl px-4 py-8 sm:px-8 md:py-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="text-6xl leading-[0.9] sm:text-8xl">{fr ? TITLES[endpoint].fr : TITLES[endpoint].en}</h1>
+          <h1 className="rg-title">{fr ? TITLES[endpoint].fr : TITLES[endpoint].en}</h1>
           {!loading ? <p className={`font-mono text-xs uppercase tracking-[0.12em] ${t.muted}`}>{items.length} {copy.count}</p> : null}
         </div>
 

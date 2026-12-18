@@ -97,10 +97,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const ensureAudioGraph = () => {
-    return null;
-  };
-
   const playTrackList = (nextTracks: Track[], startTrackId?: Track["id"]) => {
     if (!nextTracks.length) {
       return;

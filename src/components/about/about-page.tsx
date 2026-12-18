@@ -107,7 +107,7 @@ export function AboutPage() {
                 priority
               />
             </div>
-            <h1 className="mt-8 max-w-3xl text-4xl font-black leading-tight tracking-tight sm:text-5xl md:text-7xl">
+            <h1 className="mt-8 max-w-3xl text-[clamp(1.875rem,10vw,2.25rem)] font-black leading-tight tracking-tight sm:text-5xl md:text-7xl">
               {copy.heroTitle}
             </h1>
             <p className={`mt-6 max-w-xl text-base leading-8 ${muted}`}>
@@ -137,7 +137,7 @@ export function AboutPage() {
           {/* Mission */}
           <div className={card}>
             <p className={subLabel}>{copy.mission}</p>
-            <h2 className="mt-4 text-3xl font-black tracking-tight md:text-4xl">
+            <h2 className="mt-4 text-[clamp(1.25rem,6.5vw,1.875rem)] font-black tracking-tight sm:text-3xl md:text-4xl">
               {copy.missionTitle}
             </h2>
             <p className={`mt-5 max-w-2xl text-sm leading-8 ${muted}`}>

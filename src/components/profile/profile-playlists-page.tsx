@@ -16,7 +16,6 @@ export function ProfilePlaylistsPage({ username }: { username: string }) {
 
   const card = isDark ? "rounded-[1.5rem] border border-white/10 bg-zinc-950/85 p-5" : "rounded-[1.5rem] border border-stone-200 bg-white p-5";
   const muted = isDark ? "text-zinc-400" : "text-stone-500";
-  const mutedSm = isDark ? "text-zinc-500" : "text-stone-400";
 
   return (
     <ProfileShell username={username}>

@@ -217,7 +217,7 @@ export function CoverGrid({ items, isDark }: { items: CoverItem[]; isDark: boole
 }
 
 export function SectionTitle({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <h2 className={`text-3xl sm:text-4xl ${className}`}>{children}</h2>;
+  return <h2 className={`text-[clamp(1.5rem,8.5vw,1.875rem)] sm:text-4xl ${className}`}>{children}</h2>;
 }
 
 export function MonoLabel({ children, isDark, className = "" }: { children: ReactNode; isDark: boolean; className?: string }) {

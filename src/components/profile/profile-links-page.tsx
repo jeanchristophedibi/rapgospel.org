@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PlatformLinksBlock } from "@/components/artists/platform-links-block";
-import { ProfileShell, getProfile } from "@/components/profile/profile-shell";
+import { ProfileShell } from "@/components/profile/profile-shell";
 import { usePreferences } from "@/components/ui/preferences-provider";
 import { getPublicArtistsApiBaseUrl, mapArtistDetail, type ArtistPlatformLink } from "@/lib/api/artists";
 import { listenerFetch } from "@/lib/api-base-url";
@@ -13,7 +13,6 @@ export function ProfileLinksPage({ username }: { username: string }) {
   const [links, setLinks] = useState<ArtistPlatformLink[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const profile = getProfile(username);
 
   const copy = locale === "fr"
     ? { title: "Liens", subtitle: "Tous les liens officiels de cet artiste.", empty: "Aucun lien pour le moment.", visit: "Visiter", loading: "Chargement des liens...", failed: "Impossible de charger les liens." }

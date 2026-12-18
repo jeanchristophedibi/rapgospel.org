@@ -316,7 +316,7 @@ export function ArtistRecommendationForm() {
 
           <div className={card}>
             <p className={`text-xs uppercase tracking-[0.22em] ${mutedSm}`}>{copy.pill}</p>
-            <h1 className="mt-3 max-w-3xl text-3xl font-black tracking-tight sm:text-5xl">{copy.title}</h1>
+            <h1 className="mt-3 max-w-3xl text-2xl font-black tracking-tight sm:text-4xl md:text-5xl">{copy.title}</h1>
             <p className={`mt-4 max-w-3xl text-sm leading-7 ${muted}`}>{copy.subtitle}</p>
             <p className={`mt-4 text-xs ${mutedSm}`}>{copy.requiredHint}</p>
           </div>

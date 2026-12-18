@@ -750,6 +750,13 @@ a:active {
 /* Site-wide brand pass for the inner pages (the home page styles itself under .lp).
    Unlayered on purpose so it wins over the per-page Tailwind utilities. */
 :where(h1, h2):not(.lp *) { font-family: var(--font-archivo), "Arial Black", sans-serif; font-style: italic; font-weight: 900; font-stretch: 112%; font-variation-settings: "wdth" 112; text-transform: uppercase; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+
+
+/* Titres d'affiche : taille fluide. La police est étirée à 112 %, un mot de 9 lettres ne tient pas
+   sur un téléphone à 60 px fixes (il se coupait en pleine lettre). Chaque classe plafonne à l'ancienne taille. */
+.rg-title { font-size: clamp(2.25rem, 11.5vw, 6rem); line-height: 0.9; }
+.rg-title-md { font-size: clamp(2rem, 10.5vw, 4.5rem); line-height: 0.9; }
+.rg-title-xl { font-size: clamp(2.5rem, 15vw, 8rem); line-height: 0.9; }
 .dark :is(.bg-black, .bg-zinc-950, .bg-stone-950, .bg-neutral-950):not(.lp *) { background-color: #141414; }
 .dark :is(a, button).bg-white:not(.lp *) { background-color: #A4EE22; color: #141414; }
 .dark :is(a, button).bg-white:not(.lp *):hover { background-color: #B8F44A; }
