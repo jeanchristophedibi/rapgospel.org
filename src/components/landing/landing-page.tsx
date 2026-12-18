@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Geist_Mono, Inter } from "next/font/google";
+import { mockArtists, mockEvent, mockPlaylists, mockTracks } from "@/data/landing-mock";
 import { Wave } from "./wave";
 import "./landing.css";
 
@@ -63,6 +64,16 @@ export function LandingPage() {
                 <div className="tags"><span className="tag">Rap</span><span className="tag">Gospel</span><span className="tag">Français</span></div>
               </div>
             </article>
+            <ul className="tl">
+              {mockTracks.slice(1).map((tr) => (
+                <li key={tr.slug}>
+                  <Link href={`/tracks/${tr.slug}`}>
+                    <span className="n">{tr.title}</span>
+                    <span className="a">{tr.artist}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -76,6 +87,9 @@ export function LandingPage() {
               <div className="cell c4"><span className="mono">Auditeurs</span><div><h3>Ta playlist.</h3><p style={{ marginTop: 12 }}>Sauvegarde, commente, partage les sons qui te touchent.</p></div></div>
               <div className="cell c5"><span className="mono">Églises et collectifs</span><div><h3>Tes événements.</h3><p style={{ marginTop: 12 }}>Publie un concert, vends des billets, accueille.</p></div></div>
             </div>
+            <ul className="names" aria-label="Artistes">
+              {mockArtists.map((a) => <li key={a}><Link href="/artists">{a}</Link></li>)}
+            </ul>
           </div>
         </section>
 
@@ -85,7 +99,18 @@ export function LandingPage() {
               <div><span className="mono">Agenda</span><h2>On se retrouve en vrai.</h2></div>
               <Link className="more" href="/events">Voir l&apos;agenda</Link>
             </div>
-            <article className="ticket"><div className="d"><span className="mono">Concerts</span><b>Live</b></div><div className="m"><h3 style={{ fontSize: 26 }}>Concert, showcase ou rencontre</h3><p>Billets en ligne, liste des inscrits et diffusion en direct pour ceux qui ne peuvent pas venir.</p></div><div className="a"><Link className="btn btn-accent" href="/events">Voir les événements</Link></div></article>
+            <article className="ticket">
+              <div className="d"><span className="mono">{mockEvent.city}</span><b>RF6</b></div>
+              <div className="m">
+                <h3 style={{ fontSize: 26 }}>{mockEvent.title}</h3>
+                <p>{mockEvent.description}</p>
+                <p className="mono">{mockEvent.venue} · {mockEvent.highlights.join(" · ")} · {mockEvent.ticket}</p>
+              </div>
+              <div className="a"><Link className="btn btn-accent" href={`/events/${mockEvent.slug}`}>Réserver</Link></div>
+            </article>
+            <ul className="pl" aria-label="Playlists">
+              {mockPlaylists.map((p) => <li key={p.title}><b>{p.title}</b><span>{p.description}</span></li>)}
+            </ul>
           </div>
         </section>
 
