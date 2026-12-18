@@ -442,9 +442,9 @@ export function GlobalMusicPlayer({
     if (savedShuffle === "true") setShuffle(true);
     if (savedRepeat === "one" || savedRepeat === "all") setRepeat(savedRepeat);
 
-    const fallbackMini = { x: Math.max(12, window.innerWidth - 226), y: Math.max(72, window.innerHeight - 104) };
+    const fallbackMini = { x: Math.max(12, window.innerWidth - 282), y: Math.max(72, window.innerHeight - 104) };
     if (savedMiniPos) {
-      try { const p = JSON.parse(savedMiniPos); if (typeof p.x === "number") setMiniPos({ x: Math.min(Math.max(10, p.x), Math.max(10, window.innerWidth - 226)), y: Math.min(Math.max(86, p.y), Math.max(86, window.innerHeight - 76)) }); else setMiniPos(fallbackMini); }
+      try { const p = JSON.parse(savedMiniPos); if (typeof p.x === "number") setMiniPos({ x: Math.min(Math.max(10, p.x), Math.max(10, window.innerWidth - 282)), y: Math.min(Math.max(86, p.y), Math.max(86, window.innerHeight - 76)) }); else setMiniPos(fallbackMini); }
       catch { setMiniPos(fallbackMini); }
     } else setMiniPos(fallbackMini);
 
@@ -514,12 +514,12 @@ export function GlobalMusicPlayer({
 
   // ── Clamp / snap helpers ───────────────────────────────────────────────────
   const clampMini = (pos: FloatingPosition) => ({
-    x: Math.min(Math.max(10, pos.x), Math.max(10, window.innerWidth - 226)),
+    x: Math.min(Math.max(10, pos.x), Math.max(10, window.innerWidth - 282)),
     y: Math.min(Math.max(86, pos.y), Math.max(86, window.innerHeight - 76)),
   });
   const snapMini = (pos: FloatingPosition) => {
     const c = clampMini(pos);
-    return { x: c.x + 108 < window.innerWidth / 2 ? 10 : Math.max(10, window.innerWidth - 226), y: c.y };
+    return { x: c.x + 136 < window.innerWidth / 2 ? 10 : Math.max(10, window.innerWidth - 282), y: c.y };
   };
   const clampDesk = (pos: FloatingPosition) => ({
     x: Math.min(Math.max(16, pos.x), Math.max(16, window.innerWidth - 464)),
@@ -949,7 +949,7 @@ export function GlobalMusicPlayer({
       aria-label={isMobile ? "Expand player" : "Show player panel"}
         className={`cursor-grab items-center gap-2 rounded-[2rem] px-2 py-2 text-left transition-all duration-300 ${t.miniChip} ${
           visible ? "translate-y-0 scale-100 opacity-100 pointer-events-auto" : "translate-y-4 scale-95 opacity-0 pointer-events-none"
-        } ${isMobile ? "inline-flex w-[13.5rem] max-w-[calc(100vw-1.25rem)] sm:hidden" : "hidden md:inline-flex"}`}
+        } ${isMobile ? "inline-flex w-[17rem] max-w-[calc(100vw-1.25rem)] sm:hidden" : "hidden md:inline-flex"}`}
       style={style}
     >
       <ImageWithFallback
