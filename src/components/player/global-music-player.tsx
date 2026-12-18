@@ -507,7 +507,9 @@ export function GlobalMusicPlayer({
   const spotifyUri = spotifyUriFromEmbedUrl(embedUrl);
   const spotifyRef = useRef<SpotifyEmbedHandle>(null);
   const [spotifyProgress, setSpotifyProgress] = useState({ position: 0, duration: 0 });
-  useEffect(() => { setSpotifyProgress({ position: 0, duration: 0 }); }, [spotifyUri]);
+  const [previewEnded, setPreviewEnded] = useState(false);
+  useEffect(() => { setSpotifyProgress({ position: 0, duration: 0 }); setPreviewEnded(false); }, [spotifyUri]);
+  useEffect(() => { if (isPlaying) setPreviewEnded(false); }, [isPlaying]);
 
   useEffect(() => {
     if (!external || !embedUrl || !isPlaying) { setActiveEmbedUrl(null); return; }
@@ -653,14 +655,43 @@ export function GlobalMusicPlayer({
     <div className="space-y-4">
       {external ? (
         withEmbed && spotifyUri ? (
-          <div className={`overflow-hidden rounded-[1.5rem] border ${isDark ? "border-white/10 bg-black" : "border-stone-200 bg-white"}`}>
-            <SpotifyEmbed
-              ref={spotifyRef}
-              uri={spotifyUri}
-              playing={isPlaying}
-              onPlayingChange={(playing) => { if (playing !== isPlaying) onToggle(); }}
-              onProgress={(position, duration) => setSpotifyProgress({ position, duration })}
-            />
+          <div>
+            {/* Kept mounted after the preview ends so replay works; our own card replaces Spotify's upsell. */}
+            <div className={previewEnded ? "h-0 overflow-hidden" : `overflow-hidden rounded-[1.25rem] border ${isDark ? "border-white/10 bg-black" : "border-stone-200 bg-white"}`}>
+              <SpotifyEmbed
+                ref={spotifyRef}
+                uri={spotifyUri}
+                playing={isPlaying}
+                onPlayingChange={(playing) => { if (playing !== isPlaying) onToggle(); }}
+                onProgress={(position, duration) => setSpotifyProgress({ position, duration })}
+                onEnded={() => setPreviewEnded(true)}
+              />
+            </div>
+            {previewEnded ? (
+              <div className={`rounded-[1.25rem] border p-4 ${isDark ? "border-brand-600/30 bg-brand-600/10" : "border-brand-600/30 bg-brand-200/40"}`}>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-600">{locale === "fr" ? "Extrait terminé" : "Preview ended"}</p>
+                <p className={`mt-1 text-sm ${isDark ? "text-zinc-300" : "text-stone-700"}`}>
+                  {locale === "fr" ? "Connecte-toi à Spotify pour écouter le titre en entier." : "Sign in to Spotify to hear the full track."}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <a
+                    href={track.redirect_url || `https://open.spotify.com/${spotifyUri.split(":").slice(1).join("/")}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-600 px-4 text-sm font-semibold"
+                  >
+                    {locale === "fr" ? "Écouter en entier sur Spotify" : "Listen in full on Spotify"}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={onNext}
+                    className={`inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-semibold ${t.subtleBtn}`}
+                  >
+                    {locale === "fr" ? "Morceau suivant" : "Next track"}
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </div>
         ) : activeEmbedUrl && withEmbed ? (
           <div className={`overflow-hidden rounded-[1.5rem] border ${isDark ? "border-white/10 bg-black" : "border-stone-200 bg-white"}`}>
