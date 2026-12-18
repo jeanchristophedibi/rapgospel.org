@@ -1,7 +1,5 @@
-import { HomePage } from "@/components/home/home-page";
-
-export const dynamic = "force-dynamic";
+import { LandingPage } from "@/components/landing/landing-page";
 
 export default function Page() {
-  return <HomePage />;
+  return <LandingPage />;
 }
