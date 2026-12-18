@@ -248,7 +248,7 @@ export function StoreDetailPage({ slug }: { slug: string }) {
                 <p className={isDark ? "mt-3 text-sm text-zinc-400" : "mt-3 text-sm text-stone-600"}>
                   {copy.by} <Link href={buildCurrencyUrl(`/artists/${product.artist_slug}`, currency)} className="font-semibold hover:underline">@{product.artist_name}</Link>
                 </p>
-                <p className="mt-5 text-3xl font-black">{product.price_label || formatMoney(product.price, product.currency, locale === "fr" ? "fr-FR" : "en-US")}</p>
+                <p className="mt-5 text-3xl font-black">{product.price_label || (product.price > 0 ? formatMoney(product.price, product.currency, locale === "fr" ? "fr-FR" : "en-US") : (locale === "fr" ? "Prix bientôt" : "Price soon"))}</p>
 
                 <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
                   <div>
@@ -265,7 +265,7 @@ export function StoreDetailPage({ slug }: { slug: string }) {
                   <button
                     type="button"
                     onClick={handleAddToCart}
-                    disabled={isAddingToCart}
+                    disabled={isAddingToCart || !(product.price > 0)}
                     className={isDark ? "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-zinc-200 disabled:opacity-60 sm:w-auto" : "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-stone-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-stone-800 disabled:opacity-60 sm:w-auto"}
                   >
                     <CartIcon />

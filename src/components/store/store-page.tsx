@@ -216,11 +216,15 @@ export function StorePage() {
                       <p className={isDark ? "line-clamp-2 text-sm text-zinc-400" : "line-clamp-2 text-sm text-stone-600"}>{product.description}</p>
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.inStock}</p>
-                          <p className="mt-1 text-sm font-semibold">{product.stock}</p>
+                          {product.stock > 0 ? (
+                            <>
+                              <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-zinc-500" : "text-xs uppercase tracking-[0.18em] text-stone-500"}>{copy.inStock}</p>
+                              <p className="mt-1 text-sm font-semibold">{product.stock}</p>
+                            </>
+                          ) : null}
                         </div>
                         <div className="text-right">
-                          <p className="text-lg font-black">{product.price_label || formatMoney(product.price, product.currency, locale === "fr" ? "fr-FR" : "en-US")}</p>
+                          <p className="text-lg font-black">{product.price_label || (product.price > 0 ? formatMoney(product.price, product.currency, locale === "fr" ? "fr-FR" : "en-US") : (locale === "fr" ? "Prix bientôt" : "Price soon"))}</p>
                           <p className={isDark ? "text-xs text-zinc-400" : "text-xs text-stone-600"}>{copy.by} @{product.artist_slug}</p>
                         </div>
                       </div>

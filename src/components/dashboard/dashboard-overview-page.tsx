@@ -791,18 +791,6 @@ export function DashboardOverviewPage({
           </section>
         ) : null}
 
-        <section className={`${card} p-5 sm:p-6 md:p-8`}>
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-3xl">
-              <p className={subLabel}>{beatstoreBridge.label}</p>
-              <h2 className="mt-2 text-xl font-black tracking-tight">{beatstoreBridge.title}</h2>
-              <p className={`mt-3 text-sm leading-7 ${muted}`}>{beatstoreBridge.body}</p>
-            </div>
-            <Link href="/beatstore" className={isDark ? "inline-flex rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-white hover:bg-white/5" : "inline-flex rounded-full border border-stone-300 px-5 py-3 text-sm font-semibold text-stone-900 hover:bg-white"}>
-              {beatstoreBridge.cta}
-            </Link>
-          </div>
-        </section>
 
         {quickActions.length > 0 ? (
           <section className={`${card} p-5 sm:p-6 md:p-8`}>

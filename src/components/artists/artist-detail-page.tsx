@@ -291,14 +291,6 @@ export function ArtistDetailPage({ username }: { username: string }) {
             </div>
 
             <aside className="space-y-5 sm:space-y-6">
-              <section className={isDark ? "rounded-[1.5rem] border border-amber-400/20 bg-amber-400/10 p-5 sm:rounded-[2rem] sm:p-6" : "rounded-[1.5rem] border border-amber-300 bg-amber-50 p-5 sm:rounded-[2rem] sm:p-6"}>
-                <p className={isDark ? "text-xs uppercase tracking-[0.18em] text-amber-200/80" : "text-xs uppercase tracking-[0.18em] text-amber-700"}>{copy.beatstoreLabel}</p>
-                <h3 className="mt-2 text-lg font-semibold">{copy.beatstoreTitle}</h3>
-                <p className={isDark ? "mt-3 text-sm leading-7 text-zinc-300" : "mt-3 text-sm leading-7 text-stone-700"}>{copy.beatstoreBody}</p>
-                <Link href="/beatstore" className={isDark ? "mt-4 inline-flex rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:bg-white/5" : "mt-4 inline-flex rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-900 hover:bg-stone-100"}>
-                  {copy.beatstoreCta}
-                </Link>
-              </section>
 
               <div className="hidden lg:block">
                 <PlatformLinksBlock

@@ -57,7 +57,6 @@ function FooterSectionView({ variant }: { variant: Theme }) {
               { label: "Tous les artistes", href: "/artists" },
               { label: "Sorties", href: "/releases" },
               { label: "Dashboard", href: "/dashboard" },
-              { label: "Beatstore", href: "/beatstore" },
             ],
           },
           {
@@ -92,7 +91,6 @@ function FooterSectionView({ variant }: { variant: Theme }) {
               { label: "All artists", href: "/artists" },
               { label: "Releases", href: "/releases" },
               { label: "Dashboard", href: "/dashboard" },
-              { label: "Beatstore", href: "/beatstore" },
             ],
           },
           {
@@ -120,12 +118,6 @@ function FooterSectionView({ variant }: { variant: Theme }) {
             </p>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link
-                href="/beatstore"
-                className={isDark ? "inline-flex items-center justify-center rounded-full bg-white px-5 py-3 text-sm font-semibold text-black hover:bg-zinc-200" : "inline-flex items-center justify-center rounded-full bg-stone-950 px-5 py-3 text-sm font-semibold text-white hover:bg-stone-800"}
-              >
-                {copy.discoverBeatstore}
-              </Link>
               <Link
                 href="/tracks"
                 className={isDark ? "inline-flex items-center justify-center rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-white hover:bg-white/5" : "inline-flex items-center justify-center rounded-full border border-stone-300 px-5 py-3 text-sm font-semibold text-stone-900 hover:bg-white"}

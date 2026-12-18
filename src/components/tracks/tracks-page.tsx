@@ -12,7 +12,6 @@ import { usePlayer } from "@/components/player/player-provider";
 import { getPublicArtistsApiBaseUrl, mapArtistListItem } from "@/lib/api/artists";
 import { getPublicTracksApiBaseUrl, mapTrackListItem, type TrackListItem, type TrackTag } from "@/lib/api/tracks";
 import { getTracksDiscoverApiBaseUrl, mapTracksDiscoverPayload, type FeaturedLabelItem, type PlaylistListItem } from "@/lib/api/tracks-discover";
-import { getTrackSourceLabel } from "@/lib/track-playback";
 import { listenerFetch } from "@/lib/api-base-url";
 import { isMaintenanceMessage, toUserFacingErrorMessage } from "@/lib/debug-mode";
 
@@ -122,9 +121,6 @@ export function TracksPage({
         };
 
   const getTrackHref = (track: TrackListItem) => `/tracks/${track.slug || track.id}`;
-  const openLabel = locale === "fr" ? "Ouvrir" : "Open";
-  const playLabel = locale === "fr" ? "Lire" : "Play";
-  const pauseLabel = locale === "fr" ? "Pause" : "Pause";
   const filteredTracks = tracks;
   const configErrorMessage = !tracksApiBaseUrl || !discoverApiBaseUrl
     ? "Missing NEXT_PUBLIC_RAPGOSPEL_API_URL configuration."
@@ -406,67 +402,29 @@ export function TracksPage({
                     : "group overflow-hidden rounded-[1.5rem] border border-stone-200 bg-white transition-all duration-500 hover:-translate-y-1.5 hover:border-stone-400 hover:shadow-[0_24px_70px_rgba(28,25,23,0.12)]"}
                   style={{ animation: `rg-card-rise 560ms cubic-bezier(0.22,1,0.36,1) ${Math.min(trackIndex * 45, 280)}ms both` }}
                 >
-                  <Link href={getTrackHref(track)} className="relative block aspect-[4/3]" aria-label={track.title}>
-                    <div className="absolute inset-0">
+                  <div className="relative">
+                    <Link href={getTrackHref(track)} className="block aspect-square overflow-hidden" aria-label={track.title}>
                       <ImageWithFallback
                         src={track.cover_url.cropped_image || track.cover_url.medium}
                         alt={track.title}
                         width={520}
-                        height={390}
-                        className="h-full w-full object-cover transition-all duration-700 group-hover:scale-[1.08]"
+                        height={520}
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
                       />
-                    </div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/35 to-black/10 transition-opacity duration-500 group-hover:opacity-90" />
-                    <div className="absolute left-4 top-4">
-                      <span className="inline-flex w-fit rounded-full border border-white/20 bg-black/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white shadow-[0_10px_30px_rgba(0,0,0,0.2)] backdrop-blur-sm transition-transform duration-500 group-hover:-translate-y-0.5">
-                        {track.tags[0] ?? getTrackSourceLabel(track, locale)}
-                      </span>
-                    </div>
-                    <div className="absolute inset-x-0 bottom-0 p-4">
-                      <div className="flex items-end justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="line-clamp-1 text-lg font-bold tracking-tight text-white transition-transform duration-500 group-hover:-translate-y-0.5">{track.title}</p>
-                          <p className="mt-1 text-sm text-zinc-300">{track.user.username}</p>
-                        </div>
-                        <span className="inline-flex w-fit shrink-0 rounded-full border border-white/20 bg-black/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur-sm">
-                          {getTrackSourceLabel(track, locale)}
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-
-                  <div className="flex items-center justify-between gap-3 p-4">
-                    <div className="min-w-0">
-                      {track.user.country ? (
-                        <span className={isDark ? "text-[11px] text-zinc-500" : "text-[11px] text-stone-400"}>
-                          {track.user.country}
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <Link
-                        href={getTrackHref(track)}
-                        className={isDark ? "inline-flex items-center justify-center rounded-full border border-white/15 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-200 transition hover:border-white/30 hover:text-white" : "inline-flex items-center justify-center rounded-full border border-stone-300 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-stone-700 transition hover:border-stone-500 hover:text-stone-950"}
-                      >
-                        {openLabel}
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => toggleTrack(track)}
-                        className={`inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] transition-all duration-300 ${
-                          playing
-                            ? "bg-brand-600 text-white shadow-[0_0_24px_rgba(236,72,153,0.32)]"
-                            : isDark
-                              ? "border border-white/15 text-white hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/5"
-                              : "border border-stone-300 text-stone-950 hover:-translate-y-0.5 hover:border-stone-500 hover:bg-stone-100"
-                        }`}
-                        aria-label={playing ? (locale === "fr" ? "Mettre en pause" : "Pause") : (locale === "fr" ? "Lire dans le player" : "Play in player")}
-                      >
-                        {playing ? <PauseIcon /> : <PlayIcon />}
-                        <span>{playing ? pauseLabel : playLabel}</span>
-                      </button>
-                    </div>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => toggleTrack(track)}
+                      className={`absolute bottom-3 right-3 inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 shadow-lg transition duration-300 hover:scale-105 ${playing ? "" : "sm:translate-y-1 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"}`}
+                      aria-label={playing ? (locale === "fr" ? "Mettre en pause" : "Pause") : (locale === "fr" ? "Lire" : "Play")}
+                    >
+                      {playing ? <PauseIcon /> : <PlayIcon />}
+                    </button>
                   </div>
+                  <Link href={getTrackHref(track)} className="block p-4">
+                    <p className="line-clamp-1 text-base font-bold tracking-tight">{track.title}</p>
+                    <p className={isDark ? "mt-1 line-clamp-1 text-sm text-zinc-400" : "mt-1 line-clamp-1 text-sm text-stone-600"}>{track.user.full_name || track.user.username}</p>
+                  </Link>
                 </article>
               );
             })}

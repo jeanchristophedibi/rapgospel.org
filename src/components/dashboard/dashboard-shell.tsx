@@ -274,15 +274,6 @@ export function DashboardShell({
 
       <AppleSidebarNav items={navItems} pathname={pathname} isDark={isDark} />
 
-      <div className={beatstoreCard}>
-        <p className={subLabel}>Beatstore</p>
-        <p className="mt-2 text-sm font-semibold">{copy.beatstoreTitle}</p>
-        <p className={`mt-2 text-sm leading-6 ${isDark ? "text-amber-100/80" : "text-amber-900/80"}`}>{copy.beatstoreBody}</p>
-        <Link href="/beatstore" className={isDark ? "mt-3 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white hover:bg-white/5" : "mt-3 inline-flex rounded-full border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-900 hover:bg-white"}>
-          {copy.openBeatstore}
-        </Link>
-      </div>
-
       <div className={isDark ? "mt-5 border-t border-white/10 pt-5" : "mt-5 border-t border-stone-200 pt-5"}>
         <button
           type="button"

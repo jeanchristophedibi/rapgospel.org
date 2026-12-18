@@ -104,7 +104,7 @@ export async function LandingPage() {
             <h2 className="disp rise">Pour ceux qui la font <span className="lime">vivre</span></h2>
             <div className="roles">
               <div className="role hi rise"><span className="mono">Rappeurs</span><div><h3 className="disp">Ta musique, ton message</h3><p>Publie tes sons, raconte l&apos;histoire derrière chaque titre.</p></div></div>
-              <div className="role rise"><span className="mono lime">Beatmakers</span><div><h3 className="disp">Le beatstore</h3><p>Vends tes prods aux artistes de la scène.</p></div></div>
+              <div className="role rise"><span className="mono lime">Auditeurs</span><div><h3 className="disp">Ta playlist</h3><p>Sauvegarde et partage les sons qui te touchent.</p></div></div>
               <div className="role rise"><span className="mono lime">Labels</span><div><h3 className="disp">Ton catalogue</h3><p>Rassemble tes artistes et leurs sorties.</p></div></div>
             </div>
             <ul className="names" aria-label="Artistes">
