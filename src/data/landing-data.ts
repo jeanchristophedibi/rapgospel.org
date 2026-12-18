@@ -15,14 +15,17 @@ export type LandingData = {
   event: LandingEvent;
   playlists: LandingPlaylist[];
   live: { tracks: boolean; artists: boolean; event: boolean; playlists: boolean };
+  counts: { tracks: number; artists: number; playlists: number };
 };
 
-async function list(path: string): Promise<unknown[]> {
+async function list(path: string): Promise<unknown[] & { total?: number }> {
   try {
     const res = await fetchApi(path, { headers: { Accept: "application/json" }, next: { revalidate: 60 } });
     if (!res.ok) return [];
-    const body = (await res.json()) as { data?: unknown };
-    return Array.isArray(body.data) ? body.data : [];
+    const body = (await res.json()) as { data?: unknown; meta?: { total?: number } };
+    const items: unknown[] & { total?: number } = Array.isArray(body.data) ? body.data : [];
+    items.total = Number(body.meta?.total ?? items.length);
+    return items;
   } catch {
     return [];
   }
@@ -49,6 +52,11 @@ export async function getLandingData(): Promise<LandingData> {
       ? { slug: ev.slug, title: ev.title, city: ev.city || (ev.online ? "En ligne" : ""), venue: ev.venue || "", description: ev.description, highlights: [], ticket: "" }
       : mockEvent,
     playlists: playlists.length ? playlists : mockPlaylists,
+    counts: {
+      tracks: tracks.length ? t.total ?? tracks.length : mockTracks.length,
+      artists: artists.length ? a.total ?? artists.length : mockArtists.length,
+      playlists: playlists.length ? p.total ?? playlists.length : mockPlaylists.length,
+    },
     live: { tracks: tracks.length > 0, artists: artists.length > 0, event: Boolean(ev), playlists: playlists.length > 0 },
   };
 }

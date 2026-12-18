@@ -24,7 +24,7 @@ function Orbit() {
 }
 
 export async function LandingPage() {
-  const { tracks: allTracks, artists, event, playlists } = await getLandingData();
+  const { tracks: allTracks, artists, event, playlists, counts } = await getLandingData();
   const tracks = allTracks.slice(1);
   return (
     <div className={`lp ${inter.variable} ${geistMono.variable} ${archivo.variable}`}>
@@ -67,11 +67,11 @@ export async function LandingPage() {
             <div className="grid">
               <div className="ticket-card big rise">
                 <div><div className="t disp">Des sons à écouter</div><p className="s">Au catalogue en ce moment</p></div>
-                <div className="n" data-count={allTracks.length}>{allTracks.length}</div>
+                <div className="n" data-count={counts.tracks}>{counts.tracks}</div>
               </div>
               <div className="tiles">
-                <div className="tile rise"><span>Artistes sur la scène</span><b data-count={artists.length}>{artists.length}</b></div>
-                <div className="tile rise"><span>Playlists à suivre</span><b data-count={playlists.length}>{playlists.length}</b></div>
+                <div className="tile rise"><span>Artistes sur la scène</span><b data-count={counts.artists}>{counts.artists}</b></div>
+                <div className="tile rise"><span>Playlists à suivre</span><b data-count={counts.playlists}>{counts.playlists}</b></div>
                 <div className="tile rise"><span>Festival à venir</span><b>1</b></div>
                 <div className="tile rise"><span>Designs de t-shirts</span><b data-count={6}>6</b></div>
               </div>
