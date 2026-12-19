@@ -11,7 +11,6 @@ import {
 import { usePathname } from "next/navigation";
 import type { Track } from "@/data/home-data";
 import { GlobalMusicPlayer } from "@/components/player/global-music-player";
-import { getBackendAuthToken } from "@/lib/auth-token";
 import { fetchPlayerBootstrap, sendTrackListen } from "@/lib/api/social-dashboard";
 import { isExternalTrack, openTrackRedirect } from "@/lib/track-playback";
 
@@ -307,7 +306,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           : "public";
 
     lastListenTrackIdRef.current = currentTrack.id;
-    void sendTrackListen(currentTrack.slug, source, getBackendAuthToken());
+    void sendTrackListen(currentTrack.slug, source);
   }, [currentTrack, isPlaying, pathname]);
 
   useEffect(() => {

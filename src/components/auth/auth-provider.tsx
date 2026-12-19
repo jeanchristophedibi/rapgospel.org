@@ -2,7 +2,6 @@
 
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import type { SessionUser } from "@/lib/auth-constants";
-import { AUTH_TOKEN_CHANGED_EVENT, getBackendAuthToken, setBackendAuthToken } from "@/lib/auth-token";
 
 type AuthContextValue = {
   user: SessionUser | null;
@@ -12,22 +11,6 @@ type AuthContextValue = {
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-async function restoreBackendToken() {
-  try {
-    const tokenResponse = await fetch("/api/auth/restore-token", { credentials: "include" });
-    if (!tokenResponse.ok) {
-      return;
-    }
-
-    const tokenData = (await tokenResponse.json()) as { token: string | null };
-    if (tokenData.token) {
-      setBackendAuthToken(tokenData.token);
-    }
-  } catch {
-    // restore token is best-effort
-  }
-}
 
 export function AuthProvider({
   children,
@@ -60,12 +43,8 @@ export function AuthProvider({
         return;
       }
 
-      const data = (await response.json()) as { user: SessionUser | null; hasBackendToken?: boolean };
+      const data = (await response.json()) as { user: SessionUser | null };
       setUser(data.user);
-
-      if (data.user && data.hasBackendToken && !getBackendAuthToken()) {
-        await restoreBackendToken();
-      }
     } catch {
       setUser(null);
     } finally {
@@ -77,11 +56,6 @@ export function AuthProvider({
   useEffect(() => {
     if (initialUser) {
       setIsLoading(false);
-
-      if (initialHasBackendToken && !getBackendAuthToken()) {
-        void restoreBackendToken();
-      }
-
       return;
     }
 
@@ -94,45 +68,17 @@ export function AuthProvider({
   }, []);
 
   useEffect(() => {
-    const handleTokenChange = () => {
-      const token = getBackendAuthToken();
-
-      if (!token) {
-        setUser(null);
-        setIsLoading(false);
-        return;
-      }
-
-      if (!user) {
-        void refreshUser();
-      }
-    };
-
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key !== "rg_backend_token") {
-        return;
-      }
-
-      handleTokenChange();
-    };
+    // Earlier versions kept the API token here, readable by page scripts.
+    window.localStorage.removeItem("rg_backend_token");
 
     const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible" && !user) {
+      if (document.visibilityState === "visible" && !user && initialHasBackendToken) {
         void refreshUser();
       }
     };
 
-    window.addEventListener(AUTH_TOKEN_CHANGED_EVENT, handleTokenChange);
-    window.addEventListener("storage", handleStorage);
-    window.addEventListener("focus", handleTokenChange);
     document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    return () => {
-      window.removeEventListener(AUTH_TOKEN_CHANGED_EVENT, handleTokenChange);
-      window.removeEventListener("storage", handleStorage);
-      window.removeEventListener("focus", handleTokenChange);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
   }, [user]);
 
   return (

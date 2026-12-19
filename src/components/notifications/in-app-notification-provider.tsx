@@ -10,9 +10,9 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
-import { getBackendAuthToken, handleUnauthenticated } from "@/lib/auth-token";
+import { handleUnauthenticated } from "@/lib/auth-token";
+import { authedFetch } from "@/lib/authed-fetch";
 import type { SessionUser } from "@/lib/auth-constants";
-import { listenerFetch } from "@/lib/api-base-url";
 
 type InAppNotification = {
   id: string;
@@ -78,10 +78,9 @@ export function InAppNotificationProvider({ children }: { children: ReactNode })
   };
 
   const refresh = async () => {
-    const token = getBackendAuthToken();
     const apiBaseUrl = getApiBaseUrl();
 
-    if (!user || !token || !apiBaseUrl) {
+    if (!user || !apiBaseUrl) {
       setNotifications([]);
       setUnreadCount(0);
       setIsLoading(false);
@@ -89,10 +88,9 @@ export function InAppNotificationProvider({ children }: { children: ReactNode })
     }
 
     try {
-      const response = await listenerFetch(`${apiBaseUrl}/me/notifications?limit=8`, {
+      const response = await authedFetch(`${apiBaseUrl}/me/notifications?limit=8`, {
         headers: {
           Accept: "application/json",
-          Authorization: `Bearer ${token}`,
         },
       });
 
@@ -132,10 +130,9 @@ export function InAppNotificationProvider({ children }: { children: ReactNode })
   };
 
   const markAsRead = async (notificationId: number) => {
-    const token = getBackendAuthToken();
     const apiBaseUrl = getApiBaseUrl();
 
-    if (!user || !token || !apiBaseUrl) {
+    if (!user || !apiBaseUrl) {
       return;
     }
 
@@ -146,20 +143,18 @@ export function InAppNotificationProvider({ children }: { children: ReactNode })
     )));
     setUnreadCount((current) => Math.max(0, current - 1));
 
-    await listenerFetch(`${apiBaseUrl}/me/notifications/${notificationId}/read`, {
+    await authedFetch(`${apiBaseUrl}/me/notifications/${notificationId}/read`, {
       method: "POST",
       headers: {
         Accept: "application/json",
-        Authorization: `Bearer ${token}`,
       },
     }).catch(() => undefined);
   };
 
   const markAllAsRead = async () => {
-    const token = getBackendAuthToken();
     const apiBaseUrl = getApiBaseUrl();
 
-    if (!user || !token || !apiBaseUrl) {
+    if (!user || !apiBaseUrl) {
       return;
     }
 
@@ -169,11 +164,10 @@ export function InAppNotificationProvider({ children }: { children: ReactNode })
     })));
     setUnreadCount(0);
 
-    await listenerFetch(`${apiBaseUrl}/me/notifications/read-all`, {
+    await authedFetch(`${apiBaseUrl}/me/notifications/read-all`, {
       method: "POST",
       headers: {
         Accept: "application/json",
-        Authorization: `Bearer ${token}`,
       },
     }).catch(() => undefined);
   };

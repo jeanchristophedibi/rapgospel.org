@@ -1,6 +1,5 @@
 import type { Cover, Track, UserRef } from "@/data/home-data";
 import { getApiBaseUrl, listenerFetch, resolveListenerErrorMessage } from "@/lib/api-base-url";
-import { getBackendAuthToken } from "@/lib/auth-token";
 import {
   mapExternalTrackLinks,
   normalizeTrackPlaybackMode,
@@ -442,24 +441,6 @@ export async function fetchTrackDetail(slug: string): Promise<FetchTrackDetailRe
   }
 }
 
-export type CreateTrackPayload = {
-  title: string;
-  genre: string;
-  description: string;
-  isPrivate: boolean;
-  audioFile: File;
-  coverImage: File | null;
-};
-
-export type UpdateTrackPayload = {
-  slug: string;
-  title: string;
-  genre: string;
-  description: string;
-  isPrivate: boolean;
-  coverImage?: File | null;
-};
-
 export function normalizeTrackGenre(value: string): TrackGenre {
   return TRACK_GENRES.find((genre) => genre === value) ?? TRACK_GENRES[0];
 }
@@ -469,117 +450,3 @@ export function getTrackGenreValue(value: string): TrackGenreValue {
   return match?.value ?? TRACK_GENRE_OPTIONS[0].value;
 }
 
-export type CreateTrackResult =
-  | { ok: true; slug: string }
-  | { ok: false; error: string };
-
-export async function createTrack(payload: CreateTrackPayload): Promise<CreateTrackResult> {
-  const apiBaseUrl = getApiBaseUrl();
-  if (!apiBaseUrl) {
-    return { ok: false, error: "Missing NEXT_PUBLIC_RAPGOSPEL_API_URL configuration." };
-  }
-
-  const token = getBackendAuthToken();
-  if (!token) {
-    return { ok: false, error: "Vous devez être connecté pour publier un titre." };
-  }
-
-  const formData = new FormData();
-  formData.append("title", payload.title);
-  formData.append("genre", getTrackGenreValue(payload.genre));
-  formData.append("description", payload.description);
-  formData.append("price", "0");
-  formData.append("visibility", payload.isPrivate ? "private" : "public");
-  formData.append("audio_file", payload.audioFile);
-  if (payload.coverImage) {
-    formData.append("cover_image", payload.coverImage);
-  }
-
-  try {
-    const response = await listenerFetch(`${apiBaseUrl}/tracks`, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: formData,
-    });
-
-    const data = await response.json().catch(() => ({})) as Record<string, unknown>;
-
-    if (!response.ok) {
-      const errors = typeof data.errors === "object" && data.errors !== null
-        ? data.errors as Record<string, unknown>
-        : null;
-      const firstFieldError = errors
-        ? Object.values(errors).find((value) => Array.isArray(value) && typeof value[0] === "string")
-        : null;
-
-      return {
-        ok: false,
-        error: (Array.isArray(firstFieldError) ? String(firstFieldError[0]) : null)
-          ?? resolveListenerErrorMessage(response.status, data, `Erreur lors de la publication (${response.status}).`),
-      };
-    }
-
-    const track = data.track as Record<string, unknown> | undefined;
-    return { ok: true, slug: (track?.slug as string) ?? "" };
-  } catch {
-    return { ok: false, error: "Impossible de joindre le serveur." };
-  }
-}
-
-export async function updateTrack(payload: UpdateTrackPayload): Promise<CreateTrackResult> {
-  const apiBaseUrl = getApiBaseUrl();
-  if (!apiBaseUrl) {
-    return { ok: false, error: "Missing NEXT_PUBLIC_RAPGOSPEL_API_URL configuration." };
-  }
-
-  const token = getBackendAuthToken();
-  if (!token) {
-    return { ok: false, error: "Vous devez être connecté pour modifier un titre." };
-  }
-
-  const formData = new FormData();
-  formData.append("title", payload.title);
-  formData.append("genre", getTrackGenreValue(payload.genre));
-  formData.append("description", payload.description);
-  formData.append("price", "0");
-  formData.append("visibility", payload.isPrivate ? "private" : "public");
-  if (payload.coverImage) {
-    formData.append("cover_image", payload.coverImage);
-  }
-
-  try {
-    const response = await listenerFetch(`${apiBaseUrl}/tracks/${payload.slug}`, {
-      method: "PUT",
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: formData,
-    });
-
-    const data = await response.json().catch(() => ({})) as Record<string, unknown>;
-
-    if (!response.ok) {
-      const errors = typeof data.errors === "object" && data.errors !== null
-        ? data.errors as Record<string, unknown>
-        : null;
-      const firstFieldError = errors
-        ? Object.values(errors).find((value) => Array.isArray(value) && typeof value[0] === "string")
-        : null;
-
-      return {
-        ok: false,
-        error: (Array.isArray(firstFieldError) ? String(firstFieldError[0]) : null)
-          ?? resolveListenerErrorMessage(response.status, data, `Erreur lors de la mise à jour (${response.status}).`),
-      };
-    }
-
-    const track = data.track as Record<string, unknown> | undefined;
-    return { ok: true, slug: (track?.slug as string) ?? payload.slug };
-  } catch {
-    return { ok: false, error: "Impossible de joindre le serveur." };
-  }
-}

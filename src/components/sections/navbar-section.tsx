@@ -9,11 +9,10 @@ import { useInAppNotifications } from "@/components/notifications/in-app-notific
 import { ApplePillSwitch } from "@/components/ui/apple-switch";
 import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { usePreferences } from "@/components/ui/preferences-provider";
-import { clearBackendAuthToken, getBackendAuthToken } from "@/lib/auth-token";
+import { authedFetch } from "@/lib/authed-fetch";
 import { getPublicCartApiBaseUrl, mapCartPayload } from "@/lib/api/cart";
 import { buildCurrencyUrl, getCurrencyLabel } from "@/lib/currency";
 import type { Theme } from "@/lib/preferences";
-import { listenerFetch } from "@/lib/api-base-url";
 
 function SearchIcon() {
   return (
@@ -215,19 +214,17 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
 
   useEffect(() => {
     const apiBaseUrl = getPublicCartApiBaseUrl();
-    const token = getBackendAuthToken();
 
-    if (!apiBaseUrl || !token) {
+    if (!apiBaseUrl || !sessionUser) {
       setCartCount(0);
       return;
     }
 
     const controller = new AbortController();
 
-    listenerFetch(buildCurrencyUrl(`${apiBaseUrl}/cart`, currency), {
+    authedFetch(buildCurrencyUrl(`${apiBaseUrl}/cart`, currency), {
       headers: {
         Accept: "application/json",
-        Authorization: `Bearer ${token}`,
       },
       signal: controller.signal,
     })
@@ -324,7 +321,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
     try {
       setIsSigningOut(true);
       await fetch("/api/auth/sign-out", { method: "POST" });
-      clearBackendAuthToken();
       setUser(null);
       setDesktopMenuOpen(false);
       router.push("/users/sign_in");

@@ -1,6 +1,4 @@
 import type { Cover, EntityId, UserRef } from "@/data/home-data";
-import { getApiBaseUrl, listenerFetch, resolveListenerErrorMessage } from "@/lib/api-base-url";
-import { getBackendAuthToken } from "@/lib/auth-token";
 
 const DEFAULT_COVER = "/images/default-sq1.jpg";
 const PUBLIC_API_BASE_URL = process.env.NEXT_PUBLIC_RAPGOSPEL_API_URL?.replace(/\/+$/, "") ?? "";
@@ -30,58 +28,6 @@ export type EventDetailItem = EventListItem & {
   lineup: UserRef[];
   related_events: EventListItem[];
 };
-
-export type CreateEventPayload = {
-  title: string;
-  description: string;
-  eventDate: string;
-  eventTime: string;
-  isOnline: boolean;
-  streamUrl: string;
-  venue: string;
-  city: string;
-  ticketMode: "free" | "paid";
-  ticketPrice: string;
-  ticketCurrency: string;
-  visibility: "public" | "private" | "unlisted";
-  coverImage: File | null;
-};
-
-export type CreateEventResult =
-  | { ok: true; slug: string }
-  | { ok: false; error: string };
-
-export async function fetchUpcomingPopupEvents() {
-  const apiBaseUrl = getPublicEventsApiBaseUrl();
-
-  if (!apiBaseUrl) {
-    return [] as EventListItem[];
-  }
-
-  try {
-    const response = await listenerFetch(`${apiBaseUrl}/events/featured/upcoming-popup`, {
-      headers: {
-        Accept: "application/json",
-      },
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      return [] as EventListItem[];
-    }
-
-    const payload = (await response.json()) as Record<string, unknown>;
-    const rawItems = Array.isArray(payload.data)
-      ? payload.data
-      : Array.isArray(payload.events)
-        ? payload.events
-        : [];
-
-    return rawItems.map(mapEventListItem).slice(0, 3);
-  } catch {
-    return [] as EventListItem[];
-  }
-}
 
 function normalizeId(value: unknown, fallbackKey: string): EntityId {
   if (typeof value === "number" && Number.isFinite(value)) {
@@ -213,64 +159,3 @@ export function mapEventDetail(payload: Record<string, unknown>): EventDetailIte
   };
 }
 
-export async function createEvent(payload: CreateEventPayload): Promise<CreateEventResult> {
-  const apiBaseUrl = getApiBaseUrl();
-  if (!apiBaseUrl) {
-    return { ok: false, error: "Missing NEXT_PUBLIC_RAPGOSPEL_API_URL configuration." };
-  }
-
-  const token = getBackendAuthToken();
-  if (!token) {
-    return { ok: false, error: "Vous devez être connecté pour créer un événement." };
-  }
-
-  const formData = new FormData();
-  formData.append("title", payload.title);
-  formData.append("description", payload.description);
-  formData.append("event_date", payload.eventDate);
-  formData.append("event_time", payload.eventTime);
-  formData.append("is_online", payload.isOnline ? "1" : "0");
-  formData.append("stream_url", payload.streamUrl);
-  formData.append("ticket_mode", payload.ticketMode);
-  formData.append("ticket_price", payload.ticketMode === "paid" ? payload.ticketPrice : "0");
-  formData.append("ticket_currency", payload.ticketCurrency);
-  formData.append("venue", payload.venue);
-  formData.append("city", payload.city);
-  formData.append("visibility", payload.visibility);
-  if (payload.coverImage) {
-    formData.append("cover_image", payload.coverImage);
-  }
-
-  try {
-    const response = await listenerFetch(`${apiBaseUrl}/events`, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: formData,
-    });
-
-    const data = await response.json().catch(() => ({})) as Record<string, unknown>;
-
-    if (!response.ok) {
-      const errors = typeof data.errors === "object" && data.errors !== null
-        ? data.errors as Record<string, unknown>
-        : null;
-      const firstFieldError = errors
-        ? Object.values(errors).find((value) => Array.isArray(value) && typeof value[0] === "string")
-        : null;
-
-      return {
-        ok: false,
-        error: (Array.isArray(firstFieldError) ? String(firstFieldError[0]) : null)
-          ?? resolveListenerErrorMessage(response.status, data, `Erreur lors de la création (${response.status}).`),
-      };
-    }
-
-    const event = (data.event ?? data.data) as Record<string, unknown> | undefined;
-    return { ok: true, slug: typeof event?.slug === "string" ? event.slug : "" };
-  } catch {
-    return { ok: false, error: "Impossible de joindre le serveur." };
-  }
-}

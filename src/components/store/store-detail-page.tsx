@@ -8,10 +8,10 @@ import { ConstructionPage } from "@/components/system/construction-page";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { usePreferences } from "@/components/ui/preferences-provider";
 import { ShareButton } from "@/components/ui/share-button";
-import { getBackendAuthToken } from "@/lib/auth-token";
 import { getPublicCartApiBaseUrl } from "@/lib/api/cart";
 import { getPublicStoreApiBaseUrl, mapProductDetail, type ProductDetailItem } from "@/lib/api/store";
 import { buildCurrencyUrl, formatMoney } from "@/lib/currency";
+import { authedFetch } from "@/lib/authed-fetch";
 import { listenerFetch } from "@/lib/api-base-url";
 import { isMaintenanceMessage, toUserFacingErrorMessage } from "@/lib/debug-mode";
 
@@ -158,10 +158,9 @@ export function StoreDetailPage({ slug }: { slug: string }) {
 
   async function handleAddToCart() {
     const apiBaseUrl = getPublicCartApiBaseUrl();
-    const token = getBackendAuthToken();
     const currentProduct = product;
 
-    if (!apiBaseUrl || !token) {
+    if (!apiBaseUrl) {
       setCartMessage(copy.cartAuthRequired);
       return;
     }
@@ -174,12 +173,11 @@ export function StoreDetailPage({ slug }: { slug: string }) {
     setCartMessage(null);
 
     try {
-      const response = await listenerFetch(buildCurrencyUrl(`${apiBaseUrl}/cart/items`, currency), {
+      const response = await authedFetch(buildCurrencyUrl(`${apiBaseUrl}/cart/items`, currency), {
         method: "POST",
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           product_slug: currentProduct.slug,

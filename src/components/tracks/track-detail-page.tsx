@@ -13,8 +13,8 @@ import { ShareButton } from "@/components/ui/share-button";
 import { getPublicArtistsApiBaseUrl, mapArtistDetail, type ArtistDetailItem } from "@/lib/api/artists";
 import { BigPlayButton, CoverRail, MonoLabel, PlatformButtons, SectionTitle, StatusBox, TrackRows, formatDuration, releaseKindLabel, useLecteurTheme } from "@/components/lecteur/lecteur";
 import { FooterSection } from "@/components/sections/footer-section";
+import { authedFetch } from "@/lib/authed-fetch";
 import { listenerFetch } from "@/lib/api-base-url";
-import { getBackendAuthToken } from "@/lib/auth-token";
 import { isMaintenanceMessage, toUserFacingErrorMessage } from "@/lib/debug-mode";
 import { toggleTrackSave } from "@/lib/api/social-dashboard";
 import { getPublicTracksApiBaseUrl, mapTrackDetailItem, mapTrackListItem, type TrackDetailItem, type TrackListItem } from "@/lib/api/tracks";
@@ -429,9 +429,8 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
       return;
     }
     const apiBaseUrl = getPublicTracksApiBaseUrl();
-    const token = getBackendAuthToken();
 
-    if (!apiBaseUrl || !token) {
+    if (!apiBaseUrl || !user) {
       setLikeError(copy.likeAuthError);
       return;
     }
@@ -439,11 +438,10 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
     setIsSubmittingLike(true);
     setLikeError("");
 
-    void listenerFetch(`${apiBaseUrl}/tracks/${track.slug}/like`, {
+    void authedFetch(`${apiBaseUrl}/tracks/${track.slug}/like`, {
       method: liked ? "DELETE" : "POST",
       headers: {
         Accept: "application/json",
-        Authorization: `Bearer ${token}`,
       },
     })
       .then(async (response) => {
@@ -474,9 +472,8 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
     }
 
     const apiBaseUrl = getPublicTracksApiBaseUrl();
-    const token = getBackendAuthToken();
 
-    if (!apiBaseUrl || !token) {
+    if (!apiBaseUrl || !user) {
       setCommentError(copy.commentAuthError);
       return;
     }
@@ -484,12 +481,11 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
     setIsSubmittingComment(true);
     setCommentError("");
 
-    void listenerFetch(`${apiBaseUrl}/tracks/${track.slug}/comments`, {
+    void authedFetch(`${apiBaseUrl}/tracks/${track.slug}/comments`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
         body: commentBody.trim(),
@@ -576,9 +572,8 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
     }
 
     const apiBaseUrl = getPublicTracksApiBaseUrl();
-    const token = getBackendAuthToken();
 
-    if (!apiBaseUrl || !token) {
+    if (!apiBaseUrl || !user) {
       setCommentError(copy.commentAuthError);
       return;
     }
@@ -586,12 +581,11 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
     setCommentActionId(comment.id);
     setCommentError("");
 
-    void listenerFetch(`${apiBaseUrl}/tracks/${track.slug}/comments/${comment.id}`, {
+    void authedFetch(`${apiBaseUrl}/tracks/${track.slug}/comments/${comment.id}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
         body: editingCommentBody.trim(),
@@ -640,9 +634,8 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
     }
 
     const apiBaseUrl = getPublicTracksApiBaseUrl();
-    const token = getBackendAuthToken();
 
-    if (!apiBaseUrl || !token) {
+    if (!apiBaseUrl || !user) {
       setCommentError(copy.commentAuthError);
       return;
     }
@@ -650,11 +643,10 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
     setCommentActionId(comment.id);
     setCommentError("");
 
-    void listenerFetch(`${apiBaseUrl}/tracks/${track.slug}/comments/${comment.id}`, {
+    void authedFetch(`${apiBaseUrl}/tracks/${track.slug}/comments/${comment.id}`, {
       method: "DELETE",
       headers: {
         Accept: "application/json",
-        Authorization: `Bearer ${token}`,
       },
     })
       .then(async (response) => {
