@@ -1,8 +1,7 @@
-import { ProfileOverviewPage } from "@/components/profile/profile-overview-page";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
+// The profile shell was a duplicate of /artists/[username] that invented a profile for any name.
 export default async function Page({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
-  return <ProfileOverviewPage username={username} />;
+  redirect(`/artists/${encodeURIComponent(username)}`);
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { ArtistDetailPage } from "@/components/artists/artist-detail-page";
 import { fetchApi } from "@/lib/api-base-url";
 import { mapArtistDetail } from "@/lib/api/artists";
@@ -26,6 +27,9 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
 
 export default async function Page({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
+  const response = await fetchApi(`/artists/${encodeURIComponent(username)}`, { headers: { Accept: "application/json" }, next: { revalidate: 300 } }).catch(() => null);
+  // Only a definite 404 is "not found"; an API outage keeps the page's own error state.
+  if (response?.status === 404) notFound();
 
   return <ArtistDetailPage username={username} />;
 }

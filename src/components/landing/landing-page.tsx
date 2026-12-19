@@ -5,6 +5,7 @@ import { Archivo, Geist_Mono, Inter } from "next/font/google";
 import { getLandingData } from "@/data/landing-data";
 import { NavbarSection } from "@/components/sections/navbar-section";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
+import { LpFooter } from "./lp-footer";
 import { Motion } from "./motion";
 import { Reveal } from "./reveal";
 import { Wave } from "./wave";
@@ -160,15 +161,7 @@ export async function LandingPage() {
         </section>
       </main>
 
-      <footer>
-        <div className="wrap">
-          <Image src="/brand/mark-light.png" alt="Rap Gospel" width={40} height={40} />
-          <nav aria-label="Pied de page">
-            <Link href="/about">À propos</Link><Link href="/contact">Contact</Link><Link href="/privacy">Confidentialité</Link><Link href="/cookies">Cookies</Link><Link href="/terms_and_conditions">Conditions</Link>
-          </nav>
-          <span className="mono">Rap Gospel</span>
-        </div>
-      </footer>
+      <LpFooter />
     </div>
     </>
   );

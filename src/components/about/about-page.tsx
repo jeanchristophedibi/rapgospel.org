@@ -1,186 +1,103 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { NavbarSection } from "@/components/sections/navbar-section";
-import { FooterSection } from "@/components/sections/footer-section";
+import { LpFooter } from "@/components/landing/lp-footer";
 import { usePreferences } from "@/components/ui/preferences-provider";
+import "@/components/landing/landing.css";
+
+const FR = {
+  kick: "À propos",
+  title: "La musique comme ministère.",
+  lead: "rapgospel.org est une plateforme indépendante pensée pour les artistes et les communautés rap gospel. Nous fournissons les outils pour publier, partager et créer du lien sans compromettre la foi ni la liberté artistique.",
+  start: "Commencer",
+  explore: "Explorer la musique",
+  mission: "Notre mission",
+  missionTitle: "Une infrastructure pour les artistes indépendants de rap gospel.",
+  missionBody: "Nous construisons des outils simples et puissants pour que les artistes chrétiens puissent se concentrer sur leur musique : publication de morceaux, smart links et connexion directe avec la communauté.",
+  values: "Nos valeurs",
+  list: [
+    ["L'indépendance d'abord", "Nous construisons des outils qui permettent aux artistes de posséder leurs œuvres et de les diffuser directement, sans label ni intermédiaire."],
+    ["La communauté avant l'algorithme", "La curation vient de personnes qui écoutent vraiment, pas de métriques d'engagement. La découverte repose sur la recommandation d'artistes et un regard éditorial."],
+    ["Foi et créativité ensemble", "Le rap gospel se situe à la rencontre de la conviction et de l'exigence artistique. Nous célébrons les artistes qui utilisent la musique comme ministère sans sacrifier leur niveau d'exécution."],
+    ["Durable et transparent", "Les artistes gardent la propriété de leurs œuvres et de leurs liens. Nous restons clairs sur ce que nous construisons et sur notre ambition de bâtir un écosystème équitable."],
+  ],
+  join: "Rejoindre la communauté",
+  joinSub: "Crée un compte gratuit et commence à partager ta musique.",
+  create: "Créer un compte",
+};
+const EN = {
+  kick: "About",
+  title: "Music as ministry.",
+  lead: "rapgospel.org is an independent platform built for rap gospel artists and communities. We provide the tools to publish, share, and connect without compromising faith or artistic freedom.",
+  start: "Get started",
+  explore: "Explore music",
+  mission: "Our mission",
+  missionTitle: "Infrastructure for independent rap gospel artists.",
+  missionBody: "We build simple, powerful tools so Christian artists can focus on their music: track publishing, smart links, and direct connection with the community.",
+  values: "Our values",
+  list: [
+    ["Independence first", "We build tools that let artists own their work and share it directly without requiring a label or intermediary."],
+    ["Community over algorithm", "Curation comes from people who listen, not from engagement metrics. Discovery is driven by artist recommendation and editorial taste."],
+    ["Faith and creativity together", "Rap gospel sits at the intersection of conviction and craft. We celebrate artists who use music as ministry without sacrificing artistry."],
+    ["Sustainable and transparent", "Artists keep ownership of their work and their links. We are transparent about what we build and committed to a fair ecosystem."],
+  ],
+  join: "Join the community",
+  joinSub: "Create a free account and start sharing your music.",
+  create: "Create account",
+};
 
 export function AboutPage() {
-  const { theme, locale } = usePreferences();
-  const isDark = theme === "dark";
-  const logoSrc = isDark ? "/brand/mark-light.png" : "/brand/mark-dark.png";
-
-  const card = isDark
-    ? "rounded-[1.75rem] border border-white/10 bg-zinc-950/85 p-6 md:p-8"
-    : "rounded-[1.75rem] border border-stone-200 bg-white p-6 md:p-8";
-
-  const subLabel = isDark
-    ? "text-xs uppercase tracking-[0.2em] text-zinc-500"
-    : "text-xs uppercase tracking-[0.2em] text-stone-400";
-
-  const muted = isDark ? "text-zinc-400" : "text-stone-500";
-
-  const copy = locale === "fr"
-    ? {
-        about: "A propos",
-        mission: "Notre mission",
-        values: "Nos valeurs",
-        join: "Rejoindre la communauté",
-        joinSub: "Crée un compte gratuit et commence à partager ta musique.",
-        heroTitle: "La musique comme ministère.",
-        heroBody: "rapgospel.org est une plateforme indépendante pensée pour les artistes et les communautés rap gospel. Nous fournissons les outils pour publier, partager et créer du lien sans compromettre la foi ni la liberté artistique.",
-        getStarted: "Commencer",
-        exploreMusic: "Explorer la musique",
-        missionTitle: "Une infrastructure pour les artistes independants de rap gospel.",
-        missionBody: "Nous construisons des outils simples et puissants pour que les artistes chrétiens puissent se concentrer sur leur musique : publication de morceaux, smart links et connexion directe avec la communauté.",
-        valuesList: [
-          {
-            title: "L'independance d'abord",
-            body: "Nous construisons des outils qui permettent aux artistes de posséder leurs œuvres et les diffuser directement, sans label ni intermédiaire.",
-          },
-          {
-            title: "La communauté avant l'algorithme",
-            body: "La curation vient de personnes qui écoutent vraiment, pas de métriques d'engagement. La découverte sur rapgospel.org repose sur la recommandation d'artistes et un regard éditorial.",
-          },
-          {
-            title: "Foi et créativité ensemble",
-            body: "Le rap gospel se situe à la rencontre de la conviction et de l'exigence artistique. Nous celebrons les artistes qui utilisent la musique comme ministère sans sacrifier leur niveau d'exécution.",
-          },
-          {
-            title: "Durable et transparent",
-            body: "Les artistes gardent la propriété de leurs œuvres et de leurs liens. Nous restons clairs sur ce que nous construisons et sur notre ambition de bâtir un écosystème équitable.",
-          },
-        ],
-        createAccount: "Créer un compte",
-      }
-    : {
-        about: "About",
-        mission: "Our mission",
-        values: "Our values",
-        join: "Join the community",
-        joinSub: "Create a free account and start sharing your music.",
-        heroTitle: "Music as ministry.",
-        heroBody: "rapgospel.org is an independent platform built for rap gospel artists and communities. We provide the tools to publish, share, and connect without compromising faith or artistic freedom.",
-        getStarted: "Get started",
-        exploreMusic: "Explore music",
-        missionTitle: "Infrastructure for independent rap gospel artists.",
-        missionBody: "We build simple, powerful tools so Christian artists can focus on their music: track publishing, smart links, and direct connection with the community.",
-        valuesList: [
-          {
-            title: "Independence first",
-            body: "We build tools that let artists own their work and share it directly without requiring a label or intermediary.",
-          },
-          {
-            title: "Community over algorithm",
-            body: "Curation comes from people who listen, not from engagement metrics. Discovery on rapgospel.org is driven by artist recommendation and editorial taste.",
-          },
-          {
-            title: "Faith and creativity together",
-            body: "Rap gospel sits at the intersection of conviction and craft. We celebrate artists who use music as ministry without sacrificing artistry.",
-          },
-          {
-            title: "Sustainable and transparent",
-            body: "Artists keep ownership of their work and their links. We are transparent about what we build and committed to a fair ecosystem.",
-          },
-        ],
-        createAccount: "Create account",
-      };
+  const { locale } = usePreferences();
+  const c = locale === "fr" ? FR : EN;
 
   return (
-    <main className={isDark ? "min-h-screen bg-black text-white" : "min-h-screen bg-stone-100 text-stone-950"}>
+    <>
       <NavbarSection />
-
-      <section className="px-4 py-10 sm:px-8">
-        <div className="mx-auto max-w-6xl space-y-6">
-
-          {/* Hero */}
-          <div className={`${card} relative overflow-hidden`}>
-            <p className={subLabel}>{copy.about}</p>
-            <div className="mt-6">
-              <Image
-                src={logoSrc}
-                alt="rapgospel.org"
-                width={640}
-                height={192}
-                className="h-24 w-auto sm:h-28 md:h-36 lg:h-40"
-                priority
-              />
+      <div className="lp">
+        <main>
+          <section className="sub">
+            <span className="echo" aria-hidden="true">Gospel</span>
+            <div className="wrap">
+              <span className="kick mono">{c.kick}</span>
+              <h1 className="disp">{c.title}</h1>
+              <p className="lead">{c.lead}</p>
+              <div className="cta">
+                <Link className="pill pill-lime" href="/users/sign_up">{c.start}</Link>
+                <Link className="pill pill-out" href="/tracks">{c.explore}</Link>
+              </div>
             </div>
-            <h1 className="mt-8 max-w-3xl text-[clamp(1.875rem,10vw,2.25rem)] font-black leading-tight tracking-tight sm:text-5xl md:text-7xl">
-              {copy.heroTitle}
-            </h1>
-            <p className={`mt-6 max-w-xl text-base leading-8 ${muted}`}>
-              {copy.heroBody}
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link
-                href="/users/sign_up"
-                className={isDark
-                  ? "w-full rounded-xl bg-white px-5 py-3 text-center text-sm font-semibold text-black transition hover:bg-zinc-200 active:scale-95 sm:w-auto"
-                  : "w-full rounded-xl bg-stone-950 px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-stone-800 active:scale-95 sm:w-auto"}
-              >
-                {copy.getStarted}
-              </Link>
-              <Link
-                href="/tracks"
-                className={isDark
-                  ? "w-full rounded-xl border border-white/15 px-5 py-3 text-center text-sm font-semibold text-zinc-200 transition hover:border-white/30 hover:text-white active:scale-95 sm:w-auto"
-                  : "w-full rounded-xl border border-stone-300 px-5 py-3 text-center text-sm font-semibold text-stone-700 transition hover:border-stone-500 hover:text-stone-950 active:scale-95 sm:w-auto"}
-              >
-                {copy.exploreMusic}
-              </Link>
+          </section>
+
+          <section className="sec">
+            <div className="wrap">
+              <p className="mono lime">{c.mission}</p>
+              <h2 className="disp" style={{ marginTop: 16, maxWidth: "18ch", fontSize: "clamp(30px, 5.2vw, 64px)" }}>{c.missionTitle}</h2>
+              <p style={{ marginTop: 24, maxWidth: "52ch", color: "var(--mute)", fontSize: 18 }}>{c.missionBody}</p>
             </div>
-          </div>
+          </section>
 
-
-          {/* Mission */}
-          <div className={card}>
-            <p className={subLabel}>{copy.mission}</p>
-            <h2 className="mt-4 text-[clamp(1.25rem,6.5vw,1.875rem)] font-black tracking-tight sm:text-3xl md:text-4xl">
-              {copy.missionTitle}
-            </h2>
-            <p className={`mt-5 max-w-2xl text-sm leading-8 ${muted}`}>
-              {copy.missionBody}
-            </p>
-          </div>
-
-          {/* Values */}
-          <div>
-            <p className={`px-1 ${subLabel}`}>{copy.values}</p>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {copy.valuesList.map((v) => (
-                <div key={v.title} className={isDark
-                  ? "rounded-[1.5rem] border border-white/10 bg-zinc-950/85 p-6"
-                  : "rounded-[1.5rem] border border-stone-200 bg-white p-6"}
-                >
-                  <h3 className="text-base font-bold">{v.title}</h3>
-                  <p className={`mt-3 text-sm leading-7 ${muted}`}>{v.body}</p>
-                </div>
-              ))}
+          <section className="sec">
+            <div className="wrap">
+              <p className="mono lime">{c.values}</p>
+              <ul className="pl">
+                {c.list.map(([title, body]) => (
+                  <li key={title}><b>{title}</b><span>{body}</span></li>
+                ))}
+              </ul>
             </div>
-          </div>
+          </section>
 
-          {/* CTA */}
-          <div className={`${card} flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between`}>
-            <div>
-              <h3 className="text-2xl font-black tracking-tight">{copy.join}</h3>
-              <p className={`mt-2 text-sm ${muted}`}>{copy.joinSub}</p>
+          <section className="sec end">
+            <div className="wrap">
+              <h2 className="disp" style={{ fontSize: "clamp(34px, 7vw, 96px)" }}>{c.join}</h2>
+              <p className="url">{c.joinSub}</p>
+              <div className="cta"><Link className="pill pill-lime" href="/users/sign_up">{c.create}</Link></div>
             </div>
-            <Link
-              href="/users/sign_up"
-              className={isDark
-                ? "w-full shrink-0 rounded-xl bg-white px-6 py-3 text-center text-sm font-semibold text-black transition hover:bg-zinc-200 active:scale-95 sm:w-auto"
-                : "w-full shrink-0 rounded-xl bg-stone-950 px-6 py-3 text-center text-sm font-semibold text-white transition hover:bg-stone-800 active:scale-95 sm:w-auto"}
-            >
-              {copy.createAccount}
-            </Link>
-          </div>
-
-        </div>
-      </section>
-
-      <FooterSection />
-    </main>
+          </section>
+        </main>
+        <LpFooter />
+      </div>
+    </>
   );
 }
