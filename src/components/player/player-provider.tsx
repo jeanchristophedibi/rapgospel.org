@@ -11,9 +11,12 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import type { Track } from "@/data/home-data";
-import { GlobalMusicPlayer } from "@/components/player/global-music-player";
+import dynamic from "next/dynamic";
 import { fetchPlayerBootstrap, sendTrackListen } from "@/lib/api/social-dashboard";
 import { isExternalTrack, openTrackRedirect } from "@/lib/track-playback";
+
+// The player bar and the Spotify/YouTube embeds are not needed to show a page: their code loads once there is a track.
+const GlobalMusicPlayer = dynamic(() => import("@/components/player/global-music-player").then((m) => m.GlobalMusicPlayer), { ssr: false });
 
 type BrowserAudioContext = AudioContext & {
   resume: () => Promise<void>;
@@ -345,7 +348,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   return (
     <PlayerContext.Provider value={value}>
       {children}
-      {isEmbedRoute || isSmartLinkRoute ? null : (
+      {isEmbedRoute || isSmartLinkRoute || !currentTrack ? null : (
         <GlobalMusicPlayer
           track={currentTrack}
           tracks={tracks}
