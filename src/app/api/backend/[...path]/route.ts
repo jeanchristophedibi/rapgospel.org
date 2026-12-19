@@ -8,8 +8,10 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
   const isRead = request.method === "GET" || request.method === "HEAD";
 
   // The cookie is SameSite=Lax; this also rejects cross-site writes from older browsers.
+  // Compared with the Host the browser asked for: behind the reverse proxy request.url holds the container's own address.
   const origin = request.headers.get("origin");
-  if (!isRead && origin && origin !== new URL(request.url).origin) {
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!isRead && origin && origin.replace(/^https?:\/\//, "") !== host) {
     return Response.json({ error: "Forbidden" }, { status: 403 });
   }
 
