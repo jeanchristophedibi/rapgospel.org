@@ -2,7 +2,10 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { SessionUser } from "@/lib/auth-constants";
 
 // Without SESSION_SECRET the key lives only in this process: sessions end on restart, which is safe but annoying.
-const SECRET = process.env.SESSION_SECRET || randomBytes(32).toString("hex");
+// It is kept on globalThis because route handlers and pages are separate bundles that each load this file:
+// a key per bundle would sign the cookie with one key and check it with another.
+const shared = globalThis as { __rgSessionSecret?: string };
+const SECRET = process.env.SESSION_SECRET || (shared.__rgSessionSecret ??= randomBytes(32).toString("hex"));
 
 const sign = (payload: string) => createHmac("sha256", SECRET).update(payload).digest("base64url");
 
