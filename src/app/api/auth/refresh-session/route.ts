@@ -1,10 +1,12 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { isSameOrigin } from "@/lib/request-guard";
 import { AUTH_COOKIE_NAME, BACKEND_AUTH_COOKIE_NAME, normalizeSessionUser } from "@/lib/auth-constants";
 import { createSessionToken } from "@/lib/session";
 import { fetchApi, getApiBaseUrl } from "@/lib/api-base-url";
 
-export async function POST() {
+export async function POST(request: Request) {
+  if (!isSameOrigin(request)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const apiBaseUrl = getApiBaseUrl();
   if (!apiBaseUrl) {
     return NextResponse.json({ error: "API not configured" }, { status: 500 });

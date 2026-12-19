@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { BACKEND_AUTH_COOKIE_NAME } from "@/lib/auth-constants";
 import { fetchApi } from "@/lib/api-base-url";
+import { clientIp, isSameOrigin } from "@/lib/request-guard";
 
 // Forwards signed-in calls to the API, adding the token from the httpOnly cookie.
 async function forward(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
@@ -8,11 +9,12 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
   const isRead = request.method === "GET" || request.method === "HEAD";
 
   // The cookie is SameSite=Lax; this also rejects cross-site writes from older browsers.
-  // Compared with the Host the browser asked for: behind the reverse proxy request.url holds the container's own address.
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  if (!isRead && origin && origin.replace(/^https?:\/\//, "") !== host) {
+  if (!isRead && !isSameOrigin(request)) {
     return Response.json({ error: "Forbidden" }, { status: 403 });
+  }
+  // Only plain path segments reach the API.
+  if (path.some((segment) => segment === "." || segment === ".." || segment.includes("/") || segment.includes("\\"))) {
+    return Response.json({ error: "Not found" }, { status: 404 });
   }
 
   const headers = new Headers();
@@ -22,6 +24,8 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
   }
   const token = (await cookies()).get(BACKEND_AUTH_COOKIE_NAME)?.value;
   if (token) headers.set("authorization", `Bearer ${token}`);
+  const ip = clientIp(request);
+  if (ip) headers.set("x-rg-client-ip", ip); // trusted by the API only with the shared key
 
   try {
     const upstream = await fetchApi(`/${path.map(encodeURIComponent).join("/")}${new URL(request.url).search}`, {

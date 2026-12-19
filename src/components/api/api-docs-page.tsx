@@ -6,16 +6,14 @@ import { FooterSection } from "@/components/sections/footer-section";
 import { usePreferences } from "@/components/ui/preferences-provider";
 
 const endpoints = [
-  { method: "GET", path: "/api/v1/tracks", description: "List published tracks with pagination and tag filters." },
-  { method: "GET", path: "/api/v1/tracks/:id", description: "Retrieve a single track by ID or slug." },
-  { method: "POST", path: "/api/v1/tracks", description: "Upload a new track (authenticated, multipart)." },
+  { method: "GET", path: "/api/v1/tracks", description: "List published tracks with pagination, search and tag filters." },
+  { method: "GET", path: "/api/v1/tracks/:slug", description: "Retrieve a single track by slug." },
+  { method: "GET", path: "/api/v1/artists", description: "List artists." },
+  { method: "GET", path: "/api/v1/artists/:username", description: "Public artist profile with tracks and playlists." },
   { method: "GET", path: "/api/v1/playlists", description: "List public playlists." },
-  { method: "GET", path: "/api/v1/events", description: "List upcoming and past events." },
-  { method: "GET", path: "/api/v1/events/:id", description: "Retrieve event details." },
-  { method: "GET", path: "/api/v1/users/:username", description: "Public profile data for a given username." },
-  { method: "POST", path: "/api/v1/purchases", description: "Create a purchase (authenticated)." },
-  { method: "GET", path: "/api/v1/purchases/:id", description: "Retrieve purchase confirmation." },
-];
+  { method: "GET", path: "/api/v1/releases", description: "List releases (singles, EPs, albums)." },
+  { method: "GET", path: "/api/v1/artists/:username/projects/:slug", description: "Public smart link page data." },
+]
 
 const methodColor: Record<string, string> = {
   GET: "text-zinc-300 border-white/15 bg-white/8",
