@@ -40,7 +40,7 @@ const contacts = [
   { label: "TikTok", value: "@rapgospel", Icon: TikTokIcon },
 ];
 
-const subjects = ["General", "Artist support", "Events", "Store / payments", "Press", "Other"];
+const subjects = ["General", "Artist support", "Events", "Press", "Other"];
 
 export function ContactPage() {
   const { theme, locale } = usePreferences();
@@ -58,8 +58,8 @@ export function ContactPage() {
         subject: "Sujet",
         message: "Message",
         send: "Envoyer",
-        sent: "Message envoyé",
-        sentSub: "Nous reviendrons vers toi dans les plus brefs délais.",
+        sent: "Presque fini",
+        sentSub: "Ton application de messagerie s'est ouverte : envoie le message depuis celle-ci.",
         back: "Accueil",
         reachOut: "Nous contacter directement",
       }
@@ -71,8 +71,8 @@ export function ContactPage() {
         subject: "Subject",
         message: "Message",
         send: "Send message",
-        sent: "Message sent",
-        sentSub: "We will get back to you as soon as possible.",
+        sent: "Almost done",
+        sentSub: "Your mail app should have opened: send the message from there.",
         back: "Home",
         reachOut: "Reach out directly",
       };
@@ -91,6 +91,10 @@ export function ContactPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // shortcut: opens the visitor's mail client, no server-side inbox yet; upgrade with an API contact endpoint
+    const to = form.subject === "Artist support" ? "artists@rapgospel.org" : "hello@rapgospel.org";
+    const body = `${form.message}\n\n${form.name} <${form.email}>`;
+    window.location.href = `mailto:${to}?subject=${encodeURIComponent(form.subject)}&body=${encodeURIComponent(body)}`;
     setSent(true);
   }
 

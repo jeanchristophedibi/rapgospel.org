@@ -29,15 +29,15 @@ export function AboutPage() {
         join: "Rejoindre la communauté",
         joinSub: "Crée un compte gratuit et commence à partager ta musique.",
         heroTitle: "La musique comme ministère.",
-        heroBody: "rapgospel.org est une plateforme indépendante pensée pour les artistes et les communautés rap gospel. Nous fournissons les outils pour publier, vendre et créer du lien sans compromettre la foi ni la liberté artistique.",
+        heroBody: "rapgospel.org est une plateforme indépendante pensée pour les artistes et les communautés rap gospel. Nous fournissons les outils pour publier, partager et créer du lien sans compromettre la foi ni la liberté artistique.",
         getStarted: "Commencer",
         exploreMusic: "Explorer la musique",
         missionTitle: "Une infrastructure pour les artistes independants de rap gospel.",
-        missionBody: "Nous construisons des outils simples et puissants pour que les artistes chrétiens puissent se concentrer sur leur musique : publication de morceaux, gestion d'événements, boutique en ligne et connexion directe avec la communauté.",
+        missionBody: "Nous construisons des outils simples et puissants pour que les artistes chrétiens puissent se concentrer sur leur musique : publication de morceaux, smart links et connexion directe avec la communauté.",
         valuesList: [
           {
             title: "L'independance d'abord",
-            body: "Nous construisons des outils qui permettent aux artistes de posseder leurs œuvres, fixer leurs prix et distribuer directement, sans label ni intermédiaire.",
+            body: "Nous construisons des outils qui permettent aux artistes de posséder leurs œuvres et les diffuser directement, sans label ni intermédiaire.",
           },
           {
             title: "La communauté avant l'algorithme",
@@ -49,7 +49,7 @@ export function AboutPage() {
           },
           {
             title: "Durable et transparent",
-            body: "Les artistes conservent la majeure partie des revenus issus de leurs ventes. Nous restons clairs sur notre structure de frais et sur notre ambition de construire un écosystème équitable.",
+            body: "Les artistes gardent la propriété de leurs œuvres et de leurs liens. Nous restons clairs sur ce que nous construisons et sur notre ambition de bâtir un écosystème équitable.",
           },
         ],
         createAccount: "Créer un compte",
@@ -61,15 +61,15 @@ export function AboutPage() {
         join: "Join the community",
         joinSub: "Create a free account and start sharing your music.",
         heroTitle: "Music as ministry.",
-        heroBody: "rapgospel.org is an independent platform built for rap gospel artists and communities. We provide the tools to publish, sell, and connect without compromising faith or artistic freedom.",
+        heroBody: "rapgospel.org is an independent platform built for rap gospel artists and communities. We provide the tools to publish, share, and connect without compromising faith or artistic freedom.",
         getStarted: "Get started",
         exploreMusic: "Explore music",
         missionTitle: "Infrastructure for independent rap gospel artists.",
-        missionBody: "We build simple, powerful tools so Christian artists can focus on their music: track publishing, event management, an online store, and direct connection with the community.",
+        missionBody: "We build simple, powerful tools so Christian artists can focus on their music: track publishing, smart links, and direct connection with the community.",
         valuesList: [
           {
             title: "Independence first",
-            body: "We build tools that let artists own their work, set their own prices, and distribute directly without requiring a label or intermediary.",
+            body: "We build tools that let artists own their work and share it directly without requiring a label or intermediary.",
           },
           {
             title: "Community over algorithm",
@@ -81,7 +81,7 @@ export function AboutPage() {
           },
           {
             title: "Sustainable and transparent",
-            body: "Artists keep the majority of revenue from their sales. We are transparent about our fee structure and committed to building a fair ecosystem.",
+            body: "Artists keep ownership of their work and their links. We are transparent about what we build and committed to a fair ecosystem.",
           },
         ],
         createAccount: "Create account",
