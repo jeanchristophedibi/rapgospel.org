@@ -705,7 +705,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
             alt=""
             width={576}
             height={576}
-            priority
+            preload
             className="aspect-square w-full max-w-[16rem] rounded-2xl object-cover shadow-[0_26px_70px_rgba(0,0,0,0.45)] sm:max-w-none"
           />
           <div className="min-w-0">

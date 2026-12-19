@@ -1,3 +1,4 @@
+import { OPTIMIZED_IMAGE_HOSTS } from "./src/lib/image-hosts";
 import type { NextConfig } from "next";
 
 const DASHBOARD_URL = process.env.DASHBOARD_URL ?? "https://dashboard.rapgospel.org";
@@ -100,25 +101,9 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cdn.example.com",
-      },
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "rapgospel-api.ddev.site",
-      },
-      {
-        protocol: "https",
-        hostname: "hub.rapgospel.org",
-      },
-    ],
+    remotePatterns: OPTIMIZED_IMAGE_HOSTS.map((hostname) => ({ protocol: "https" as const, hostname })),
   },
+
 };
 
 export default nextConfig;

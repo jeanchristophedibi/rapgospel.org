@@ -137,7 +137,7 @@ export function TracksPage({ selectedTag = "all" }: { selectedTag?: TrackTag }) 
 
         {featured ? (
           <div className={`mt-8 grid grid-cols-1 items-center gap-5 rounded-3xl p-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:p-6 ${isDark ? "bg-zinc-900/70" : "border border-stone-200 bg-white"}`}>
-            <ImageWithFallback src={featured.cover_url.large} alt="" width={448} height={448} className="aspect-square w-full max-w-[14rem] rounded-2xl object-cover" />
+            <ImageWithFallback src={featured.cover_url.large} alt="" width={448} height={448} loading="eager" fetchPriority="high" className="aspect-square w-full max-w-[14rem] rounded-2xl object-cover" />
             <div className="min-w-0">
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-brand-500">{[copy.newest, featuredDate].filter(Boolean).join(" · ")}</p>
               <h2 className="mt-2 text-4xl leading-[0.9] sm:text-5xl">{featured.title}</h2>

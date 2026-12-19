@@ -207,18 +207,26 @@ export function ArtistsPage() {
           {errorMessage ? (
             <StatusBox isDark={isDark} tone="error">{errorMessage}</StatusBox>
           ) : isLoading && artists.length === 0 ? (
-            <StatusBox isDark={isDark}>{copy.loading}</StatusBox>
+            // Same shape as the grid so the page does not jump when artists arrive.
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4" role="status" aria-label={copy.loading}>
+              {Array.from({ length: 8 }, (_, i) => (
+                <div key={i}>
+                  <span className={`block aspect-[4/5] animate-pulse rounded-2xl ${isDark ? "bg-zinc-800" : "bg-stone-200"}`} />
+                  <span className="mt-2 block h-5" />
+                </div>
+              ))}
+            </div>
           ) : artists.length === 0 ? (
             <StatusBox isDark={isDark}>{copy.empty}</StatusBox>
           ) : (
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {artists.map((artist) => {
+              {artists.map((artist, index) => {
                 const name = artist.full_name || artist.username;
                 return (
                   <div key={artist.username} className="group relative min-w-0">
                     <Link href={`/artists/${artist.username}`} className="block">
                       <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-zinc-800">
-                        <ImageWithFallback src={artist.avatar_url.large} alt="" width={480} height={600} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+                        <ImageWithFallback src={artist.avatar_url.large} alt="" width={480} height={600} sizes="(min-width: 1024px) 25vw, 50vw" loading={index < 4 ? "eager" : "lazy"} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
                         <span className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/75" />
                         <span className="absolute bottom-3 left-3 right-16 block text-2xl font-black uppercase italic leading-[0.9] text-white [font-family:var(--font-archivo)] [font-stretch:112%] sm:text-3xl">{name}</span>
                       </span>

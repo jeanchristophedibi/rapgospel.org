@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image, { type ImageProps } from "next/image";
+import { canOptimizeImage } from "@/lib/image-hosts";
 
 const DEFAULT_FALLBACK_SRC = "/images/default-sq1.jpg";
 
@@ -24,7 +25,7 @@ export function ImageWithFallback({
       {...props}
       src={currentSrc}
       alt={alt}
-      unoptimized
+      unoptimized={!canOptimizeImage(currentSrc)}
       onError={() => {
         if (currentSrc !== fallbackSrc) {
           setCurrentSrc(fallbackSrc);
