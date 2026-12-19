@@ -24,12 +24,9 @@ export function getApiBaseUrl() {
   return configured ? stripTrailingSlash(configured) : null;
 }
 
-export function getListenerKey() {
-  const configured = process.env.RAPGOSPEL_API_KEY?.trim()
-    || process.env.NEXT_PUBLIC_RAPGOSPEL_API_KEY?.trim()
-    || process.env.LISTENER_KEY?.trim()
-    || process.env.NEXT_PUBLIC_LISTENER_KEY?.trim();
-  return configured || null;
+// Server only: the shared key is never inlined in the browser bundle.
+function getListenerKey() {
+  return process.env.RAPGOSPEL_API_KEY?.trim() || process.env.LISTENER_KEY?.trim() || null;
 }
 
 export function getApiBaseUrlCandidates() {
@@ -99,11 +96,14 @@ export function resolveListenerErrorMessage(
 }
 
 export async function listenerFetch(input: string | URL | globalThis.Request, init?: RequestInit) {
-  const headers = withListenerHeaders(init?.headers);
-  return fetch(input, {
-    ...init,
-    headers,
-  });
+  if (typeof window !== "undefined") {
+    // In the browser, API calls go through the same-origin proxy, which adds the key on the server.
+    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    const base = process.env.NEXT_PUBLIC_RAPGOSPEL_API_URL?.replace(/\/$/, "") ?? "";
+    if (base && url.startsWith(base)) return fetch(`/api/backend${url.slice(base.length)}`, { ...init, credentials: "same-origin" });
+    return fetch(input, init);
+  }
+  return fetch(input, { ...init, headers: withListenerHeaders(init?.headers) });
 }
 
 export async function fetchApi(path: string, init?: RequestInit) {

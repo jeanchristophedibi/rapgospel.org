@@ -6,9 +6,7 @@ RUN pnpm install --frozen-lockfile --config.strictDepBuilds=false
 COPY . .
 # NEXT_PUBLIC_* are inlined at build time
 ARG NEXT_PUBLIC_RAPGOSPEL_API_URL
-ARG NEXT_PUBLIC_RAPGOSPEL_API_KEY
 ARG NEXT_PUBLIC_BEATSTORE_URL
-ARG NEXT_PUBLIC_LISTENER_KEY
 RUN pnpm build
 
 FROM node:22-alpine

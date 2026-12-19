@@ -32,10 +32,11 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
       duplex: "half",
       cache: "no-store",
     });
-    return new Response(upstream.body, {
-      status: upstream.status,
-      headers: { "content-type": upstream.headers.get("content-type") ?? "application/json" },
-    });
+    const out = new Headers({ "content-type": upstream.headers.get("content-type") ?? "application/json" });
+    // Public reads keep the API's cache policy; anything tied to a user stays private.
+    const cache = upstream.headers.get("cache-control");
+    out.set("cache-control", isRead && !token && cache ? cache : "private, no-store");
+    return new Response(upstream.body, { status: upstream.status, headers: out });
   } catch {
     return Response.json({ error: "Service unavailable" }, { status: 502 });
   }
