@@ -68,16 +68,3 @@ export function normalizeSessionUser(user: RawSessionUser): SessionUser {
 export function canManageArtistPanel(user: Pick<SessionUser, "role" | "can_manage_artist_panel">): boolean {
   return user.role === "admin" || user.can_manage_artist_panel;
 }
-
-export function createSessionToken(user: SessionUser): string {
-  return JSON.stringify(user);
-}
-
-export function readSessionToken(token: string | undefined): SessionUser | null {
-  if (!token) return null;
-  try {
-    const parsed = JSON.parse(token);
-    if (typeof parsed === "object" && parsed && "id" in parsed) return parsed as SessionUser;
-  } catch {}
-  return null;
-}

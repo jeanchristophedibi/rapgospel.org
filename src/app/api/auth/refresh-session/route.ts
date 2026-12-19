@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { AUTH_COOKIE_NAME, BACKEND_AUTH_COOKIE_NAME, createSessionToken, normalizeSessionUser } from "@/lib/auth-constants";
+import { AUTH_COOKIE_NAME, BACKEND_AUTH_COOKIE_NAME, normalizeSessionUser } from "@/lib/auth-constants";
+import { createSessionToken } from "@/lib/session";
 import { fetchApi, getApiBaseUrl } from "@/lib/api-base-url";
 
 export async function POST() {
