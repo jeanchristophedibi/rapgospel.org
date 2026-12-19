@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { SpotifyEmbed, spotifyUriFromEmbedUrl, type SpotifyEmbedHandle } from "@/components/player/spotify-embed";
 import { YouTubeEmbed, youtubeIdFromEmbedUrl } from "@/components/player/youtube-embed";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { Track } from "@/data/home-data";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { usePreferences } from "@/components/ui/preferences-provider";
@@ -14,8 +15,6 @@ import {
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-type FloatingPosition = { x: number; y: number };
-type MobileMode = "expanded" | "docked";
 type RepeatMode = "none" | "one" | "all";
 
 function useHoldVibration() {
@@ -94,106 +93,10 @@ function IconNext() {
   );
 }
 
-function IconShuffle({ active }: { active: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      className={`h-4 w-4 transition-opacity ${active ? "opacity-100" : "opacity-40"}`}
-    >
-      <path d="M16 3h5v5" />
-      <path d="M4 20 21 3" />
-      <path d="M21 16v5h-5" />
-      <path d="M15 15l6 6" />
-      <path d="M4 4l5 5" />
-    </svg>
-  );
-}
-
-function IconRepeat({ mode }: { mode: RepeatMode }) {
-  const active = mode !== "none";
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      className={`h-4 w-4 transition-opacity ${active ? "opacity-100" : "opacity-40"}`}
-    >
-      <path d="M17 2l4 4-4 4" />
-      <path d="M3 11V9a4 4 0 0 1 4-4h14" />
-      <path d="M7 22l-4-4 4-4" />
-      <path d="M21 13v2a4 4 0 0 1-4 4H3" />
-      {mode === "one" && (
-        <text x="10" y="14" fontSize="6" fill="currentColor" stroke="none" fontWeight="bold">
-          1
-        </text>
-      )}
-    </svg>
-  );
-}
-
-function IconVolumeFull() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-      <path d="M11 5 6.5 9H3v6h3.5L11 19z" />
-      <path d="M15.5 9.5a4 4 0 0 1 0 5" />
-      <path d="M18.5 7a8 8 0 0 1 0 10" />
-    </svg>
-  );
-}
-
-function IconVolumeLow() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-      <path d="M11 5 6.5 9H3v6h3.5L11 19z" />
-      <path d="M15.5 9.5a4 4 0 0 1 0 5" />
-    </svg>
-  );
-}
-
-function IconVolumeMute() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-      <path d="M11 5 6.5 9H3v6h3.5L11 19z" />
-      <path d="m16 9 5 5M21 9l-5 5" />
-    </svg>
-  );
-}
-
 function IconQueue() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
       <path d="M5 7h14M5 12h14M5 17h14" />
-    </svg>
-  );
-}
-
-function IconChevronDown() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-      <path d="m7 10 5 5 5-5" />
-    </svg>
-  );
-}
-
-function IconChevronUp() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-      <path d="m7 14 5-5 5 5" />
-    </svg>
-  );
-}
-
-function IconDots() {
-  return (
-    <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
-      <circle cx="5" cy="6" r="1.4" />
-      <circle cx="15" cy="6" r="1.4" />
-      <circle cx="5" cy="14" r="1.4" />
-      <circle cx="15" cy="14" r="1.4" />
     </svg>
   );
 }
@@ -235,15 +138,6 @@ function PlaybackSignal({
 
 // ─── Waveform bar heights (deterministic mock, replace with real data) ────────
 
-function generateWaveBars(seed: string, count = 40): number[] {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  return Array.from({ length: count }, (_, i) => {
-    const v = Math.sin((hash + i * 7.3) * 0.4) * 0.5 + Math.sin((hash + i * 2.1) * 0.9) * 0.3 + 0.2;
-    return Math.max(0.08, Math.min(1, Math.abs(v)));
-  });
-}
-
 function getTrackHref(track: Track) {
   return `/tracks/${track.slug}`;
 }
@@ -253,64 +147,6 @@ function getArtistHref(track: Track) {
 }
 
 // ─── Waveform component ───────────────────────────────────────────────────────
-
-function Waveform({
-  progress,
-  onSeek,
-  trackId,
-  isDark,
-  disabled = false,
-  compact = false,
-}: {
-  progress: number;
-  onSeek: (value: number) => void;
-  trackId: string;
-  isDark: boolean;
-  disabled?: boolean;
-  compact?: boolean;
-}) {
-  const bars = useMemo(() => generateWaveBars(trackId), [trackId]);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const height = compact ? 28 : 40;
-
-  const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (disabled) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const pct = ((event.clientX - rect.left) / rect.width) * 100;
-    onSeek(Math.max(0, Math.min(100, pct)));
-  };
-
-  return (
-    <div
-      ref={containerRef}
-      onClick={handleClick}
-      className={`flex items-end gap-[2px] w-full ${disabled ? "cursor-default" : "cursor-pointer"}`}
-      style={{ height }}
-      aria-label="Seek bar"
-      role={disabled ? undefined : "slider"}
-    >
-      {bars.map((h, i) => {
-        const pct = (i / bars.length) * 100;
-        const active = pct <= progress;
-        const barH = Math.max(compact ? 4 : 5, h * height);
-        return (
-          <div
-            key={i}
-            style={{
-              height: barH,
-              flex: 1,
-              borderRadius: 2,
-              transition: "background 0.15s",
-              background: active
-                ? "#A4EE22"
-                : isDark ? "rgba(255,255,255,0.15)" : "rgba(12,10,9,0.12)",
-            }}
-          />
-        );
-      })}
-    </div>
-  );
-}
 
 // ─── Transport button ─────────────────────────────────────────────────────────
 
@@ -373,14 +209,10 @@ export function GlobalMusicPlayer({
   onPrev,
   onNext,
   onSeek,
-  onVolumeChange,
   onToggleMute,
   onSelectTrack,
   onOpenExternal,
   progress,
-  currentTime,
-  duration,
-  volume,
 }: {
   track: Track | null;
   tracks: Track[];
@@ -401,10 +233,6 @@ export function GlobalMusicPlayer({
 }) {
   const { theme, locale } = usePreferences();
   const isDark = theme === "dark";
-  const shuffleHoldVibration = useHoldVibration();
-  const repeatHoldVibration = useHoldVibration();
-  const muteHoldVibration = useHoldVibration();
-  const miniPlayHoldVibration = useHoldVibration();
 
   // ── State ──────────────────────────────────────────────────────────────────
   const [queueOpen, setQueueOpen] = useState(false);
@@ -413,14 +241,15 @@ export function GlobalMusicPlayer({
   useEffect(() => {
     if (isPlaying) setEngaged(true);
   }, [isPlaying]);
-  const [mobileMode, setMobileMode] = useState<MobileMode>("docked");
-  const [desktopCollapsed, setDesktopCollapsed] = useState(true);
+  // The card is tied to the page it was opened on, so navigating closes it.
+  const pathname = usePathname();
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const openCard = () => setOpenOn(pathname);
+  const closeCard = () => setOpenOn(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const [shuffle, setShuffle] = useState(false);
   const [repeat, setRepeat] = useState<RepeatMode>("none");
-  const [miniPos, setMiniPos] = useState<FloatingPosition>({ x: 0, y: 0 });
-  const [desktopPos, setDesktopPos] = useState<FloatingPosition>({ x: 0, y: 0 });
-  // The collapsed chip leaves its bottom-right corner only once the user has moved the panel.
-  const [desktopMoved, setDesktopMoved] = useState(false);
   const [activeEmbedUrl, setActiveEmbedUrl] = useState<string | null>(null);
   const [isDesktop, setIsDesktop] = useState(false);
   useEffect(() => {
@@ -431,47 +260,21 @@ export function GlobalMusicPlayer({
     return () => query.removeEventListener("change", update);
   }, []);
 
-  // ── Drag refs ──────────────────────────────────────────────────────────────
-  const miniDragOffset = useRef<FloatingPosition>({ x: 0, y: 0 });
-  const miniDragging = useRef(false);
-  const miniMoved = useRef(false);
-  const miniDragTimer = useRef<number | null>(null);
-
-  const deskDragOffset = useRef<FloatingPosition>({ x: 0, y: 0 });
-  const deskMoved = useRef(false);
-
   // ── Phone puck: tap = play/pause, long press = open the card ──────────────
   const puckTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const puckLongPressed = useRef(false);
 
   // ── Persist / restore ─────────────────────────────────────────────────────
   useEffect(() => {
-    const savedMiniPos = localStorage.getItem("rg-player-mini-pos");
-    const savedDeskPos = localStorage.getItem("rg-player-desk-pos-v2");
     const savedShuffle = localStorage.getItem("rg-player-shuffle");
     const savedRepeat = localStorage.getItem("rg-player-repeat");
 
-    setDesktopCollapsed(true);
     if (savedShuffle === "true") setShuffle(true);
     if (savedRepeat === "one" || savedRepeat === "all") setRepeat(savedRepeat);
 
-    const fallbackMini = { x: Math.max(12, window.innerWidth - 282), y: Math.max(72, window.innerHeight - 104) };
-    if (savedMiniPos) {
-      try { const p = JSON.parse(savedMiniPos); if (typeof p.x === "number") setMiniPos({ x: Math.min(Math.max(10, p.x), Math.max(10, window.innerWidth - 282)), y: Math.min(Math.max(86, p.y), Math.max(86, window.innerHeight - 76)) }); else setMiniPos(fallbackMini); }
-      catch { setMiniPos(fallbackMini); }
-    } else setMiniPos(fallbackMini);
-
-    const fallbackDesk = { x: Math.max(16, window.innerWidth - 464), y: Math.max(80, window.innerHeight - 600) };
-    if (savedDeskPos) {
-      try { const p = JSON.parse(savedDeskPos); if (typeof p.x === "number") { setDesktopPos(p); setDesktopMoved(true); } else setDesktopPos(fallbackDesk); }
-      catch { setDesktopPos(fallbackDesk); }
-    } else setDesktopPos(fallbackDesk);
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("rg-player-desk-collapsed", String(desktopCollapsed));
-    localStorage.setItem("rg-player-mini-pos", JSON.stringify(miniPos));
-    if (desktopMoved) localStorage.setItem("rg-player-desk-pos-v2", JSON.stringify(desktopPos));
     localStorage.setItem("rg-player-shuffle", String(shuffle));
     localStorage.setItem("rg-player-repeat", repeat);
     // CSS offset hooks (same as before)
@@ -480,8 +283,8 @@ export function GlobalMusicPlayer({
       // end-of-page room for the floating puck; nothing until something has played
       !track || !engaged ? "0rem" : "4rem"
     );
-    document.documentElement.style.setProperty("--rg-player-offset-desktop", desktopCollapsed ? "1.5rem" : "7rem");
-  }, [desktopCollapsed, desktopMoved, desktopPos, miniPos, mobileMode, shuffle, repeat, track, engaged]);
+    document.documentElement.style.setProperty("--rg-player-offset-desktop", !track || !engaged ? "0rem" : "5rem");
+  }, [shuffle, repeat, track, engaged]);
 
   useEffect(() => {
     document.documentElement.style.setProperty("--rg-player-sidebar-right", queueOpen ? "22rem" : "0px");
@@ -528,84 +331,30 @@ export function GlobalMusicPlayer({
       return;
     }
 
-    setDesktopCollapsed(false);
-    setMobileMode("expanded");
-  }, [external, isPlaying, track?.id]);
-
-  // ── Clamp / snap helpers ───────────────────────────────────────────────────
-  const clampMini = (pos: FloatingPosition) => ({
-    x: Math.min(Math.max(10, pos.x), Math.max(10, window.innerWidth - 282)),
-    y: Math.min(Math.max(86, pos.y), Math.max(86, window.innerHeight - 76)),
-  });
-  const snapMini = (pos: FloatingPosition) => {
-    const c = clampMini(pos);
-    return { x: c.x + 136 < window.innerWidth / 2 ? 10 : Math.max(10, window.innerWidth - 282), y: c.y };
-  };
-  const clampDesk = (pos: FloatingPosition) => ({
-    x: Math.min(Math.max(16, pos.x), Math.max(16, window.innerWidth - 464)),
-    y: Math.min(Math.max(80, pos.y), Math.max(80, window.innerHeight - 220)),
-  });
-
-  // ── Mini-chip drag (mobile floating) ──────────────────────────────────────
-  const clearMiniTimer = () => {
-    if (miniDragTimer.current !== null) { clearTimeout(miniDragTimer.current); miniDragTimer.current = null; }
-  };
-
-  const handleMiniPointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    miniMoved.current = false;
-    miniDragging.current = false;
-    miniDragOffset.current = { x: e.clientX - miniPos.x, y: e.clientY - miniPos.y };
-    clearMiniTimer();
-    miniDragTimer.current = window.setTimeout(() => { miniDragging.current = true; }, 400);
-
-    const onMove = (ev: PointerEvent) => {
-      if (!miniDragging.current) return;
-      miniMoved.current = true;
-      setMiniPos(clampMini({ x: ev.clientX - miniDragOffset.current.x, y: ev.clientY - miniDragOffset.current.y }));
-    };
-    const onUp = () => {
-      clearMiniTimer();
-      if (miniDragging.current) setMiniPos((p) => snapMini(p));
-      miniDragging.current = false;
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp, { once: true });
-  };
-
-  // ── Desktop panel drag ─────────────────────────────────────────────────────
-  const handleDeskDragStart = (e: React.PointerEvent<HTMLElement>) => {
-    deskMoved.current = false;
-    deskDragOffset.current = { x: e.clientX - desktopPos.x, y: e.clientY - desktopPos.y };
-    const onMove = (ev: PointerEvent) => {
-      deskMoved.current = true;
-      setDesktopMoved(true);
-      setDesktopPos(clampDesk({ x: ev.clientX - deskDragOffset.current.x, y: ev.clientY - deskDragOffset.current.y }));
-    };
-    const onUp = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp, { once: true });
-  };
+    setOpenOn(window.location.pathname);
+  }, [external, isPlaying]);
 
   const puckDown = () => {
     puckLongPressed.current = false;
     puckTimer.current = setTimeout(() => {
       puckLongPressed.current = true;
       navigator.vibrate?.(10);
-      setMobileMode("expanded");
+      openCard();
     }, 450);
   };
   const puckUp = () => { if (puckTimer.current) clearTimeout(puckTimer.current); };
+  useEffect(() => () => { if (puckTimer.current) clearTimeout(puckTimer.current); }, []);
+
+  // Escape closes the card; focus moves into it on open.
+  useEffect(() => {
+    if (!open) return;
+    cardRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpenOn(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   // ── Helpers ────────────────────────────────────────────────────────────────
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const fmt = (s: number) => `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`;
-  const cycleRepeat = () => setRepeat((r) => r === "none" ? "all" : r === "all" ? "one" : "none");
-  const VolumeIcon = volume <= 0 ? IconVolumeMute : volume < 0.5 ? IconVolumeLow : IconVolumeFull;
 
   // ── Design tokens (matching project DS) ───────────────────────────────────
   const t = {
@@ -736,107 +485,6 @@ export function GlobalMusicPlayer({
         )
       ) : null}
     </>
-  );
-
-  const expandedControls = (withEmbed: boolean) => (
-    <div className="space-y-4">
-      {embedBlock(withEmbed)}
-
-      {/* Waveform */}
-      <div className="rounded-[1.4rem] px-2 py-1.5">
-        <Waveform
-          progress={shownProgress}
-          onSeek={handleSeek}
-          trackId={String(track.id)}
-          isDark={isDark}
-          disabled={external && !isSpotify}
-        />
-        <div className={`mt-1.5 flex justify-between text-[10px] font-medium ${t.muted}`}>
-          <span>{isSpotify ? fmt(spotifyProgress.position / 1000) : external ? "0:00" : fmt(currentTime)}</span>
-          <span>{isSpotify ? (spotifyProgress.duration ? fmt(spotifyProgress.duration / 1000) : "--:--") : external ? "--:--" : fmt(duration || 0)}</span>
-        </div>
-      </div>
-
-      {/* Transport row */}
-      <div className="flex items-center justify-center gap-2">
-        {/* Shuffle */}
-        <button
-          type="button"
-          onClick={() => setShuffle((v) => !v)}
-          onPointerDown={shuffleHoldVibration.onPointerDown}
-          onPointerUp={shuffleHoldVibration.onPointerUp}
-          onPointerCancel={shuffleHoldVibration.onPointerCancel}
-          onPointerLeave={shuffleHoldVibration.onPointerLeave}
-          aria-label="Shuffle"
-          className={`rg-player-control inline-flex h-9 w-9 items-center justify-center rounded-full transition duration-300 active:scale-95 ${t.subtleBtn} ${shuffle ? (isDark ? "!border-brand-600/50 !bg-brand-600/20 !text-brand-200" : "!border-brand-600/30 !bg-brand-200/50 !text-brand-700") : ""}`}
-        >
-          <IconShuffle active={shuffle} />
-        </button>
-
-        {/* Prev */}
-        <TransportBtn onClick={onPrev} label="Previous" isDark={isDark}><IconPrev /></TransportBtn>
-
-        {/* Play/Pause */}
-        <TransportBtn
-          onClick={onToggle}
-          label={isPlaying ? "Pause" : "Play"}
-          large
-          primary
-          isDark={isDark}
-          className={isPlaying ? "rg-player-control-live" : ""}
-        >
-          <span className={`relative z-[1] transition-transform duration-300 ${isPlaying ? "scale-100" : "scale-[0.92]"}`}>
-            {isPlaying ? <IconPause /> : <IconPlay />}
-          </span>
-        </TransportBtn>
-
-        {/* Next */}
-        <TransportBtn onClick={onNext} label="Next" isDark={isDark}><IconNext /></TransportBtn>
-
-        {/* Repeat */}
-        <button
-          type="button"
-          onClick={cycleRepeat}
-          onPointerDown={repeatHoldVibration.onPointerDown}
-          onPointerUp={repeatHoldVibration.onPointerUp}
-          onPointerCancel={repeatHoldVibration.onPointerCancel}
-          onPointerLeave={repeatHoldVibration.onPointerLeave}
-          aria-label="Repeat"
-          className={`rg-player-control inline-flex h-9 w-9 items-center justify-center rounded-full transition duration-300 active:scale-95 ${t.subtleBtn} ${repeat !== "none" ? (isDark ? "!border-brand-600/50 !bg-brand-600/20 !text-brand-200" : "!border-brand-600/30 !bg-brand-200/50 !text-brand-700") : ""}`}
-        >
-          <IconRepeat mode={repeat} />
-        </button>
-      </div>
-
-      {/* Volume row */}
-      <div className="mt-1 flex items-center justify-center gap-2">
-        <button
-          type="button"
-          onClick={external ? undefined : onToggleMute}
-          onPointerDown={external ? undefined : muteHoldVibration.onPointerDown}
-          onPointerUp={muteHoldVibration.onPointerUp}
-          onPointerCancel={muteHoldVibration.onPointerCancel}
-          onPointerLeave={muteHoldVibration.onPointerLeave}
-          disabled={external}
-          aria-label={volume <= 0 ? "Unmute" : "Mute"}
-          className={`rg-player-control inline-flex h-9 w-9 items-center justify-center rounded-full transition duration-300 active:scale-95 ${t.subtleBtn} ${external ? "cursor-not-allowed opacity-40" : ""}`}
-        >
-          <VolumeIcon />
-        </button>
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.01}
-          value={volume}
-          disabled={external}
-          onChange={(e) => onVolumeChange(Number(e.target.value))}
-          className={`rg-range rg-player-range h-5 w-32 sm:w-40 ${external ? "cursor-not-allowed opacity-40" : "cursor-pointer"} accent-white`}
-          style={{ ["--rg-range-fill" as string]: `${Math.max(0, Math.min(volume * 100, 100))}%` }}
-        />
-      </div>
-
-    </div>
   );
 
   // ─── Queue panel ───────────────────────────────────────────────────────────
@@ -1001,152 +649,48 @@ export function GlobalMusicPlayer({
     </div>
   );
 
-  // ─── Unified mini-chip (mobile floating + desktop collapsed) ──────────────
-  const miniChip = ({
-    isMobile,
-    style,
-    visible,
-  }: {
-    isMobile: boolean;
-    style?: React.CSSProperties;
-    visible: boolean;
-  }) => (
-    <div
-      role="button"
-      tabIndex={0}
-      onPointerDown={isMobile ? handleMiniPointerDown : handleDeskDragStart}
-      onClick={() => {
-        if (miniMoved.current || deskMoved.current) {
-          miniMoved.current = false;
-          deskMoved.current = false;
-          return;
-        }
-        if (isMobile) setMobileMode("docked");
-        else setDesktopCollapsed(false);
-      }}
-      onKeyDown={(event) => {
-        if (event.key !== "Enter" && event.key !== " ") {
-          return;
-        }
-
-        event.preventDefault();
-
-        if (isMobile) setMobileMode("docked");
-        else setDesktopCollapsed(false);
-      }}
-      aria-label={isMobile ? "Expand player" : "Show player panel"}
-        className={`cursor-grab items-center gap-2 rounded-[2rem] px-2 py-2 text-left transition-all duration-300 ${t.miniChip} ${
-          visible ? "translate-y-0 scale-100 opacity-100 pointer-events-auto" : "translate-y-4 scale-95 opacity-0 pointer-events-none"
-        } ${isMobile ? "inline-flex w-[17rem] max-w-[calc(100vw-1.25rem)] sm:hidden" : "hidden md:inline-flex"}`}
-      style={style}
-    >
-      <ImageWithFallback
-        key={`cover-${track.id}`}
-        src={track.cover_url.small}
-        alt={track.title}
-        width={40}
-        height={40}
-        className={`rg-track-in h-10 w-10 shrink-0 rounded-[1.25rem] object-cover ${isDark ? "border border-white/10" : "border border-stone-200"}`}
-      />
-      <div className="min-w-0 flex-1 pl-1 pr-1">
-        <div className="flex items-center gap-2">
-          <Link
-            href={getTrackHref(track)}
-            onClick={(event) => event.stopPropagation()}
-            onPointerDown={(event) => event.stopPropagation()}
-            className="max-w-[8rem] truncate text-sm font-bold leading-tight hover:underline"
-          >
-            {track.title}
-          </Link>
-          <PlaybackSignal active={isPlaying} compact />
-        </div>
-        <Link
-          href={getArtistHref(track)}
-          onClick={(event) => event.stopPropagation()}
-          onPointerDown={(event) => event.stopPropagation()}
-          className={`block truncate text-[10px] hover:underline ${t.muted}`}
-        >
-          {track.user.full_name || track.user.username}
-        </Link>
-      </div>
-      <button
-        type="button"
-        onClick={(e) => { e.stopPropagation(); onToggle(); }}
-        onPointerDown={(e) => {
-          e.stopPropagation();
-          miniPlayHoldVibration.onPointerDown();
-        }}
-        onPointerUp={miniPlayHoldVibration.onPointerUp}
-        onPointerCancel={miniPlayHoldVibration.onPointerCancel}
-        onPointerLeave={miniPlayHoldVibration.onPointerLeave}
-        aria-label={isPlaying ? "Pause" : "Play"}
-        className={`rg-player-control-primary inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white hover:bg-brand-700 shadow-md shadow-brand-600/30 ${isPlaying ? "rg-player-control-live" : ""}`}
-      >
-        {isPlaying ? <IconPause /> : <IconPlay />}
-      </button>
-      <span className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${t.subtleBtn}`}>
-        <IconChevronUp />
-      </span>
-    </div>
-  );
-
   return (
     <>
-      {/* ── Desktop collapsed mini-chip ─────────────────────────────────────── */}
-      {miniChip({
-        isMobile: false,
-        visible: desktopCollapsed,
-        style: desktopMoved
-          ? {
-              position: "fixed",
-              zIndex: 50,
-              left: `${desktopPos.x}px`,
-              top: `${desktopPos.y}px`,
-            }
-          : {
-              position: "fixed",
-              zIndex: 50,
-              right: "1.5rem",
-              bottom: "1.5rem",
-            },
-      })}
-
-      {/* ── Phone: floating puck + card (md:hidden) ─────────────────────────── */}
       {engaged ? (
-        <div className="md:hidden">
-          {mobileMode === "expanded" ? (
-            <div
-              aria-hidden="true"
-              onClick={() => setMobileMode("docked")}
-              className="fixed inset-0 z-40 bg-black/55"
-            />
+        <>
+          {open ? (
+            <div aria-hidden="true" onClick={closeCard} className="fixed inset-0 z-40 bg-black/55 md:bg-transparent" />
           ) : null}
 
-          {/* Card stays mounted when closed: the Spotify/YouTube iframe keeps playing. */}
+          {/* Stays mounted when closed so the Spotify/YouTube iframe keeps playing; inert hides it from keyboard and screen readers. */}
           <div
+            ref={cardRef}
             role="dialog"
             aria-label={locale === "fr" ? "Lecteur" : "Player"}
-            className={`fixed inset-x-3 bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+5.25rem)] z-50 overflow-hidden rounded-[1.25rem] transition-[max-height,opacity] duration-300 ${t.panelBg} ${isDark ? "text-white" : "text-stone-950"} ${mobileMode === "expanded" ? "max-h-[32rem] opacity-100 shadow-2xl shadow-black/50" : "pointer-events-none max-h-0 border-transparent opacity-0"}`}
+            tabIndex={-1}
+            inert={!open}
+            className={`fixed inset-x-3 bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+5.25rem)] z-50 overflow-y-auto rounded-[1.25rem] outline-none transition-[max-height,opacity] duration-300 md:inset-x-auto md:bottom-[5.75rem] md:right-6 md:w-[24rem] ${t.panelBg} ${isDark ? "text-white" : "text-stone-950"} ${open ? "max-h-[min(32rem,calc(100dvh-var(--rg-tabbar-h,4rem)-10.5rem))] opacity-100 shadow-2xl shadow-black/50 md:max-h-[calc(100dvh-8rem)]" : "pointer-events-none max-h-0 border-transparent opacity-0"}`}
           >
             <div className="space-y-3 p-3">
               <div className="flex items-center gap-3">
                 {trackMeta("md")}
+                <button
+                  type="button"
+                  onClick={() => setQueueOpen((v) => !v)}
+                  aria-label={queueOpen ? (locale === "fr" ? "Fermer la file" : "Close queue") : (locale === "fr" ? "Ouvrir la file" : "Open queue")}
+                  className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-full md:inline-flex ${t.subtleBtn}`}
+                >
+                  <IconQueue />
+                </button>
               </div>
-              {embedBlock(!isDesktop)}
-              <div>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={0.1}
-                  value={Math.min(100, Math.max(0, shownProgress))}
-                  disabled={external && !isSpotify}
-                  onChange={(e) => handleSeek(Number(e.target.value))}
-                  aria-label={locale === "fr" ? "Progression" : "Progress"}
-                  className={`rg-range rg-player-range h-5 w-full ${external && !isSpotify ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}
-                  style={{ ["--rg-range-fill" as string]: `${Math.min(100, Math.max(0, shownProgress))}%` }}
-                />
-              </div>
+              {embedBlock(true)}
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={0.1}
+                value={Math.min(100, Math.max(0, shownProgress))}
+                disabled={external && !isSpotify}
+                onChange={(e) => handleSeek(Number(e.target.value))}
+                aria-label={locale === "fr" ? "Progression" : "Progress"}
+                className={`rg-range rg-player-range h-5 w-full ${external && !isSpotify ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}
+                style={{ ["--rg-range-fill" as string]: `${Math.min(100, Math.max(0, shownProgress))}%` }}
+              />
               <div className="flex items-center justify-center gap-6">
                 <TransportBtn onClick={onPrev} label={locale === "fr" ? "Titre précédent" : "Previous"} isDark={isDark}><IconPrev /></TransportBtn>
                 <TransportBtn onClick={onToggle} label={isPlaying ? "Pause" : "Play"} large primary isDark={isDark}>
@@ -1157,17 +701,21 @@ export function GlobalMusicPlayer({
             </div>
           </div>
 
+          {/* Phone: tap = play/pause, long press = card. Desktop: click = card. */}
           <button
             type="button"
-            onClick={() => { if (!puckLongPressed.current) onToggle(); }}
+            onClick={() => {
+              if (puckLongPressed.current) { puckLongPressed.current = false; return; }
+              if (isDesktop) { if (open) closeCard(); else openCard(); } else onToggle();
+            }}
             onPointerDown={puckDown}
             onPointerUp={puckUp}
             onPointerCancel={puckUp}
             onPointerLeave={puckUp}
-            onContextMenu={(e) => { e.preventDefault(); setMobileMode("expanded"); }}
-            onKeyDown={(e) => { if (e.key === "ArrowUp") setMobileMode("expanded"); }}
-            aria-label={`${isPlaying ? "Pause" : "Play"} · ${track.title}`}
-            className="fixed right-3 bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+0.75rem)] z-50 h-[60px] w-[60px] select-none rounded-full shadow-xl shadow-black/50 [-webkit-touch-callout:none]"
+            onContextMenu={(e) => { e.preventDefault(); openCard(); }}
+            onKeyDown={(e) => { if (e.key === "ArrowUp") openCard(); }}
+            aria-label={isDesktop ? `${locale === "fr" ? "Lecteur" : "Player"} · ${track.title}` : `${isPlaying ? "Pause" : "Play"} · ${track.title}`}
+            className="fixed bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+0.75rem)] right-3 z-50 h-[60px] w-[60px] select-none rounded-full shadow-xl shadow-black/50 [-webkit-touch-callout:none] md:bottom-6 md:right-6"
           >
             <ImageWithFallback
               key={`cover-${track.id}`}
@@ -1190,111 +738,8 @@ export function GlobalMusicPlayer({
               {isPlaying ? <IconPause /> : <IconPlay />}
             </span>
           </button>
-        </div>
+        </>
       ) : null}
-
-      {/* ── Desktop floating panel ───────────────────────────────────────────── */}
-      <div
-        className={`fixed z-50 hidden transition-[opacity,transform] duration-300 md:block ${
-          desktopCollapsed ? "pointer-events-none translate-y-4 scale-95 opacity-0" : "translate-y-0 scale-100 opacity-100"
-        }`}
-        style={queueOpen
-          ? {
-              right: "calc(22rem + 1.5rem)",
-              bottom: "1.5rem",
-              left: "auto",
-              top: "auto",
-              width: 448,
-              maxHeight: "calc(100vh - 8rem)",
-            }
-          : {
-              left: `${desktopPos.x}px`,
-              top: `${desktopPos.y}px`,
-              width: 448,
-              maxHeight: "calc(100vh - 6.5rem)",
-            }}
-      >
-        <div
-          className={`flex h-full flex-col overflow-hidden ${t.panelBg} ${isDark ? "text-white shadow-2xl shadow-black/30" : "text-stone-950 shadow-2xl shadow-stone-300/35"}`}
-          style={{ borderRadius: "2rem" }}
-        >
-          {/* Cover art hero */}
-          <div className="relative shrink-0 overflow-hidden" style={{ height: 180, borderRadius: "2rem 2rem 0 0" }}>
-            <ImageWithFallback
-        key={`cover-${track.id}`}
-              src={track.cover_url.medium}
-              alt={track.title}
-              width={448}
-              height={180}
-              className={`rg-track-in h-full w-full object-cover ${isPlaying ? "animate-[rg-hero-image-drift_9s_ease-in-out_infinite_alternate]" : ""}`}
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background: isDark
-                  ? "linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(164,238,34,0.10) 55%, rgba(9,9,11,0.95) 100%)"
-                  : "linear-gradient(to bottom, rgba(255,255,255,0.05) 0%, rgba(164,238,34,0.06) 55%, rgba(255,255,255,0.96) 100%)",
-              }}
-            />
-            {/* drag handle — top left */}
-            <button
-              type="button"
-              onPointerDown={handleDeskDragStart}
-              className={`absolute left-3 top-3 inline-flex h-9 w-9 cursor-move items-center justify-center rounded-2xl backdrop-blur-sm ${isDark ? "bg-black/40 text-white hover:bg-black/60" : "bg-white/70 text-stone-950 hover:bg-white/90"}`}
-              aria-label="Drag to move"
-            >
-              <IconDots />
-            </button>
-            {/* action buttons — top right */}
-            <div className="absolute right-3 top-3 flex gap-2">
-              <button
-                type="button"
-                onClick={() => setQueueOpen((v) => !v)}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-full backdrop-blur-sm ${isDark ? "bg-black/40 text-white hover:bg-black/60" : "bg-white/70 text-stone-950 hover:bg-white/90"}`}
-                aria-label={queueOpen ? "Close queue" : "Open queue"}
-              >
-                <IconQueue />
-              </button>
-              <button
-                type="button"
-                onClick={() => { setQueueOpen(false); setDesktopCollapsed(true); }}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-full backdrop-blur-sm ${isDark ? "bg-black/40 text-white hover:bg-black/60" : "bg-white/70 text-stone-950 hover:bg-white/90"}`}
-                aria-label="Collapse player"
-              >
-                <IconChevronDown />
-              </button>
-            </div>
-            {/* track info overlay — bottom */}
-            <div className="absolute bottom-3 left-4 right-4">
-              <div className="flex items-center gap-3">
-                <Link
-                  href={getTrackHref(track)}
-                  className={`min-w-0 truncate text-xl font-black tracking-tight leading-tight hover:underline ${isDark ? "text-white" : "text-stone-950"}`}
-                >
-                  {track.title}
-                </Link>
-                <PlaybackSignal active={isPlaying} />
-              </div>
-              <div className="mt-1 flex items-center gap-2">
-                <Link
-                  href={getArtistHref(track)}
-                  className={`truncate text-sm hover:underline ${t.muted}`}
-                >
-                  {track.user.full_name || track.user.username}
-                </Link>
-                <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] ${t.badge}`}>
-                  {getTrackSourceLabel(track, locale)}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Desktop controls body */}
-          <div className="flex-1 overflow-auto px-4 py-4">
-            {expandedControls(isDesktop)}
-          </div>
-        </div>
-      </div>
 
       {desktopQueueSidebar}
     </>
