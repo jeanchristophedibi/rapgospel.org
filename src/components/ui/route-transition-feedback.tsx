@@ -6,20 +6,21 @@ import { AppLoader } from "@/components/ui/app-loader";
 
 const NAVIGATION_SOUND_SRC = "/sounds/transition-swoosh.mp3";
 const NAVIGATION_SOUND_VOLUME = 0.1;
+const SHOW_AFTER_MS = 400;
 
 export function RouteTransitionFeedback() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isVisible, setIsVisible] = useState(false);
   const pendingNavigationRef = useRef(false);
-  const hideTimeoutRef = useRef<number | null>(null);
+  const showTimeoutRef = useRef<number | null>(null);
   const fallbackTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     const clearTimers = () => {
-      if (hideTimeoutRef.current !== null) {
-        window.clearTimeout(hideTimeoutRef.current);
-        hideTimeoutRef.current = null;
+      if (showTimeoutRef.current !== null) {
+        window.clearTimeout(showTimeoutRef.current);
+        showTimeoutRef.current = null;
       }
       if (fallbackTimeoutRef.current !== null) {
         window.clearTimeout(fallbackTimeoutRef.current);
@@ -77,7 +78,8 @@ export function RouteTransitionFeedback() {
 
       clearTimers();
       pendingNavigationRef.current = true;
-      setIsVisible(true);
+      // Most pages are already fetched when the click lands: only a slow one gets the loader.
+      showTimeoutRef.current = window.setTimeout(() => setIsVisible(true), SHOW_AFTER_MS);
 
       try {
         const audio = new Audio(NAVIGATION_SOUND_SRC);
@@ -94,7 +96,7 @@ export function RouteTransitionFeedback() {
       fallbackTimeoutRef.current = window.setTimeout(() => {
         pendingNavigationRef.current = false;
         setIsVisible(false);
-      }, 1400);
+      }, 5000); // a click that never navigates must not leave the loader up
     };
 
     document.addEventListener("click", handleClick, true);
@@ -110,16 +112,13 @@ export function RouteTransitionFeedback() {
       return;
     }
 
-    if (fallbackTimeoutRef.current !== null) {
-      window.clearTimeout(fallbackTimeoutRef.current);
-      fallbackTimeoutRef.current = null;
+    // The new page is on screen: nothing to wait for.
+    for (const ref of [showTimeoutRef, fallbackTimeoutRef]) {
+      if (ref.current !== null) window.clearTimeout(ref.current);
+      ref.current = null;
     }
-
-    hideTimeoutRef.current = window.setTimeout(() => {
-      pendingNavigationRef.current = false;
-      setIsVisible(false);
-      hideTimeoutRef.current = null;
-    }, 220);
+    pendingNavigationRef.current = false;
+    setIsVisible(false);
   }, [pathname, searchParams]);
 
   return isVisible ? <AppLoader /> : null;

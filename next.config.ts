@@ -102,6 +102,12 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: OPTIMIZED_IMAGE_HOSTS.map((hostname) => ({ protocol: "https" as const, hostname })),
+    // Covers and photos do not change under the same address: resize each one once a month, not every 4 hours.
+    minimumCacheTTL: 2_592_000,
+  },
+  experimental: {
+    // A page seen less than a minute ago is shown again without asking the server.
+    staleTimes: { dynamic: 60 },
   },
 
 };
