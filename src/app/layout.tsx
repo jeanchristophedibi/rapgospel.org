@@ -47,6 +47,10 @@ export default async function RootLayout({
       translate="no"
       suppressHydrationWarning
     >
+      <head>
+        <link rel="preconnect" href="https://open.spotify.com" />
+        <link rel="dns-prefetch" href="https://www.youtube-nocookie.com" />
+      </head>
       <body className={`${inter.variable} ${geistMono.variable} ${archivo.variable} notranslate antialiased`} translate="no">
         <PreferencesProvider
           defaultLocale={defaults.locale}

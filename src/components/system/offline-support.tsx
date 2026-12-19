@@ -10,7 +10,13 @@ export function OfflineSupport() {
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
-      void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      if (process.env.NODE_ENV === "production") {
+        void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      } else {
+        // In dev the worker would serve stale chunks and env values: remove any left over.
+        void navigator.serviceWorker.getRegistrations().then((list) => list.forEach((r) => void r.unregister()));
+        void caches.keys().then((keys) => keys.filter((k) => k.startsWith("rg-")).forEach((k) => void caches.delete(k)));
+      }
     }
     const update = () => setOffline(!navigator.onLine);
     update();

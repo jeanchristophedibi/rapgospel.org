@@ -1,5 +1,6 @@
 "use client";
 
+import { warmSpotifyApi } from "@/components/player/spotify-embed";
 import {
   createContext,
   type ReactNode,
@@ -204,6 +205,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     audio.volume = volume;
     audio.muted = volume <= 0;
   }, [isEmbedRoute, isSmartLinkRoute, volume]);
+
+  // The embedded players (Spotify, YouTube) are the slow part of a first play: load their script while the page is idle.
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
+    idle(() => warmSpotifyApi());
+  }, []);
 
   useEffect(() => {
     const audio = audioRef.current;

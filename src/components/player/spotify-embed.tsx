@@ -37,6 +37,11 @@ function loadApi(): Promise<IFrameAPI> {
   return window.__rgSpotifyApi;
 }
 
+/** Fetches Spotify's iFrame API ahead of the first play, so the click only has to build the iframe. */
+export function warmSpotifyApi() {
+  if (typeof window !== "undefined") void loadApi();
+}
+
 export function spotifyUriFromEmbedUrl(url: string | null | undefined) {
   const match = url?.match(/open\.spotify\.com\/embed\/(track|episode|album|playlist)\/([A-Za-z0-9]+)/);
   return match ? `spotify:${match[1]}:${match[2]}` : null;
@@ -90,8 +95,11 @@ export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function Spoti
     },
   }), []);
 
+  const mountedRef = useRef(false);
+
   useEffect(() => {
     let cancelled = false;
+    mountedRef.current = true;
     const host = hostRef.current;
     if (!host) return;
     const target = document.createElement("div");
@@ -133,7 +141,9 @@ export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function Spoti
       cancelled = true;
       if (endTimerRef.current) clearTimeout(endTimerRef.current);
       // Unmounting stops Spotify's audio: tell the app so its play button does not keep showing "playing".
-      if (playingRef.current) callbacksRef.current.onPlayingChange(false);
+      mountedRef.current = false;
+      // React dev remounts effects at once: only a real unmount (still unmounted a tick later) reports "stopped".
+      if (playingRef.current) setTimeout(() => { if (!mountedRef.current) callbacksRef.current.onPlayingChange(false); }, 0);
       controllerRef.current?.destroy();
       controllerRef.current = null;
       loadedUriRef.current = null;
