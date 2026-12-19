@@ -35,16 +35,17 @@ const BACK: Record<Endpoint, { href: string; fr: string; en: string }> = {
 };
 
 /** Release, album and playlist pages share one layout: cover, big play button, tracklist, more from the artist. */
-export function CollectionDetailPage({ slug, endpoint }: { slug: string; endpoint: Endpoint }) {
+/** `initialItem` and `initialArtist` come from the server; without them the page loads them itself. */
+export function CollectionDetailPage({ slug, endpoint, initialItem, initialArtist }: { slug: string; endpoint: Endpoint; initialItem?: PlaylistDetailItem; initialArtist?: ArtistDetailItem }) {
   const { locale, theme } = usePreferences();
   const { user } = useAuth();
   const isDark = theme === "dark";
   const t = useLecteurTheme(isDark);
   const fr = locale === "fr";
-  const [item, setItem] = useState<PlaylistDetailItem | null>(null);
-  const [artist, setArtist] = useState<ArtistDetailItem | null>(null);
+  const [item, setItem] = useState<PlaylistDetailItem | null>(initialItem ?? null);
+  const [artist, setArtist] = useState<ArtistDetailItem | null>(initialArtist ?? null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialItem);
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState("");
   const { play, listPlaying } = usePlayList(item?.tracks ?? []);
@@ -54,6 +55,7 @@ export function CollectionDetailPage({ slug, endpoint }: { slug: string; endpoin
     : { loading: "Loading…", failed: "Unable to load this page.", notFound: "This page does not exist or is no longer online.", tracks: "tracks", track: "track", min: "min", listen: "Play", pause: "Pause", play: "Play", share: "Share", copied: "Link copied", about: "About", more: "More from", empty: "No tracks yet.", save: "Save", saved: "Saved", with: "with" };
 
   useEffect(() => {
+    if (initialItem) return;
     const base = getPublicPlaylistsApiBaseUrl();
     if (!base) {
       setError(copy.failed);
@@ -77,19 +79,19 @@ export function CollectionDetailPage({ slug, endpoint }: { slug: string; endpoin
       .finally(() => setLoading(false));
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- copy only changes with the locale
-  }, [slug, endpoint]);
+  }, [slug, endpoint, initialItem]);
 
   const artistHandle = item?.user.username;
   useEffect(() => {
     const base = getPublicArtistsApiBaseUrl();
-    if (!base || !artistHandle) return;
+    if (!base || !artistHandle || initialArtist) return;
     const controller = new AbortController();
     listenerFetch(`${base}/artists/${artistHandle}`, { headers: { Accept: "application/json" }, signal: controller.signal })
       .then((response) => (response.ok ? (response.json() as Promise<Record<string, unknown>>) : null))
       .then((payload) => setArtist(payload ? mapArtistDetail(payload) : null))
       .catch(() => {});
     return () => controller.abort();
-  }, [artistHandle]);
+  }, [artistHandle, initialArtist]);
 
   if (!item) {
     return (
@@ -106,7 +108,7 @@ export function CollectionDetailPage({ slug, endpoint }: { slug: string; endpoin
   const owner = item.user.full_name || item.user.name || item.user.username;
   const minutes = totalMinutes(item.tracks);
   const date = item.release_date
-    ? new Date(item.release_date).toLocaleDateString(fr ? "fr-FR" : "en-US", { day: "numeric", month: "long", year: "numeric" })
+    ? new Date(item.release_date).toLocaleDateString(fr ? "fr-FR" : "en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) // UTC: same day on the server and in every browser
     : "";
   const facts = [
     `${item.tracks.length} ${item.tracks.length > 1 ? copy.tracks : copy.track}`,
@@ -132,7 +134,7 @@ export function CollectionDetailPage({ slug, endpoint }: { slug: string; endpoin
       <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-8">
         <BackLink href={BACK[endpoint].href} label={fr ? BACK[endpoint].fr : BACK[endpoint].en} isDark={isDark} />
         <div className="mt-6 grid grid-cols-1 items-end gap-6 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-10">
-          <ImageWithFallback src={item.cover_url.large} alt="" width={576} height={576} priority className="aspect-square w-full max-w-[16rem] rounded-2xl object-cover shadow-[0_26px_70px_rgba(0,0,0,0.45)] sm:max-w-none" />
+          <ImageWithFallback src={item.cover_url.large} alt="" width={576} height={576} sizes="(min-width: 1024px) 18rem, 16rem" preload fetchPriority="high" className="aspect-square w-full max-w-[16rem] rounded-2xl object-cover shadow-[0_26px_70px_rgba(0,0,0,0.45)] sm:max-w-none" />
           <div className="min-w-0">
             <MonoLabel isDark={isDark}>{[releaseKindLabel(item.kind), date].filter(Boolean).join(" · ")}</MonoLabel>
             <h1 className="mt-2 rg-title-md">{item.title}</h1>

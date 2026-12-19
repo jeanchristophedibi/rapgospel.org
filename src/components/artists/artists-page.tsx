@@ -14,14 +14,15 @@ import { mapArtistDetail } from "@/lib/api/artists";
 import { usePlayer } from "@/components/player/player-provider";
 import { PlayIcon, StatusBox, VerifiedBadge, useLecteurTheme } from "@/components/lecteur/lecteur";
 
-export function ArtistsPage() {
+/** `initialArtists`: the unfiltered list, already loaded on the server. */
+export function ArtistsPage({ initialArtists }: { initialArtists?: ArtistListItem[] }) {
   const { locale, theme } = usePreferences();
   const isDark = theme === "dark";
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ArtistFilter>("all");
-  const [artists, setArtists] = useState<ArtistListItem[]>([]);
+  const [artists, setArtists] = useState<ArtistListItem[]>(initialArtists ?? []);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!initialArtists);
   const [loadingPlay, setLoadingPlay] = useState<string | null>(null);
   const { playTrackList } = usePlayer();
   const t = useLecteurTheme(isDark);
@@ -75,6 +76,12 @@ export function ArtistsPage() {
       };
 
   useEffect(() => {
+    if (initialArtists && filter === "all" && !query.trim()) {
+      setArtists(initialArtists);
+      setErrorMessage(null);
+      setIsLoading(false);
+      return;
+    }
     const apiBaseUrl = getPublicArtistsApiBaseUrl();
     if (!apiBaseUrl) {
       setErrorMessage("Missing NEXT_PUBLIC_RAPGOSPEL_API_URL configuration.");
@@ -128,7 +135,7 @@ export function ArtistsPage() {
       });
 
     return () => controller.abort();
-  }, [filter, query]);
+  }, [filter, query, initialArtists]);
 
   if (isMaintenanceMessage(errorMessage, locale)) {
     return (

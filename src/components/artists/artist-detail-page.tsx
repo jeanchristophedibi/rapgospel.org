@@ -13,18 +13,19 @@ import { toggleArtistFollow } from "@/lib/api/social-dashboard";
 import { getPublicArtistsApiBaseUrl, mapArtistDetail, mapArtistListItem, type ArtistDetailItem, type ArtistListItem } from "@/lib/api/artists";
 import { listenerFetch } from "@/lib/api-base-url";
 
-export function ArtistDetailPage({ username }: { username: string }) {
+/** `initialArtist` and `initialRelated` come from the server; without them the page loads them itself. */
+export function ArtistDetailPage({ username, initialArtist, initialRelated }: { username: string; initialArtist?: ArtistDetailItem; initialRelated?: ArtistListItem[] }) {
   const { user } = useAuth();
   const { locale, theme } = usePreferences();
   const isDark = theme === "dark";
-  const [artist, setArtist] = useState<ArtistDetailItem | null>(null);
+  const [artist, setArtist] = useState<ArtistDetailItem | null>(initialArtist ?? null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!initialArtist);
   const [isFollowing, setIsFollowing] = useState(false);
   const [isSubmittingFollow, setIsSubmittingFollow] = useState(false);
   const [followError, setFollowError] = useState("");
   const [showAllTracks, setShowAllTracks] = useState(false);
-  const [related, setRelated] = useState<ArtistListItem[]>([]);
+  const [related, setRelated] = useState<ArtistListItem[]>(() => (initialRelated ?? []).filter((item) => item.username !== username).slice(0, 4));
   const { play, listPlaying } = usePlayList(artist?.tracks ?? []);
   const t = useLecteurTheme(isDark);
 
@@ -118,6 +119,7 @@ export function ArtistDetailPage({ username }: { username: string }) {
 
 
   useEffect(() => {
+    if (initialArtist) return;
     const apiBaseUrl = getPublicArtistsApiBaseUrl();
     if (!apiBaseUrl) {
       setErrorMessage("Missing NEXT_PUBLIC_RAPGOSPEL_API_URL configuration.");
@@ -156,11 +158,11 @@ export function ArtistDetailPage({ username }: { username: string }) {
       });
 
     return () => controller.abort();
-  }, [username, copy.failed]);
+  }, [username, copy.failed, initialArtist]);
 
   useEffect(() => {
     const apiBaseUrl = getPublicArtistsApiBaseUrl();
-    if (!apiBaseUrl) return;
+    if (!apiBaseUrl || initialRelated) return;
     const controller = new AbortController();
     listenerFetch(`${apiBaseUrl}/artists?per_page=12`, { headers: { Accept: "application/json" }, signal: controller.signal })
       .then((response) => (response.ok ? (response.json() as Promise<Record<string, unknown>>) : null))
@@ -170,7 +172,7 @@ export function ArtistDetailPage({ username }: { username: string }) {
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [username]);
+  }, [username, initialRelated]);
 
   if (!artist) {
     return (
@@ -227,7 +229,7 @@ export function ArtistDetailPage({ username }: { username: string }) {
       <NavbarSection />
 
       <section className="relative isolate flex min-h-[20rem] items-end overflow-hidden sm:min-h-[26rem] lg:min-h-[30rem]">
-        <ImageWithFallback src={artist.avatar_url.large} alt="" width={1400} height={900} priority className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_30%]" />
+        <ImageWithFallback src={artist.avatar_url.large} alt="" width={1400} height={900} sizes="100vw" preload fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_30%]" />
         <div className={isDark ? "absolute inset-0 -z-10 bg-gradient-to-b from-black/10 via-black/35 to-[#141414]" : "absolute inset-0 -z-10 bg-gradient-to-b from-black/5 via-black/25 to-stone-100"} />
         <div className="mx-auto w-full max-w-6xl px-4 pb-5 sm:px-8">
           <BackLink href="/artists" label={copy.back} isDark />

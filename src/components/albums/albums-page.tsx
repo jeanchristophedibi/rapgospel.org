@@ -1,7 +1,8 @@
 "use client";
 
 import { CollectionListPage } from "@/components/lecteur/collection-list-page";
+import type { PlaylistListItem } from "@/lib/api/playlists";
 
-export function AlbumsPage() {
-  return <CollectionListPage endpoint="albums" />;
+export function AlbumsPage({ initialItems }: { initialItems?: PlaylistListItem[] }) {
+  return <CollectionListPage endpoint="albums" initialItems={initialItems} />;
 }

@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { TrackDetailPage } from "@/components/tracks/track-detail-page";
-import { fetchTrackDetail } from "@/lib/api/tracks";
+import { mapArtistDetail } from "@/lib/api/artists";
+import { mapTrackDetailItem, mapTrackListItem } from "@/lib/api/tracks";
+import { getPublicJson } from "@/lib/catalog";
 
-export const dynamic = "force-dynamic";
+async function loadTrack(slug: string) {
+  const { status, data } = await getPublicJson(`/tracks/${encodeURIComponent(slug)}`);
+  if (!data) return { status, track: null, relatedTracks: [] };
+  return {
+    status,
+    track: mapTrackDetailItem(data.track ?? data.data ?? data),
+    relatedTracks: (Array.isArray(data.related_tracks) ? data.related_tracks : []).map(mapTrackListItem),
+  };
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const result = await fetchTrackDetail(slug);
-  if (!result.ok) return { title: "Titre" };
+  const { track } = await loadTrack(slug);
+  if (!track) return { title: "Titre" };
 
-  const { track } = result;
   const artist = track.user.full_name || track.user.name || track.user.username;
   const title = artist ? `${track.title} · ${artist}` : track.title;
   const description = track.description || `Écoute ${track.title}${artist ? ` de ${artist}` : ""} sur rapgospel.org.`;
@@ -30,5 +40,11 @@ export default async function Page({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return <TrackDetailPage slug={slug} />;
+  const { status, track, relatedTracks } = await loadTrack(slug);
+  // Only a definite 404 is "not found"; an API outage keeps the page's own loading and error state.
+  if (status === 404) notFound();
+  const artist = track?.user.username ? (await getPublicJson(`/artists/${encodeURIComponent(track.user.username)}`)).data : null;
+
+  // key: going from one track to another starts from the new track's data, not the previous state.
+  return <TrackDetailPage key={slug} slug={slug} track={track ?? undefined} relatedTracks={relatedTracks} initialArtist={artist ? mapArtistDetail(artist) : undefined} />;
 }

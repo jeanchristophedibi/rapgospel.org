@@ -1,7 +1,8 @@
 import { ArtistsPage } from "@/components/artists/artists-page";
+import { mapArtistListItem } from "@/lib/api/artists";
+import { getPublicJson, listOf } from "@/lib/catalog";
 
-export const dynamic = "force-dynamic";
-
-export default function Page() {
-  return <ArtistsPage />;
+export default async function Page() {
+  const { data } = await getPublicJson("/artists?per_page=24");
+  return <ArtistsPage initialArtists={data ? listOf(data).map(mapArtistListItem) : undefined} />;
 }

@@ -45,6 +45,8 @@ type TrackDetailPageProps = {
   track?: TrackDetailItem;
   relatedTracks?: TrackListItem[];
   errorMessage?: string;
+  /** The track's artist, already loaded on the server. */
+  initialArtist?: ArtistDetailItem;
 };
 
 type TrackComment = {
@@ -56,7 +58,7 @@ type TrackComment = {
   createdAt: string;
 };
 
-export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: initialRelatedTracks = [], errorMessage: initialErrorMessage }: TrackDetailPageProps) {
+export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: initialRelatedTracks = [], errorMessage: initialErrorMessage, initialArtist }: TrackDetailPageProps) {
   const { locale, theme } = usePreferences();
   const { user } = useAuth();
   const isDark = theme === "dark";
@@ -76,7 +78,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
   const [errorMessage, setErrorMessage] = useState<string | null>(initialErrorMessage ?? null);
   const [isLoading, setIsLoading] = useState(!initialTrack);
   const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(0);
+  const [likeCount, setLikeCount] = useState(initialTrack?.likes ?? 0);
   const [saved, setSaved] = useState(false);
   const [comments, setComments] = useState<TrackComment[]>([]);
   const [commentBody, setCommentBody] = useState("");
@@ -89,8 +91,8 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
   const [isSubmittingLike, setIsSubmittingLike] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [isSubmittingSave, setIsSubmittingSave] = useState(false);
-  const [artistAvatarUrl, setArtistAvatarUrl] = useState<string | null>(null);
-  const [artistDetail, setArtistDetail] = useState<ArtistDetailItem | null>(null);
+  const [artistAvatarUrl, setArtistAvatarUrl] = useState<string | null>(initialArtist ? initialArtist.avatar_url.medium || initialArtist.avatar_url.small || null : null);
+  const [artistDetail, setArtistDetail] = useState<ArtistDetailItem | null>(initialArtist ?? null);
   const t = useLecteurTheme(isDark);
 
   const isCurrentTrack = currentTrackId === track?.id;
@@ -275,6 +277,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
   }, [track, user]);
 
   useEffect(() => {
+    if (initialArtist) return;
     if (!track?.user.username) {
       setArtistAvatarUrl(null);
       return;
@@ -314,7 +317,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
       });
 
     return () => controller.abort();
-  }, [track?.user.username]);
+  }, [track?.user.username, initialArtist]);
 
   useEffect(() => {
     if (!track) {
@@ -705,7 +708,9 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
             alt=""
             width={576}
             height={576}
+            sizes="(min-width: 1024px) 18rem, 16rem"
             preload
+            fetchPriority="high"
             className="aspect-square w-full max-w-[16rem] rounded-2xl object-cover shadow-[0_26px_70px_rgba(0,0,0,0.45)] sm:max-w-none"
           />
           <div className="min-w-0">

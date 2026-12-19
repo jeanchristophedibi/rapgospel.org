@@ -33,14 +33,15 @@ function hrefFor(endpoint: Endpoint, item: PlaylistListItem) {
 }
 
 /** Playlists, releases and albums lists: the newest one large with a play button, then a grid of covers. */
-export function CollectionListPage({ endpoint }: { endpoint: Endpoint }) {
+/** `initialItems`: the unfiltered list, already loaded on the server. */
+export function CollectionListPage({ endpoint, initialItems }: { endpoint: Endpoint; initialItems?: PlaylistListItem[] }) {
   const { locale, theme } = usePreferences();
   const isDark = theme === "dark";
   const t = useLecteurTheme(isDark);
   const fr = locale === "fr";
   const [kind, setKind] = useState<PlaylistKind>("all");
-  const [items, setItems] = useState<PlaylistListItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<PlaylistListItem[]>(initialItems ?? []);
+  const [loading, setLoading] = useState(!initialItems);
   const [error, setError] = useState<string | null>(null);
   const [playingSlug, setPlayingSlug] = useState<string | null>(null);
   const { playTrackList, togglePlayback, isPlaying } = usePlayer();
@@ -50,6 +51,12 @@ export function CollectionListPage({ endpoint }: { endpoint: Endpoint }) {
     : { count: "items", tracks: "tracks", listen: "Play", open: "Open", all: "Everything", loading: "Loading…", empty: "Nothing here yet.", failed: "Unable to load this list." };
 
   useEffect(() => {
+    if (initialItems && kind === "all") {
+      setItems(initialItems);
+      setError(null);
+      setLoading(false);
+      return;
+    }
     const base = getPublicPlaylistsApiBaseUrl();
     if (!base) {
       setError(copy.failed);
@@ -76,7 +83,7 @@ export function CollectionListPage({ endpoint }: { endpoint: Endpoint }) {
       .finally(() => setLoading(false));
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- copy only changes with the locale
-  }, [endpoint, kind]);
+  }, [endpoint, kind, initialItems]);
 
   const featured = items[0] ?? null;
   const rest = items.slice(1);
@@ -138,7 +145,7 @@ export function CollectionListPage({ endpoint }: { endpoint: Endpoint }) {
             <>
               <div className={`grid grid-cols-1 items-center gap-5 rounded-3xl p-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:p-6 ${isDark ? "bg-zinc-900/70" : "border border-stone-200 bg-white"}`}>
                 <Link href={hrefFor(endpoint, featured)} className="block max-w-[14rem]">
-                  <ImageWithFallback src={featured.cover_url.large} alt="" width={448} height={448} className="aspect-square w-full rounded-2xl object-cover" />
+                  <ImageWithFallback src={featured.cover_url.large} alt="" width={448} height={448} sizes="14rem" preload fetchPriority="high" className="aspect-square w-full rounded-2xl object-cover" />
                 </Link>
                 <div className="min-w-0">
                   <p className="font-mono text-xs uppercase tracking-[0.14em] text-brand-500">{releaseKindLabel(featured.kind)}{featured.release_date ? ` · ${featured.release_date.slice(0, 4)}` : ""}</p>

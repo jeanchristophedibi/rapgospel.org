@@ -22,18 +22,19 @@ const TAGS: { value: TrackTag; fr: string; en: string }[] = [
 
 const PER_PAGE = 24;
 
-export function TracksPage({ selectedTag = "all" }: { selectedTag?: TrackTag }) {
+/** `initial` (first page of `selectedTag`) and `initialFeatured` come from the server; without them the page loads them itself. */
+export function TracksPage({ selectedTag = "all", initial, initialFeatured }: { selectedTag?: TrackTag; initial?: { tracks: TrackListItem[]; lastPage: number }; initialFeatured?: PlaylistListItem }) {
   const { locale, theme } = usePreferences();
   const isDark = theme === "dark";
   const t = useLecteurTheme(isDark);
   const fr = locale === "fr";
   const [tag, setTag] = useState<TrackTag>(selectedTag);
-  const [tracks, setTracks] = useState<TrackListItem[]>([]);
+  const [tracks, setTracks] = useState<TrackListItem[]>(initial?.tracks ?? []);
   const [page, setPage] = useState(1);
-  const [lastPage, setLastPage] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const [lastPage, setLastPage] = useState(initial?.lastPage ?? 1);
+  const [loading, setLoading] = useState(!initial);
   const [error, setError] = useState<string | null>(null);
-  const [featured, setFeatured] = useState<PlaylistListItem | null>(null);
+  const [featured, setFeatured] = useState<PlaylistListItem | null>(initialFeatured ?? null);
   const [featuredPlaying, setFeaturedPlaying] = useState(false);
   const { playTrackList, togglePlayback, isPlaying } = usePlayer();
   const { play, listPlaying } = usePlayList(tracks);
@@ -43,6 +44,13 @@ export function TracksPage({ selectedTag = "all" }: { selectedTag?: TrackTag }) 
     : { title: "Tracks", playAll: "Play all", pause: "Pause", play: "Play", listen: "Play", newest: "New", open: "Open release", more: "Load more tracks", loading: "Loading tracks…", empty: "No tracks in this category yet.", failed: "Unable to load tracks.", tracks: "tracks" };
 
   useEffect(() => {
+    if (initial && tag === selectedTag && page === 1) {
+      setTracks(initial.tracks);
+      setLastPage(initial.lastPage);
+      setError(null);
+      setLoading(false);
+      return;
+    }
     const base = getPublicTracksApiBaseUrl();
     if (!base) {
       setError(copy.failed);
@@ -75,11 +83,11 @@ export function TracksPage({ selectedTag = "all" }: { selectedTag?: TrackTag }) 
       .finally(() => setLoading(false));
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- copy only changes with the locale
-  }, [tag, page]);
+  }, [tag, page, initial, selectedTag]);
 
   useEffect(() => {
     const base = getPublicPlaylistsApiBaseUrl();
-    if (!base) return;
+    if (!base || initialFeatured) return;
     const controller = new AbortController();
     listenerFetch(`${base}/releases?per_page=1`, { headers: { Accept: "application/json" }, signal: controller.signal })
       .then((response) => (response.ok ? (response.json() as Promise<Record<string, unknown>>) : null))
@@ -89,7 +97,7 @@ export function TracksPage({ selectedTag = "all" }: { selectedTag?: TrackTag }) 
       })
       .catch(() => {});
     return () => controller.abort();
-  }, []);
+  }, [initialFeatured]);
 
   const chooseTag = (value: TrackTag) => {
     setTag(value);
@@ -115,7 +123,7 @@ export function TracksPage({ selectedTag = "all" }: { selectedTag?: TrackTag }) 
   };
 
   const featuredDate = featured?.release_date
-    ? new Date(featured.release_date).toLocaleDateString(fr ? "fr-FR" : "en-US", { day: "numeric", month: "short", year: "numeric" })
+    ? new Date(featured.release_date).toLocaleDateString(fr ? "fr-FR" : "en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) // UTC: same day on the server and in every browser
     : "";
 
   return (
@@ -137,7 +145,7 @@ export function TracksPage({ selectedTag = "all" }: { selectedTag?: TrackTag }) 
 
         {featured ? (
           <div className={`mt-8 grid grid-cols-1 items-center gap-5 rounded-3xl p-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:p-6 ${isDark ? "bg-zinc-900/70" : "border border-stone-200 bg-white"}`}>
-            <ImageWithFallback src={featured.cover_url.large} alt="" width={448} height={448} loading="eager" fetchPriority="high" className="aspect-square w-full max-w-[14rem] rounded-2xl object-cover" />
+            <ImageWithFallback src={featured.cover_url.large} alt="" width={448} height={448} sizes="14rem" preload fetchPriority="high" className="aspect-square w-full max-w-[14rem] rounded-2xl object-cover" />
             <div className="min-w-0">
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-brand-500">{[copy.newest, featuredDate].filter(Boolean).join(" · ")}</p>
               <h2 className="mt-2 text-4xl leading-[0.9] sm:text-5xl">{featured.title}</h2>
