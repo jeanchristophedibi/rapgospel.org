@@ -130,7 +130,8 @@ export function CollectionListPage({ endpoint }: { endpoint: Endpoint }) {
           {error ? (
             <StatusBox isDark={isDark} tone="error">{error}</StatusBox>
           ) : loading && items.length === 0 ? (
-            <StatusBox isDark={isDark}>{copy.loading}</StatusBox>
+            // Full-height while loading: the footer stays below the fold instead of jumping.
+            <div className="min-h-[100svh]"><StatusBox isDark={isDark}>{copy.loading}</StatusBox></div>
           ) : !featured ? (
             <StatusBox isDark={isDark}>{copy.empty}</StatusBox>
           ) : (
