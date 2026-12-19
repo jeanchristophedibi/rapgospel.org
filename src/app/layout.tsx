@@ -13,14 +13,18 @@ import { readSessionToken } from "@/lib/session";
 import { ScrollRevealProvider } from "@/components/ui/scroll-reveal-provider";
 import { getPreferenceDefaults } from "@/lib/preferences";
 import "./globals.css";
+import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], style: ["normal", "italic"], axes: ["wdth"] });
 
 export const metadata: Metadata = {
-  title: "rapgospel.org",
-  description: "Stream rapgospel.org.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "rapgospel.org", template: "%s | rapgospel.org" },
+  description: SITE_DESCRIPTION,
+  openGraph: { siteName: "rapgospel.org", type: "website", locale: "fr_FR", description: SITE_DESCRIPTION },
+  twitter: { card: "summary" },
   other: {
     google: "notranslate",
   },
