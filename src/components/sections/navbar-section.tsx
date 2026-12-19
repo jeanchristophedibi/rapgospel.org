@@ -9,9 +9,7 @@ import { useInAppNotifications } from "@/components/notifications/in-app-notific
 import { ApplePillSwitch } from "@/components/ui/apple-switch";
 import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { usePreferences } from "@/components/ui/preferences-provider";
-import { authedFetch } from "@/lib/authed-fetch";
-import { getPublicCartApiBaseUrl, mapCartPayload } from "@/lib/api/cart";
-import { buildCurrencyUrl, getCurrencyLabel } from "@/lib/currency";
+import { getCurrencyLabel } from "@/lib/currency";
 import type { Theme } from "@/lib/preferences";
 
 function SearchIcon() {
@@ -54,16 +52,6 @@ function MoonIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
       <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-    </svg>
-  );
-}
-
-function CartIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-      <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-      <line x1="3" y1="6" x2="21" y2="6" />
-      <path d="M16 10a4 4 0 0 1-8 0" />
     </svg>
   );
 }
@@ -149,24 +137,12 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
   const router = useRouter();
   const { user: sessionUser, setUser } = useAuth();
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useInAppNotifications();
-  const [isMounted, setIsMounted] = useState(false);
-  const [cartCount, setCartCount] = useState(0);
-  const [cartVersion, setCartVersion] = useState(0);
-  useEffect(() => {
-    const bump = () => setCartVersion((v) => v + 1);
-    window.addEventListener("rg-cart-changed", bump);
-    return () => window.removeEventListener("rg-cart-changed", bump);
-  }, []);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
   const [desktopCurrencyOpen, setDesktopCurrencyOpen] = useState(false);
   const [desktopNotificationsOpen, setDesktopNotificationsOpen] = useState(false);
   const [mobileCurrencyOpen, setMobileCurrencyOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -211,44 +187,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
     window.addEventListener("pointerdown", handlePointerDown);
     return () => window.removeEventListener("pointerdown", handlePointerDown);
   }, [desktopMenuOpen]);
-
-  useEffect(() => {
-    const apiBaseUrl = getPublicCartApiBaseUrl();
-
-    if (!apiBaseUrl || !sessionUser) {
-      setCartCount(0);
-      return;
-    }
-
-    const controller = new AbortController();
-
-    authedFetch(buildCurrencyUrl(`${apiBaseUrl}/cart`, currency), {
-      headers: {
-        Accept: "application/json",
-      },
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error("Unable to load cart.");
-        }
-
-        return response.json() as Promise<Record<string, unknown>>;
-      })
-      .then((payload) => {
-        const cart = mapCartPayload(payload);
-        setCartCount(cart.items.reduce((sum, item) => sum + item.qty, 0));
-      })
-      .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError") {
-          return;
-        }
-
-        setCartCount(0);
-      });
-
-    return () => controller.abort();
-  }, [currency, sessionUser, cartVersion]);
 
   const handleCurrencyChange = (nextCurrency: string) => {
     setCurrency(nextCurrency as typeof currency);
@@ -298,7 +236,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
     ? "relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-zinc-950/90 text-zinc-100 shadow-lg shadow-black/10 hover:bg-zinc-900"
     : "relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 shadow-lg shadow-stone-200/40 hover:bg-stone-100";
 
-  const cartHref = sessionUser ? "/dashboard/cart" : "/product_cart";
   const accountHref = sessionUser ? "/dashboard" : "/users/sign_in";
   const accountLabel = sessionUser ? sessionUser.name : locale === "fr" ? "Connexion" : "Log in";
   const registerLabel = locale === "fr" ? "Inscription" : "Register";
@@ -420,17 +357,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                     </div>
                   ) : null}
                 </div>
-              ) : null}
-
-              {isMounted && cartCount > 0 ? (
-                <Link href={cartHref} aria-label={locale === "fr" ? "Panier" : "Cart"} className={iconButtonClassName}>
-                  <CartIcon />
-                  {cartCount > 0 ? (
-                    <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                      {cartCount > 99 ? "99+" : cartCount}
-                    </span>
-                  ) : null}
-                </Link>
               ) : null}
 
               {sessionUser ? (
@@ -568,17 +494,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                 </button>
               ) : null}
 
-              {isMounted && cartCount > 0 ? (
-                <Link href={cartHref} aria-label={locale === "fr" ? "Panier" : "Cart"} className={iconButtonClassName}>
-                  <CartIcon />
-                  {cartCount > 0 ? (
-                    <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                      {cartCount > 99 ? "99+" : cartCount}
-                    </span>
-                  ) : null}
-                </Link>
-              ) : null}
-
               {sessionUser ? (
               <button
                 type="button"
@@ -611,12 +526,9 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
               <p className={isDark ? "text-[11px] uppercase tracking-[0.22em] text-zinc-500" : "text-[11px] uppercase tracking-[0.22em] text-stone-500"}>
                 {locale === "fr" ? "Acces rapide" : "Quick access"}
               </p>
-              <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="mt-4 grid gap-3">
                 <Link href={accountHref} className={isDark ? "rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white" : "rounded-2xl border border-stone-300 bg-stone-50 px-4 py-3 text-sm font-semibold text-stone-900"}>
                   {sessionUser ? (locale === "fr" ? "Mon dashboard" : "My dashboard") : accountLabel}
-                </Link>
-                <Link href={cartHref} className={isDark ? "rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white" : "rounded-2xl border border-stone-300 bg-stone-50 px-4 py-3 text-sm font-semibold text-stone-900"}>
-                  {locale === "fr" ? "Panier" : "Cart"}
                 </Link>
               </div>
             </div>

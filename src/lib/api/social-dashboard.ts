@@ -111,28 +111,6 @@ export async function togglePlaylistSave(slug: string, save: boolean) {
   };
 }
 
-export async function toggleEventSave(slug: string, save: boolean) {
-  const apiBaseUrl = getApiBaseUrl();
-  if (!apiBaseUrl) {
-    throw new Error("Missing NEXT_PUBLIC_RAPGOSPEL_API_URL configuration.");
-  }
-
-  const response = await authedFetch(`${apiBaseUrl}/events/${slug}/save`, {
-    method: save ? "POST" : "DELETE",
-    headers: getAuthHeaders(),
-  });
-  const payload = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(resolveListenerErrorMessage(response.status, payload, `Unable to update event save (${response.status}).`));
-  }
-
-  return {
-    saved: Boolean((payload as Record<string, unknown>).saved),
-    saves_count: Number((payload as Record<string, unknown>).saves_count ?? 0),
-  };
-}
-
 export async function sendTrackListen(slug: string, source: string) {
   const apiBaseUrl = getApiBaseUrl();
   if (!apiBaseUrl) {
