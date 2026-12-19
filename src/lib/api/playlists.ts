@@ -150,11 +150,6 @@ export function getPublicPlaylistsApiBaseUrl() {
   return PUBLIC_API_BASE_URL || null;
 }
 
-export function normalizePlaylistKind(value: string | undefined): PlaylistKind {
-  const supported: PlaylistKind[] = ["all", "playlist", "album", "ep", "demo"];
-  return supported.includes((value ?? "all") as PlaylistKind) ? ((value ?? "all") as PlaylistKind) : "all";
-}
-
 export function mapPlaylistListItem(value: unknown): PlaylistListItem {
   const item = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
   const slug = typeof item.slug === "string" ? item.slug : String(item.id ?? "");

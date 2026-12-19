@@ -97,5 +97,3 @@ export type Track = {
   release_title?: string;
 };
 
-export const appName = "rapgospel.org";
-export const displayHero = true;

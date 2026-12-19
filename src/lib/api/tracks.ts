@@ -56,21 +56,6 @@ export type TrackTag =
   | "gospel-rb"
   | "autre";
 
-export const TRACK_GENRE_OPTIONS = [
-  { label: "Rap Gospel", value: "Rap Gospel" },
-  { label: "Gospel Trap", value: "Gospel Trap" },
-  { label: "Gospel Hip-Hop", value: "Gospel Hip-Hop" },
-  { label: "Worship Rap", value: "Worship Rap" },
-  { label: "Alternative Gospel", value: "Alternative Gospel" },
-  { label: "Gospel R&B", value: "Gospel R&B" },
-  { label: "Autre", value: "Autre" },
-] as const;
-
-export const TRACK_GENRES = TRACK_GENRE_OPTIONS.map((genre) => genre.label) as readonly string[];
-
-export type TrackGenre = (typeof TRACK_GENRES)[number];
-export type TrackGenreValue = (typeof TRACK_GENRE_OPTIONS)[number]["value"];
-
 export type TrackSpotifyInfo = {
   url: string;
   track_id: string | null;
@@ -99,11 +84,6 @@ export type TrackDetailItem = Track & {
   createdAt: string;
   tags: string[];
   comments_count: number;
-};
-
-type FetchTracksResult = {
-  tracks: TrackListItem[];
-  error: string | null;
 };
 
 type FetchTrackDetailResult =
@@ -338,56 +318,6 @@ export function getPublicTracksApiBaseUrl() {
   return PUBLIC_API_BASE_URL || null;
 }
 
-export async function fetchTracks(tag?: string): Promise<FetchTracksResult> {
-  const apiBaseUrl = getApiBaseUrl();
-
-  if (!apiBaseUrl) {
-    return {
-      tracks: [],
-      error: "Missing NEXT_PUBLIC_RAPGOSPEL_API_URL configuration.",
-    };
-  }
-
-  const url = new URL(`${apiBaseUrl}/tracks`);
-  url.searchParams.set("per_page", "24");
-  if (tag && tag !== "all") {
-    url.searchParams.set("tag", tag);
-  }
-
-  try {
-    const response = await listenerFetch(url.toString(), {
-      headers: {
-        Accept: "application/json",
-      },
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      return {
-        tracks: [],
-        error: resolveListenerErrorMessage(response.status, null, `Unable to load tracks (${response.status}).`),
-      };
-    }
-
-    const payload = (await response.json()) as Record<string, unknown>;
-    const rawTracks = Array.isArray(payload.data)
-      ? payload.data
-      : Array.isArray(payload.tracks)
-        ? payload.tracks
-        : [];
-
-    return {
-      tracks: rawTracks.map(mapTrackListItem),
-      error: null,
-    };
-  } catch {
-    return {
-      tracks: [],
-      error: "Unable to reach tracks endpoint.",
-    };
-  }
-}
-
 export async function fetchTrackDetail(slug: string): Promise<FetchTrackDetailResult> {
   const apiBaseUrl = getApiBaseUrl();
 
@@ -439,14 +369,5 @@ export async function fetchTrackDetail(slug: string): Promise<FetchTrackDetailRe
       error: "Unable to reach track endpoint.",
     };
   }
-}
-
-export function normalizeTrackGenre(value: string): TrackGenre {
-  return TRACK_GENRES.find((genre) => genre === value) ?? TRACK_GENRES[0];
-}
-
-export function getTrackGenreValue(value: string): TrackGenreValue {
-  const match = TRACK_GENRE_OPTIONS.find((genre) => genre.label === value || genre.value === value);
-  return match?.value ?? TRACK_GENRE_OPTIONS[0].value;
 }
 

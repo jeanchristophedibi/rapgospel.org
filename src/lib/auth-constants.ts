@@ -65,6 +65,3 @@ export function normalizeSessionUser(user: RawSessionUser): SessionUser {
   };
 }
 
-export function canManageArtistPanel(user: Pick<SessionUser, "role" | "can_manage_artist_panel">): boolean {
-  return user.role === "admin" || user.can_manage_artist_panel;
-}

@@ -1,10 +1,5 @@
 import type { Artist, EntityId, Event, Playlist, Release, Track, UserRef, Cover } from "@/data/home-data";
-import { getApiBaseUrl, listenerFetch, resolveListenerErrorMessage } from "@/lib/api-base-url";
-import {
-  mapExternalTrackLinks,
-  normalizeTrackPlaybackMode,
-  normalizeTrackSource,
-} from "@/lib/track-playback";
+import { mapExternalTrackLinks, normalizeTrackPlaybackMode, normalizeTrackSource } from "@/lib/track-playback";
 
 const DEFAULT_COVER = "/images/default-sq1.jpg";
 const PUBLIC_API_BASE_URL = process.env.NEXT_PUBLIC_RAPGOSPEL_API_URL?.replace(/\/+$/, "") ?? "";
@@ -61,10 +56,6 @@ export type ArtistPlatformLink = {
   url: string;
   is_featured: boolean;
 };
-
-export type DetectPlatformResult =
-  | { ok: true; platform: string; label: string }
-  | { ok: false; error: string };
 
 export type ArtistDetailItem = ArtistListItem & {
   tracks: Track[];
@@ -195,33 +186,6 @@ function mapPlatformLink(value: unknown): ArtistPlatformLink | null {
     url,
     is_featured: Boolean(item.is_featured),
   };
-}
-
-export async function detectPlatform(url: string): Promise<DetectPlatformResult> {
-  const base = getApiBaseUrl();
-  if (!base) return { ok: false, error: "Missing NEXT_PUBLIC_RAPGOSPEL_API_URL" };
-
-  try {
-    const res = await listenerFetch(`${base}/platforms/detect`, {
-      method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ url }),
-    });
-
-    if (!res.ok) {
-      const payload = await res.json().catch(() => ({}));
-      return { ok: false, error: resolveListenerErrorMessage(res.status, payload, `Error ${res.status}`) };
-    }
-
-    const payload = (await res.json()) as Record<string, unknown>;
-    return {
-      ok: true,
-      platform: typeof payload.platform === "string" ? payload.platform : "other",
-      label: typeof payload.label === "string" ? payload.label : url,
-    };
-  } catch {
-    return { ok: false, error: "Unable to reach detect endpoint." };
-  }
 }
 
 export function getPublicArtistsApiBaseUrl() {

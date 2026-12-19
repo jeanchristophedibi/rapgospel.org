@@ -34,10 +34,6 @@ export function isExternalTrack(track: Pick<Track, "source"> | null | undefined)
   return track?.source === "external";
 }
 
-export function isHostedTrack(track: Pick<Track, "source"> | null | undefined) {
-  return track?.source !== "external";
-}
-
 function normalizePlatformKey(platform: string) {
   return platform.trim().toLowerCase();
 }
