@@ -18,10 +18,12 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
   }
 
   const headers = new Headers();
-  for (const name of ["accept", "content-type", "accept-language"]) {
+  for (const name of ["content-type", "accept-language"]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
+  // Always JSON: without it Laravel answers a validation error with a redirect, which a streamed body cannot follow.
+  headers.set("accept", "application/json");
   const token = (await cookies()).get(BACKEND_AUTH_COOKIE_NAME)?.value;
   if (token) headers.set("authorization", `Bearer ${token}`);
   const ip = clientIp(request);
@@ -35,6 +37,7 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
       // @ts-expect-error Node's fetch needs this to stream a request body
       duplex: "half",
       cache: "no-store",
+      redirect: "manual",
     });
     const out = new Headers({ "content-type": upstream.headers.get("content-type") ?? "application/json" });
     // Public reads keep the API's cache policy; anything tied to a user stays private.
