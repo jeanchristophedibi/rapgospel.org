@@ -12,7 +12,7 @@ import { RoutePrefetcher } from "@/components/system/route-prefetcher";
 import { AUTH_COOKIE_NAME, BACKEND_AUTH_COOKIE_NAME } from "@/lib/auth-constants";
 import { readSessionToken } from "@/lib/session";
 import { ScrollRevealProvider } from "@/components/ui/scroll-reveal-provider";
-import { getPreferenceDefaults } from "@/lib/preferences";
+import { getPreferenceDefaults, normalizeLocale, normalizeTheme } from "@/lib/preferences";
 import "./globals.css";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 
@@ -37,7 +37,13 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const cookieStore = await cookies();
-  const defaults = getPreferenceDefaults();
+  const fallback = getPreferenceDefaults();
+  // The visitor's saved choice (mirrored in a cookie by PreferencesProvider) wins over the site default.
+  const defaults = {
+    ...fallback,
+    locale: normalizeLocale(cookieStore.get("rg-lang")?.value, fallback.locale),
+    theme: normalizeTheme(cookieStore.get("rg-theme")?.value, fallback.theme),
+  };
   const initialUser = readSessionToken(cookieStore.get(AUTH_COOKIE_NAME)?.value);
   const initialHasBackendToken = Boolean(cookieStore.get(BACKEND_AUTH_COOKIE_NAME)?.value);
 

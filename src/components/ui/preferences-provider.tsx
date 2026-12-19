@@ -28,6 +28,11 @@ type PreferencesContextValue = {
   supportedCurrencies: readonly CurrencyCode[];
 };
 
+// The server reads these to render the right language and theme at once, instead of French and dark first.
+function rememberForServer(name: string, value: string) {
+  document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`;
+}
+
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 
 export function PreferencesProvider({
@@ -62,10 +67,12 @@ export function PreferencesProvider({
 
   useEffect(() => {
     window.localStorage.setItem("rg-lang", locale);
+    rememberForServer("rg-lang", locale);
   }, [locale]);
 
   useEffect(() => {
     window.localStorage.setItem("rg-theme", theme);
+    rememberForServer("rg-theme", theme);
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
 
