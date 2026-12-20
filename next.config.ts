@@ -30,7 +30,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/smart-link/:path*", destination: `${HUB_URL}/smart-link/:path*`, permanent: false },
-      // Events, tickets, the beatstore and the store are switched off for now.
+      // Events, tickets, the beatstore, the store and courses are switched off for now.
+      { source: "/courses", destination: "/", permanent: false },
+      { source: "/courses/:path*", destination: "/", permanent: false },
       { source: "/store", destination: "/", permanent: false },
       { source: "/store/:path*", destination: "/", permanent: false },
       { source: "/product_cart", destination: "/", permanent: false },
