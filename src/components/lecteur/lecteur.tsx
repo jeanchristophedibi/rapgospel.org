@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { Track } from "@/data/home-data";
 import { usePlayer } from "@/components/player/player-provider";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
+import { PLATFORM_ICONS, PlatformIcon } from "@/components/lecteur/platform-icons";
 
 // Shared pieces of the "Lecteur" pages: one big lime play action, plain numbered lists, cover rails.
 
@@ -109,7 +110,7 @@ export function PlatformButtons({ links, isDark }: { links: { platform: string; 
           title={link.label ?? link.platform}
           className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border font-mono text-[11px] font-semibold transition ${t.ghost}`}
         >
-          {platformMark(link.platform)}
+          {PLATFORM_ICONS[link.platform.toLowerCase()] ? <PlatformIcon d={PLATFORM_ICONS[link.platform.toLowerCase()]} /> : platformMark(link.platform)}
         </a>
       ))}
     </>
