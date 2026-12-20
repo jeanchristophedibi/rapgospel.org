@@ -296,7 +296,7 @@ export function ArtistDetailPage({ username }: { username: string }) {
           {artist.bio ? (
             <div className={t.card}>
               <MonoLabel isDark={isDark}>{copy.about}</MonoLabel>
-              <p className="mt-3 leading-7">{artist.bio}</p>
+              <p className="mt-3 whitespace-pre-line leading-7">{artist.bio}</p>
               {artist.bibliography ? <p className="mt-3 whitespace-pre-line leading-7">{artist.bibliography}</p> : null}
               {artist.bio_source_url ? (
                 <a href={artist.bio_source_url} target="_blank" rel="noreferrer" className={`mt-3 inline-flex text-sm underline-offset-4 hover:underline ${t.muted}`}>{copy.bioSource}</a>
