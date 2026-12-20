@@ -63,7 +63,18 @@ export type ArtistDetailItem = ArtistListItem & {
   events: Event[];
   releases: Release[];
   platform_links: ArtistPlatformLink[];
+  smart_links: ArtistSmartLink[];
 };
+
+export type ArtistSmartLink = { title: string; url: string; cover_url: string };
+
+/** A published smart link of the artist. Only web addresses are kept: the value becomes a link. */
+function mapSmartLink(value: unknown): ArtistSmartLink | null {
+  const item = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
+  const url = typeof item.public_url === "string" && /^https?:\/\//.test(item.public_url) ? item.public_url : "";
+  if (!url || typeof item.title !== "string") return null;
+  return { title: item.title, url, cover_url: typeof item.cover_url === "string" ? item.cover_url : "" };
+}
 
 function normalizeCover(value: unknown): Cover {
   if (typeof value === "string" && value) {
@@ -298,5 +309,6 @@ export function mapArtistDetail(payload: Record<string, unknown>): ArtistDetailI
     events: Array.isArray(payload.events) ? payload.events.map(mapEvent) : [],
     releases: Array.isArray(payload.releases) ? payload.releases.map(mapRelease) : [],
     platform_links: Array.isArray(payload.platform_links) ? payload.platform_links.map(mapPlatformLink).filter((value): value is ArtistPlatformLink => value !== null) : [],
+    smart_links: Array.isArray(payload.smart_links) ? payload.smart_links.map(mapSmartLink).filter((value): value is ArtistSmartLink => value !== null) : [],
   };
 }
