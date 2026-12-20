@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { authHref } from "@/lib/auth-links";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useInAppNotifications } from "@/components/notifications/in-app-notification-provider";
 import { ApplePillSwitch } from "@/components/ui/apple-switch";
@@ -236,7 +237,13 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
     ? "relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-zinc-950/90 text-zinc-100 shadow-lg shadow-black/10 hover:bg-zinc-900"
     : "relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone-300 bg-white text-stone-700 shadow-lg shadow-stone-200/40 hover:bg-stone-100";
 
-  const accountHref = sessionUser ? "/dashboard" : "/users/sign_in";
+  const accountHref = sessionUser ? "/dashboard" : authHref("sign_in", pathname);
+  // Signed out, the header's only account control: it comes back to this page once signed in.
+  const signInPill = (
+    <Link href={authHref("sign_in", pathname)} className="inline-flex h-10 items-center rounded-full bg-brand-500 px-4 text-sm font-semibold text-[#0f1a00] transition hover:brightness-110">
+      {locale === "fr" ? "Connexion" : "Log in"}
+    </Link>
+  );
   const accountLabel = sessionUser ? sessionUser.name : locale === "fr" ? "Connexion" : "Log in";
   const registerLabel = locale === "fr" ? "Inscription" : "Register";
   const loginLabel = locale === "fr" ? "Connexion" : "Login";
@@ -457,10 +464,10 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                             </div>
                           ) : (
                             <div className="mt-3 grid grid-cols-2 gap-3">
-                              <Link href="/users/sign_up" className={isDark ? "rounded-2xl bg-white px-4 py-3 text-center text-sm font-semibold text-black hover:bg-zinc-200" : "rounded-2xl bg-stone-950 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-stone-800"}>
+                              <Link href={authHref("sign_up", pathname)} className={isDark ? "rounded-2xl bg-white px-4 py-3 text-center text-sm font-semibold text-black hover:bg-zinc-200" : "rounded-2xl bg-stone-950 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-stone-800"}>
                                 {registerLabel}
                               </Link>
-                              <Link href="/users/sign_in" className={isDark ? "rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-white/10" : "rounded-2xl border border-stone-300 bg-white px-4 py-3 text-center text-sm font-semibold text-stone-900 hover:bg-stone-100"}>
+                              <Link href={authHref("sign_in", pathname)} className={isDark ? "rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-white/10" : "rounded-2xl border border-stone-300 bg-white px-4 py-3 text-center text-sm font-semibold text-stone-900 hover:bg-stone-100"}>
                                 {loginLabel}
                               </Link>
                             </div>
@@ -470,7 +477,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                     </div>
                   ) : null}
                 </div>
-              ) : null}
+              ) : signInPill}
             </div>
 
             <div className="flex items-center gap-2 md:hidden">
@@ -504,7 +511,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
               >
                 {mobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
               </button>
-              ) : null}
+              ) : signInPill}
             </div>
           </div>
 

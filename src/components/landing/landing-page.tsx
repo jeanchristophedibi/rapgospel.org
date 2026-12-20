@@ -5,6 +5,7 @@ import { Archivo, Geist_Mono, Inter } from "next/font/google";
 import { getLandingData } from "@/data/landing-data";
 import { NavbarSection } from "@/components/sections/navbar-section";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
+import { authHref } from "@/lib/auth-links";
 import { LpFooter } from "./lp-footer";
 import { Motion } from "./motion";
 import { Reveal } from "./reveal";
@@ -113,7 +114,7 @@ export async function LandingPage() {
             <h2 className="disp rise">Pour ceux qui la font <span className="lime">vivre</span></h2>
             <div className="roles">
               <div className="role hi rise"><span className="mono">Rappeurs</span><div><h3 className="disp">Ta musique, ton message</h3><p>Publie tes sons, raconte l&apos;histoire derrière chaque titre.</p></div></div>
-              <div className="role rise"><span className="mono lime">Auditeurs</span><div><h3 className="disp">Ta playlist</h3><p>Sauvegarde et partage les sons qui te touchent.</p></div></div>
+              <div className="role rise"><span className="mono lime">Auditeurs</span><div><h3 className="disp">Ta playlist</h3><p>Sauvegarde et partage les sons qui te touchent.</p><Link className="role-link" href={authHref("sign_up", "/")}>Créer mon compte</Link></div></div>
               <div className="role rise"><span className="mono lime">Labels</span><div><h3 className="disp">Ton catalogue</h3><p>Rassemble tes artistes et leurs sorties.</p></div></div>
             </div>
             <ul className="names" aria-label="Artistes">
@@ -150,7 +151,10 @@ export async function LandingPage() {
           <div className="wrap">
             <h2 className="disp rise">À toi de <span className="lime">jouer</span></h2>
             <p className="url mono">dashboard.rapgospel.org</p>
-            <div className="cta"><Link className="pill pill-lime" href="/dashboard">Ouvrir mon espace artiste</Link></div>
+            <div className="cta">
+              <Link className="pill pill-lime" href="/dashboard">Ouvrir mon espace artiste</Link>
+              <Link className="pill pill-out" href={authHref("sign_up", "/")}>Créer un compte auditeur</Link>
+            </div>
             <ul className="feat">
               <li className="rise"><b>Mes morceaux</b><span>Un son, sa pochette, son message et son témoignage.</span></li>
               <li className="rise"><b>Mes playlists</b><span>Crée et partage tes sélections.</span></li>

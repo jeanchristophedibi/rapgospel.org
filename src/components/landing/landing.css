@@ -122,6 +122,8 @@
   .names a { display: inline-block; text-decoration: none; background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 20px; font-family: var(--disp); font-style: italic; font-weight: 800; font-stretch: 112%; text-transform: uppercase; }
   .names a:hover { background: var(--lime); color: var(--ink); border-color: var(--lime); }
   .roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 36px; }
+  .role-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; color: var(--lime); font-weight: 700; text-decoration: none; }
+  .role-link::after { content: " →"; white-space: pre; }
   .role { background: var(--ink-2); border: 1px solid var(--line); border-radius: 24px; padding: 26px; display: grid; gap: 40px; align-content: space-between; min-height: 240px; }
   .role h3 { font-size: clamp(22px, 2.3vw, 30px); overflow-wrap: anywhere; }
   .role p { color: var(--mute); margin-top: 10px; max-width: 30ch; }
