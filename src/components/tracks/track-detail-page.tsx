@@ -81,6 +81,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
   const [saved, setSaved] = useState(false);
   const [invite, setInvite] = useState(false);
   const [comments, setComments] = useState<TrackComment[]>([]);
+  const [lyrics, setLyrics] = useState<string | null>(null);
   const [commentBody, setCommentBody] = useState("");
   const [commentError, setCommentError] = useState("");
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
@@ -325,6 +326,19 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
 
     return () => controller.abort();
   }, [track?.user.username]);
+
+  // Lyrics are public only once the artist validated them; anything else keeps the placeholder.
+  useEffect(() => {
+    const apiBaseUrl = getPublicTracksApiBaseUrl();
+    const slug = track?.slug;
+    if (!slug || !apiBaseUrl) return;
+    const controller = new AbortController();
+    listenerFetch(`${apiBaseUrl}/tracks/${slug}/lyrics`, { headers: { Accept: "application/json" }, signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: { lyrics?: unknown } | null) => setLyrics(typeof payload?.lyrics === "string" && payload.lyrics.trim() ? payload.lyrics : null))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [track?.slug]);
 
   useEffect(() => {
     if (!track) {
@@ -782,7 +796,11 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
 
           <div>
             <SectionTitle>{copy.lyrics}</SectionTitle>
-            <div className="mt-4"><StatusBox isDark={isDark}>{copy.lyricsPending}</StatusBox></div>
+            {lyrics ? (
+              <p className="mt-4 max-w-prose whitespace-pre-line text-lg leading-8">{lyrics}</p>
+            ) : (
+              <div className="mt-4"><StatusBox isDark={isDark}>{copy.lyricsPending}</StatusBox></div>
+            )}
           </div>
 
           <div>
