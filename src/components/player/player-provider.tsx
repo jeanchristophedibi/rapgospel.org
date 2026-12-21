@@ -72,6 +72,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState(0);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const upcomingRef = useRef<HTMLAudioElement | null>(null); // never played: it puts the next title in the browser's cache
   const audioContextRef = useRef<BrowserAudioContext | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
   const mediaSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
@@ -348,6 +349,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (time > 0) positionRef.current = { id: latestRef.current.currentTrackId, seconds: time };
       setCurrentTime(time);
       setProgress(total > 0 ? (time / total) * 100 : 0);
+      // Near the end only: a title that would not be listened to must not use up the listener's data.
+      if (total > 0 && total - time < 30) {
+        const list = latestRef.current.tracks;
+        const next = list[(currentIndex + 1) % list.length];
+        if (next && next.id !== latestRef.current.currentTrackId && next.audio_url && !isExternalTrack(next)) {
+          const upcoming = upcomingRef.current ??= new Audio();
+          if (upcoming.dataset.url !== next.audio_url) {
+            upcoming.dataset.url = next.audio_url;
+            upcoming.preload = "auto";
+            upcoming.src = next.audio_url;
+          }
+        }
+      }
     };
 
     const handleEnded = () => nextTrack();
