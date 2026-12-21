@@ -3,6 +3,11 @@ import type { NextConfig } from "next";
 
 const DASHBOARD_URL = process.env.DASHBOARD_URL ?? "https://dashboard.rapgospel.org";
 
+// Pictures and sounds are shown under this site's address and relayed from the API, so its own name never reaches visitors.
+// The API answers with those same addresses (PUBLIC_URL there).
+const API_ORIGIN = new URL(process.env.NEXT_PUBLIC_RAPGOSPEL_API_URL || "https://hub.rapgospel.org/api/v1").origin;
+const RELAYED = ["/media/:path*", "/images/artists/:path*", "/images/default/:path*", "/api/v1/tracks/:slug/audio", "/api/v1/tracks/:slug/download"];
+
 // Security headers on every response. No script-src: the players load Spotify and YouTube scripts.
 const base = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
@@ -16,7 +21,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/((?!embed/).*)",
+        source: "/((?!embed/|media/|images/artists/|images/default/|api/v1/).*)", // relayed files keep the API's stricter ones
         headers: [...base, { key: "X-Frame-Options", value: "DENY" }, { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" }],
       },
       // The embeddable player is meant to be shown inside other sites.
@@ -24,6 +29,9 @@ const nextConfig: NextConfig = {
     ];
   },
   output: "standalone",
+  async rewrites() {
+    return RELAYED.map((source) => ({ source, destination: `${API_ORIGIN}${source}` }));
+  },
   async redirects() {
     return [
       // Events, tickets, the beatstore, the store and courses are switched off for now.
@@ -110,6 +118,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // A page seen less than a minute ago is shown again without asking the server.
     staleTimes: { dynamic: 60 },
+    // A paused song stops reading: the relay waits for it 10 minutes instead of cutting it after 30 seconds.
+    proxyTimeout: 600_000,
   },
 
 };
