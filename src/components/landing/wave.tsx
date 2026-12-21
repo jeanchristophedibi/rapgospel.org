@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { usePlayer } from "@/components/player/player-provider";
+import type { Track } from "@/data/home-data";
 
 const BARS = 96;
-const DURATION = 192; // seconds, matches the displayed length
 
-// shortcut: decorative preview, no audio source; wire to the player provider when the featured track is real.
+// shortcut: the bars are drawn, not measured from the sound; compute real peaks at upload if that starts to matter.
 const heights = (() => {
   let s = 7;
   return Array.from({ length: BARS }, (_, i) => {
@@ -14,10 +15,16 @@ const heights = (() => {
   });
 })();
 
-export function Wave() {
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+/** Large player of one track. The sound itself comes from the site's player, so it goes on from page to page. */
+export function Wave({ track }: { track: Track }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [progress, setProgress] = useState(0.34);
-  const [playing, setPlaying] = useState(false);
+  const player = usePlayer();
+  const current = player.currentTrackId === track.id;
+  const playing = current && player.isPlaying;
+  const progress = current ? player.progress / 100 : 0;
+  const duration = (current && player.duration) || track.duration;
 
   useEffect(() => {
     const c = canvas.current;
@@ -32,37 +39,16 @@ export function Wave() {
     });
   }, [progress]);
 
-  useEffect(() => {
-    if (!playing) return;
-    let last = 0;
-    let raf = 0;
-    const tick = (ts: number) => {
-      setProgress((p) => {
-        const next = p + (last ? (ts - last) / 1000 / DURATION : 0);
-        if (next >= 1) {
-          setPlaying(false);
-          return 0;
-        }
-        return next;
-      });
-      last = ts;
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [playing]);
-
-  const t = Math.floor(progress * DURATION);
   return (
     <>
       <div className="top-row">
-        <button className="play" aria-label={playing ? "Pause" : "Lecture"} aria-pressed={playing} onClick={() => setPlaying((v) => !v)}>
+        <button className="play" aria-label={`${playing ? "Pause" : "Lire"} ${track.title}`} aria-pressed={playing} onClick={() => player.toggleTrack(track)}>
           <svg className="tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
           <svg className="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z" /></svg>
         </button>
         <div>
-          <h3 className="disp">Hymne Rap Gospel</h3>
-          <p className="by">Rap Gospel</p>
+          <h3 className="disp">{track.title}</h3>
+          <p className="by">{track.user.full_name || track.user.username}</p>
         </div>
       </div>
       <div>
@@ -74,11 +60,12 @@ export function Wave() {
           role="img"
           aria-label="Forme d'onde du morceau"
           onClick={(e) => {
+            if (!current) return player.toggleTrack(track);
             const r = e.currentTarget.getBoundingClientRect();
-            setProgress((e.clientX - r.left) / r.width);
+            player.seek(((e.clientX - r.left) / r.width) * 100);
           }}
         />
-        <div className="time mono"><span>{Math.floor(t / 60)}:{String(t % 60).padStart(2, "0")}</span><span>3:12</span></div>
+        <div className="time mono"><span>{clock(current ? player.currentTime : 0)}</span><span>{duration ? clock(duration) : ""}</span></div>
       </div>
     </>
   );

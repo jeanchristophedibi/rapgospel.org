@@ -8,9 +8,8 @@ import { authHref } from "@/lib/auth-links";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useInAppNotifications } from "@/components/notifications/in-app-notification-provider";
 import { ApplePillSwitch } from "@/components/ui/apple-switch";
-import { DropdownSelect } from "@/components/ui/dropdown-select";
 import { usePreferences } from "@/components/ui/preferences-provider";
-import { getCurrencyLabel } from "@/lib/currency";
+import { canOptimizeImage } from "@/lib/image-hosts";
 import type { Theme } from "@/lib/preferences";
 
 function SearchIcon() {
@@ -105,7 +104,7 @@ function NavbarMusicNotes() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 left-0 right-0 hidden overflow-hidden md:block"
+      className="pointer-events-none absolute inset-y-0 left-0 right-0 hidden overflow-hidden [mask-image:linear-gradient(90deg,#000_calc(50%-13rem),transparent_calc(50%-12rem),transparent_calc(50%+12rem),#000_calc(50%+13rem))] md:block"
     >
       <div className={`rg-navbar-notes rg-navbar-notes--${direction} absolute inset-x-0 bottom-0`}>
         <span className="rg-navbar-note rg-navbar-note--1">♪</span>
@@ -131,26 +130,22 @@ type NavItem = { href: string; label: string };
 type NavbarSectionComponent = () => React.JSX.Element;
 
 function NavbarSectionView({ variant }: { variant: Theme }) {
-  const { locale, setLocale, theme, setTheme, currency, setCurrency, supportedCurrencies } = usePreferences();
+  const { locale, setLocale, theme, setTheme } = usePreferences();
   const isDark = variant === "dark";
   const logoSrc = isDark ? "/brand/mark-light.png" : "/brand/mark-dark.png";
   const pathname = usePathname();
   const router = useRouter();
-  const { user: sessionUser, setUser } = useAuth();
+  const { user: sessionUser, avatarUrl, setUser } = useAuth();
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useInAppNotifications();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
-  const [desktopCurrencyOpen, setDesktopCurrencyOpen] = useState(false);
   const [desktopNotificationsOpen, setDesktopNotificationsOpen] = useState(false);
-  const [mobileCurrencyOpen, setMobileCurrencyOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   useEffect(() => {
     setMobileMenuOpen(false);
     setDesktopMenuOpen(false);
-    setDesktopCurrencyOpen(false);
     setDesktopNotificationsOpen(false);
-    setMobileCurrencyOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -172,7 +167,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
 
     const close = () => {
       setDesktopMenuOpen(false);
-      setDesktopCurrencyOpen(false);
       setDesktopNotificationsOpen(false);
     };
     const handlePointerDown = (event: PointerEvent) => {
@@ -193,17 +187,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [desktopMenuOpen, desktopNotificationsOpen]);
-
-  const handleCurrencyChange = (nextCurrency: string) => {
-    setCurrency(nextCurrency as typeof currency);
-    setDesktopCurrencyOpen(false);
-    setDesktopNotificationsOpen(false);
-    setMobileCurrencyOpen(false);
-    const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
-    params.set("currency", nextCurrency);
-    router.push(`${pathname}${params.size > 0 ? `?${params.toString()}` : ""}`);
-    router.refresh();
-  };
 
   const navItems: NavItem[] = [
     { href: "/", label: locale === "fr" ? "Accueil" : "Home" },
@@ -255,7 +238,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
   const dashboardLabel = locale === "fr" ? "Mon dashboard" : "My dashboard";
   const signOutLabel = locale === "fr" ? "Se deconnecter" : "Sign out";
   const signingOutLabel = locale === "fr" ? "Deconnexion..." : "Signing out...";
-  const currencyLabel = locale === "fr" ? "Devise" : "Currency";
   const notificationsLabel = locale === "fr" ? "Informations" : "Updates";
   const markAllLabel = locale === "fr" ? "Tout lire" : "Mark all read";
   const emptyNotificationsLabel = locale === "fr" ? "Aucune information pour le moment." : "No updates for now.";
@@ -282,7 +264,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
     <>
       <nav className={`sticky top-0 z-50 border-b backdrop-blur-md ${surfaceClassName}`}>
         <NavbarMusicNotes />
-        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-8">
           <div className="flex min-h-16 items-center justify-between gap-3 py-3">
             <Link href="/" className="flex min-w-0 items-center gap-3">
               <Image key={logoSrc} src={logoSrc} alt="rapgospel.org" width={36} height={36} className="h-9 w-auto shrink-0" />
@@ -324,7 +306,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                   </button>
 
                   {desktopNotificationsOpen ? (
-                    <div className={isDark ? "rg-apple-popup absolute right-0 top-[calc(100%+0.75rem)] z-50 w-[24rem] border border-white/10 p-4 text-white shadow-2xl shadow-black/25" : "rg-apple-popup absolute right-0 top-[calc(100%+0.75rem)] z-50 w-[24rem] border border-stone-300/80 p-4 text-stone-950 shadow-2xl shadow-stone-200/50"}>
+                    <div className={isDark ? "rg-apple-popup rg-popup-tail absolute -right-4 top-[calc(100%+0.9rem)] z-50 w-[24rem] [--rg-tail:2.25rem] border border-white/10 p-4 text-white shadow-2xl shadow-black/25" : "rg-apple-popup rg-popup-tail absolute -right-4 top-[calc(100%+0.9rem)] z-50 w-[24rem] [--rg-tail:2.25rem] border border-stone-300/80 p-4 text-stone-950 shadow-2xl shadow-stone-200/50"}>
                       <div className="flex items-center justify-between gap-3">
                         <p className={isDark ? "text-[11px] uppercase tracking-[0.22em] text-zinc-500" : "text-[11px] uppercase tracking-[0.22em] text-stone-500"}>
                           {notificationsLabel}
@@ -387,8 +369,9 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                   >
                     {sessionUser ? (
                       <>
-                        <span className={isDark ? "flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-[10px] text-white" : "flex h-6 w-6 items-center justify-center rounded-full bg-stone-950 text-[10px] text-white"}>
+                        <span className={isDark ? "relative flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-[10px] text-white" : "relative flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-stone-950 text-[10px] text-white"}>
                           {sessionUser.name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()}
+                          {avatarUrl ? <Image src={avatarUrl} alt="" fill sizes="24px" unoptimized={!canOptimizeImage(avatarUrl)} className="object-cover" /> : null}
                         </span>
                         <span className="sr-only">{accountLabel}</span>
                         <MoreIcon />
@@ -399,7 +382,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                   </button>
 
                   {desktopMenuOpen ? (
-                    <div className={isDark ? "rg-apple-popup absolute right-0 top-[calc(100%+0.75rem)] z-50 w-[22rem] border border-white/10 p-4 text-white shadow-2xl shadow-black/25" : "rg-apple-popup absolute right-0 top-[calc(100%+0.75rem)] z-50 w-[22rem] border border-stone-300/80 p-4 text-stone-950 shadow-2xl shadow-stone-200/50"}>
+                    <div className={isDark ? "rg-apple-popup rg-popup-tail absolute -right-4 top-[calc(100%+0.9rem)] z-50 w-[22rem] [--rg-tail:3.3rem] border border-white/10 p-4 text-white shadow-2xl shadow-black/25" : "rg-apple-popup rg-popup-tail absolute -right-4 top-[calc(100%+0.9rem)] z-50 w-[22rem] [--rg-tail:3.3rem] border border-stone-300/80 p-4 text-stone-950 shadow-2xl shadow-stone-200/50"}>
                       <div className="space-y-4">
                         <div>
                           <p className={isDark ? "text-[11px] uppercase tracking-[0.22em] text-zinc-500" : "text-[11px] uppercase tracking-[0.22em] text-stone-500"}>
@@ -428,22 +411,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                                 { value: "light", label: "Light", icon: <SunIcon /> },
                                 { value: "dark", label: "Dark", icon: <MoonIcon /> },
                               ]}
-                            />
-
-                            <DropdownSelect
-                              label={currencyLabel}
-                              valueLabel={getCurrencyLabel(currency)}
-                              isDark={isDark}
-                              isOpen={desktopCurrencyOpen}
-                              onToggle={() => setDesktopCurrencyOpen((value) => !value)}
-                              ariaLabel={locale === "fr" ? "Choix de la devise" : "Currency switch"}
-                              leadingIcon={<GlobeIcon />}
-                              selectedValue={currency}
-                              onSelect={handleCurrencyChange}
-                              options={supportedCurrencies.map((item) => ({
-                                value: item,
-                                label: getCurrencyLabel(item),
-                              }))}
                             />
                           </div>
                         </div>
@@ -625,21 +592,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                     { value: "light", label: "Light", icon: <SunIcon /> },
                     { value: "dark", label: "Dark", icon: <MoonIcon /> },
                   ]}
-                />
-                <DropdownSelect
-                  label={currencyLabel}
-                  valueLabel={getCurrencyLabel(currency)}
-                  isDark={isDark}
-                  isOpen={mobileCurrencyOpen}
-                  onToggle={() => setMobileCurrencyOpen((value) => !value)}
-                  ariaLabel={locale === "fr" ? "Choix de la devise" : "Currency switch"}
-                  leadingIcon={<GlobeIcon />}
-                  selectedValue={currency}
-                  onSelect={handleCurrencyChange}
-                  options={supportedCurrencies.map((item) => ({
-                    value: item,
-                    label: getCurrencyLabel(item),
-                  }))}
                 />
               </div>
             </div>

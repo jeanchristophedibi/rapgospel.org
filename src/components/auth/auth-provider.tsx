@@ -2,9 +2,11 @@
 
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import type { SessionUser } from "@/lib/auth-constants";
+import { authedFetch } from "@/lib/authed-fetch";
 
 type AuthContextValue = {
   user: SessionUser | null;
+  avatarUrl: string | null;
   isLoading: boolean;
   setUser: (user: SessionUser | null) => void;
   refreshUser: () => Promise<void>;
@@ -23,6 +25,7 @@ export function AuthProvider({
 }) {
   const [user, setUser] = useState<SessionUser | null>(initialUser);
   const [isLoading, setIsLoading] = useState(initialUser === null && initialHasBackendToken);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const isRefreshingRef = useRef(false);
 
   const refreshUser = async () => {
@@ -67,6 +70,19 @@ export function AuthProvider({
     void refreshUser();
   }, []);
 
+  const userId = user?.id;
+  useEffect(() => {
+    // Read from the API, not the session cookie: the cookie would keep the old photo after a change.
+    setAvatarUrl(null);
+    if (!userId) return;
+    const controller = new AbortController();
+    authedFetch("/me/profile", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => setAvatarUrl(data?.profile?.avatar_url ?? null))
+      .catch(() => undefined); // the initials stay
+    return () => controller.abort();
+  }, [userId]);
+
   useEffect(() => {
     // Earlier versions kept the API token here, readable by page scripts.
     window.localStorage.removeItem("rg_backend_token");
@@ -82,7 +98,7 @@ export function AuthProvider({
   }, [user]);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, setUser, refreshUser }}>
+    <AuthContext.Provider value={{ user, avatarUrl, isLoading, setUser, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

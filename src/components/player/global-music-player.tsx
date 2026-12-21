@@ -7,7 +7,6 @@ import type { Track } from "@/data/home-data";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { usePreferences } from "@/components/ui/preferences-provider";
 import {
-  getTrackActionLabel,
   getTrackEmbedUrl,
   getTrackSourceLabel,
   isExternalTrack,
@@ -143,7 +142,7 @@ function getTrackHref(track: Track) {
 }
 
 function getArtistHref(track: Track) {
-  return `/artists/${track.user.full_name || track.user.username}`;
+  return `/artists/${encodeURIComponent(track.user.username)}`;
 }
 
 // ─── Waveform component ───────────────────────────────────────────────────────
@@ -489,7 +488,7 @@ export function GlobalMusicPlayer({
 
   // ─── Queue panel ───────────────────────────────────────────────────────────
   const queuePanel = (
-    <div className={`${isDark ? "bg-black/95 text-white shadow-2xl shadow-black/50" : "bg-white text-stone-950 shadow-2xl shadow-stone-300/35"}`}>
+    <div className="flex h-full flex-col">
       <div className={`px-5 py-4 ${isDark ? "border-b border-white/10" : "border-b border-stone-200"}`}>
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -550,7 +549,7 @@ export function GlobalMusicPlayer({
         </div>
       </div>
 
-      <div className="max-h-[calc(min(65vh,34rem)-9.75rem)] overflow-auto px-3 py-3">
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
         <div className="space-y-1.5">
           {tracks.map((item) => {
             const active = item.id === currentTrackId;
@@ -581,7 +580,7 @@ export function GlobalMusicPlayer({
                     {item.user.full_name || item.user.username}
                   </p>
                 </div>
-                <PlaybackSignal active={active && isPlaying} compact />
+                {active ? <PlaybackSignal active={isPlaying} compact /> : null}
                 <div className="shrink-0 text-right">
                   <span className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] ${active
                     ? isDark
@@ -590,7 +589,7 @@ export function GlobalMusicPlayer({
                     : t.badge}`}>
                     {active
                       ? (locale === "fr" ? "En cours" : "Playing")
-                      : getTrackActionLabel(item, locale)}
+                      : getTrackSourceLabel(item, locale)}
                   </span>
                 </div>
               </button>
@@ -603,11 +602,12 @@ export function GlobalMusicPlayer({
 
   const desktopQueueSidebar = (
     <div
-      className={`fixed bottom-0 right-0 top-[4.65rem] z-40 hidden w-[22rem] md:block transition-transform duration-300 ${
+      inert={!queueOpen}
+      className={`fixed inset-y-0 right-0 z-[60] hidden w-[22rem] md:block transition-transform duration-300 ${
         queueOpen ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-full opacity-0"
       }`}
     >
-      <div className={`flex h-full flex-col ${isDark ? "border-l border-white/10 bg-black text-white" : "border-l border-stone-200 bg-white text-stone-950"}`}>
+      <div className={`h-full ${isDark ? "border-l border-white/10 bg-black text-white" : "border-l border-stone-200 bg-white text-stone-950"}`}>
         {queuePanel}
       </div>
     </div>
@@ -664,7 +664,7 @@ export function GlobalMusicPlayer({
             aria-label={locale === "fr" ? "Lecteur" : "Player"}
             tabIndex={-1}
             inert={!open}
-            className={`fixed inset-x-3 bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+5.25rem)] z-50 overflow-y-auto rounded-[1.25rem] outline-none transition-[max-height,opacity] duration-300 md:inset-x-auto md:bottom-[5.75rem] md:right-6 md:w-[24rem] ${t.panelBg} ${isDark ? "text-white" : "text-stone-950"} ${open ? "max-h-[min(32rem,calc(100dvh-var(--rg-tabbar-h,4rem)-10.5rem))] opacity-100 shadow-2xl shadow-black/50 md:max-h-[calc(100dvh-8rem)]" : "pointer-events-none max-h-0 border-transparent opacity-0"}`}
+            className={`fixed inset-x-3 bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+5.75rem)] z-50 overflow-y-auto rounded-[1.25rem] outline-none transition-[max-height,opacity] duration-300 md:inset-x-auto md:bottom-[6.25rem] md:right-[calc(1.5rem+var(--rg-player-sidebar-right,0px))] md:w-[24rem] ${t.panelBg} ${isDark ? "text-white" : "text-stone-950"} ${open ? "max-h-[min(32rem,calc(100dvh-var(--rg-tabbar-h,4rem)-10.5rem))] opacity-100 shadow-2xl shadow-black/50 md:max-h-[calc(100dvh-8rem)]" : "pointer-events-none max-h-0 border-transparent opacity-0"}`}
           >
             <div className="space-y-3 p-3">
               <div className="flex items-center gap-3">
@@ -672,8 +672,9 @@ export function GlobalMusicPlayer({
                 <button
                   type="button"
                   onClick={() => setQueueOpen((v) => !v)}
+                  aria-expanded={queueOpen}
                   aria-label={queueOpen ? (locale === "fr" ? "Fermer la file" : "Close queue") : (locale === "fr" ? "Ouvrir la file" : "Open queue")}
-                  className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-full md:inline-flex ${t.subtleBtn}`}
+                  className={`rg-popup-trigger hidden h-10 w-10 shrink-0 items-center justify-center rounded-full md:inline-flex ${t.subtleBtn}`}
                 >
                   <IconQueue />
                 </button>
@@ -701,6 +702,11 @@ export function GlobalMusicPlayer({
             </div>
           </div>
 
+          {/* Points at the puck the card comes from. Beside the card, not in it: the card scrolls and would cut it off. */}
+          {open ? (
+            <span aria-hidden="true" className="pointer-events-none fixed bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+5.25rem)] right-[2.125rem] z-50 h-4 w-4 rotate-45 rounded-br-[4px] [clip-path:polygon(100%_0,100%_100%,0_100%)] md:bottom-[5.75rem] md:right-[calc(2.875rem+var(--rg-player-sidebar-right,0px))] bg-brand-500" />
+          ) : null}
+
           {/* Phone: tap = play/pause, long press = card. Desktop: click = card. */}
           <button
             type="button"
@@ -714,8 +720,9 @@ export function GlobalMusicPlayer({
             onPointerLeave={puckUp}
             onContextMenu={(e) => { e.preventDefault(); openCard(); }}
             onKeyDown={(e) => { if (e.key === "ArrowUp") openCard(); }}
+            aria-expanded={open}
             aria-label={isDesktop ? `${locale === "fr" ? "Lecteur" : "Player"} · ${track.title}` : `${isPlaying ? "Pause" : "Play"} · ${track.title}`}
-            className="fixed bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+0.75rem)] right-3 z-50 h-[60px] w-[60px] select-none rounded-full shadow-xl shadow-black/50 [-webkit-touch-callout:none] md:bottom-6 md:right-6"
+            className="rg-popup-trigger fixed bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+0.75rem)] right-3 z-50 h-[60px] w-[60px] select-none rounded-full shadow-xl shadow-black/50 [-webkit-touch-callout:none] md:bottom-6 md:right-[calc(1.5rem+var(--rg-player-sidebar-right,0px))]"
           >
             <ImageWithFallback
               key={`cover-${track.id}`}

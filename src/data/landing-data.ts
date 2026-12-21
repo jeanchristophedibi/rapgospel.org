@@ -2,6 +2,7 @@ import { fetchApi } from "@/lib/api-base-url";
 import { mapArtistListItem } from "@/lib/api/artists";
 import { mapPlaylistListItem } from "@/lib/api/playlists";
 import { mapTrackListItem } from "@/lib/api/tracks";
+import type { Track } from "./home-data";
 import { mockArtists, mockPlaylists, mockTracks } from "./landing-mock";
 
 type LandingTrack = { slug: string; title: string; artist: string; cover?: string };
@@ -9,6 +10,8 @@ type LandingPlaylist = { title: string; description: string; slug?: string };
 
 export type LandingData = {
   tracks: LandingTrack[];
+  /** Played by the big player: a sound hosted here if there is one, else the newest. Null when the hub is down. */
+  featured: Track | null;
   artists: { name: string; username?: string }[];
   playlists: LandingPlaylist[];
   live: { tracks: boolean; artists: boolean; playlists: boolean };
@@ -37,12 +40,15 @@ export async function getLandingData(): Promise<LandingData> {
     list("/playlists?kind=playlist&per_page=4"),
   ]);
 
-  const tracks = t ? t.map(mapTrackListItem).map((x) => ({ slug: x.slug, title: x.title, artist: x.user?.name || x.user?.full_name || x.user?.username || "", cover: x.cover_url?.small || undefined })) : mockTracks;
+  const listed = t?.map(mapTrackListItem) ?? [];
+  const featured = listed.find((x) => x.source === "hosted") ?? listed[0] ?? null;
+  const tracks = t ? listed.map((x) => ({ slug: x.slug, title: x.title, artist: x.user?.name || x.user?.full_name || x.user?.username || "", cover: x.cover_url?.small || undefined })) : mockTracks;
   const artists = a ? a.map(mapArtistListItem).map((x) => ({ name: x.full_name || x.username, username: x.username })) : mockArtists.map((name) => ({ name }));
   const playlists = p ? p.map(mapPlaylistListItem).map((x) => ({ title: x.title, description: x.summary || x.description, slug: x.slug })) : mockPlaylists;
 
   return {
     tracks,
+    featured,
     artists,
     playlists,
     counts: {

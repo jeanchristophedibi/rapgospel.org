@@ -106,6 +106,12 @@ body {
   body {
     padding-bottom: calc(var(--rg-player-offset-desktop, 7rem) + env(safe-area-inset-bottom));
     padding-left: var(--rg-player-sidebar-left, 0);
+  }
+}
+
+/* La file de lecture pousse la page si l'écran est assez large ; en dessous, elle passe par-dessus. */
+@media (min-width: 1200px) {
+  body {
     padding-right: var(--rg-player-sidebar-right, 0);
   }
 }
@@ -318,6 +324,26 @@ body {
   box-shadow:
     0 28px 72px rgba(0, 0, 0, 0.42),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* A popup shows where it comes from: a tail points at the button that opened it (--rg-tail: distance from the
+   popup's right edge to the middle of that button), and the button stays lit while the popup is open. */
+.rg-popup-tail::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: calc(var(--rg-tail) - 8px);
+  width: 16px;
+  height: 16px;
+  rotate: 45deg;
+  border-top-left-radius: 4px;
+  background: var(--color-brand-500);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+:is(.rg-popup-trigger, [data-rg-desktop-menu] > button)[aria-expanded="true"] {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 3px;
 }
 
 .rg-apple-popup-solid {

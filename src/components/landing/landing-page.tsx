@@ -28,7 +28,7 @@ function Orbit() {
 }
 
 export async function LandingPage() {
-  const { tracks: allTracks, artists, playlists, counts } = await getLandingData();
+  const { tracks: allTracks, featured, artists, playlists, counts } = await getLandingData();
   const tracks = allTracks.slice(1);
   const first = allTracks[0];
   return (
@@ -90,7 +90,7 @@ export async function LandingPage() {
           <div className="wrap">
             <h2 className="disp rise">Chaque son a un message</h2>
             <p className="sub">Le pourquoi du son et le témoignage derrière, écrits par l&apos;artiste.</p>
-            <article className="player rise"><Wave /></article>
+            {featured && <article className="player rise"><Wave track={featured} /></article>}
             <div className="facts">
               <div className="fact rise"><i>?</i><div><b>Pourquoi ce son</b><span>Le message que l&apos;artiste veut faire passer.</span></div></div>
               <div className="fact rise"><i>✦</i><div><b>Le témoignage derrière</b><span>Ce qui a été vécu, ce qui a changé.</span></div></div>
@@ -109,9 +109,9 @@ export async function LandingPage() {
           <div className="wrap">
             <h2 className="disp rise">Pour ceux qui la font <span className="lime">vivre</span></h2>
             <div className="roles">
-              <div className="role hi rise"><span className="mono">Rappeurs</span><div><h3 className="disp">Ta musique, ton message</h3><p>Publie tes sons, raconte l&apos;histoire derrière chaque titre.</p></div></div>
+              <div className="role hi rise"><span className="mono">Rappeurs</span><div><h3 className="disp">Ta musique, ton message</h3><p>Publie tes sons, raconte l&apos;histoire derrière chaque titre.</p><Link className="role-link" href="/dashboard">Ouvrir mon espace artiste</Link></div></div>
               <div className="role rise"><span className="mono lime">Auditeurs</span><div><h3 className="disp">Ta playlist</h3><p>Sauvegarde et partage les sons qui te touchent.</p><Link className="role-link" href={authHref("sign_up", "/")}>Créer mon compte</Link></div></div>
-              <div className="role rise"><span className="mono lime">Labels</span><div><h3 className="disp">Ton catalogue</h3><p>Rassemble tes artistes et leurs sorties.</p></div></div>
+              <div className="role rise"><span className="mono lime">Labels</span><div><h3 className="disp">Ton catalogue</h3><p>Rassemble tes artistes et leurs sorties.</p><Link className="role-link" href="/contact">Nous contacter</Link></div></div>
             </div>
             <ul className="names" aria-label="Artistes">
               {artists.map((a) => <li key={a.name}><Link href={a.username ? `/artists/${a.username}` : "/artists"}>{a.name}</Link></li>)}
