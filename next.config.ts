@@ -2,9 +2,6 @@ import { OPTIMIZED_IMAGE_HOSTS } from "./src/lib/image-hosts";
 import type { NextConfig } from "next";
 
 const DASHBOARD_URL = process.env.DASHBOARD_URL ?? "https://dashboard.rapgospel.org";
-// The API serves the one public smart link page (it counts views and clicks).
-// Its public address, not RAPGOSPEL_API_URL, which may be an address inside the server's network.
-const HUB_URL = process.env.HUB_PUBLIC_URL ?? "https://hub.rapgospel.org";
 
 // Security headers on every response. No script-src: the players load Spotify and YouTube scripts.
 const base = [
@@ -29,7 +26,6 @@ const nextConfig: NextConfig = {
   output: "standalone",
   async redirects() {
     return [
-      { source: "/smart-link/:path*", destination: `${HUB_URL}/smart-link/:path*`, permanent: false },
       // Events, tickets, the beatstore, the store and courses are switched off for now.
       { source: "/courses", destination: "/", permanent: false },
       { source: "/courses/:path*", destination: "/", permanent: false },
