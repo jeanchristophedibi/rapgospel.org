@@ -17,6 +17,7 @@ import { authedFetch } from "@/lib/authed-fetch";
 import { listenerFetch } from "@/lib/api-base-url";
 import { isMaintenanceMessage, toUserFacingErrorMessage } from "@/lib/debug-mode";
 import { toggleTrackSave } from "@/lib/api/social-dashboard";
+import { authHref } from "@/lib/auth-links";
 import { getPublicTracksApiBaseUrl, mapTrackDetailItem, mapTrackListItem, type TrackDetailItem, type TrackListItem } from "@/lib/api/tracks";
 
 
@@ -80,7 +81,9 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(initialTrack?.likes ?? 0);
   const [saved, setSaved] = useState(false);
+  const [invite, setInvite] = useState(false);
   const [comments, setComments] = useState<TrackComment[]>([]);
+  const [lyrics, setLyrics] = useState<string | null>(null);
   const [commentBody, setCommentBody] = useState("");
   const [commentError, setCommentError] = useState("");
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
@@ -136,6 +139,10 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
         editComment: "Modifier",
         cancelEdit: "Annuler",
         signInToInteract: "Connectez-vous pour liker ce titre et rejoindre la conversation.",
+        inviteTitle: "Crée ton compte pour sauvegarder ce son",
+        inviteText: "Retrouve tes sons préférés, like-les et rejoins la conversation. C'est gratuit.",
+        inviteSignUp: "Créer un compte",
+        inviteSignIn: "J'ai déjà un compte",
         noComments: "Aucun commentaire pour le moment. Lancez la discussion.",
         commentErrorGeneric: "Impossible de publier le commentaire.",
         commentAuthError: "Reconnectez-vous pour publier un commentaire.",
@@ -192,6 +199,10 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
         editComment: "Edit",
         cancelEdit: "Cancel",
         signInToInteract: "Sign in to like this track and join the conversation.",
+        inviteTitle: "Create an account to save this track",
+        inviteText: "Keep your favourite tracks, like them and join the conversation. It's free.",
+        inviteSignUp: "Create an account",
+        inviteSignIn: "I already have an account",
         noComments: "No comments yet. Start the discussion.",
         commentErrorGeneric: "Unable to post comment.",
         commentAuthError: "You need to sign in again to post a comment.",
@@ -318,6 +329,19 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
 
     return () => controller.abort();
   }, [track?.user.username, initialArtist]);
+
+  // Lyrics are public only once the artist validated them; anything else keeps the placeholder.
+  useEffect(() => {
+    const apiBaseUrl = getPublicTracksApiBaseUrl();
+    const slug = track?.slug;
+    if (!slug || !apiBaseUrl) return;
+    const controller = new AbortController();
+    listenerFetch(`${apiBaseUrl}/tracks/${slug}/lyrics`, { headers: { Accept: "application/json" }, signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: { lyrics?: unknown } | null) => setLyrics(typeof payload?.lyrics === "string" && payload.lyrics.trim() ? payload.lyrics : null))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [track?.slug]);
 
   useEffect(() => {
     if (!track) {
@@ -726,17 +750,26 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
               <BigPlayButton playing={isPlaying} onClick={handleTogglePlayback} label={isPlaying ? copy.pause : `${copy.listen} ${track.title}`} />
               <PlatformButtons links={track.external_links} isDark={isDark} />
               <ShareButton isDark={isDark} label={copy.share} copiedLabel={locale === "fr" ? "Lien copié" : "Copied!"} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-semibold transition ${t.ghost}`} />
-              {user ? (
-                <>
-                  <button type="button" onClick={handleToggleLike} disabled={isSubmittingLike} aria-pressed={liked} className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition disabled:opacity-50 ${liked ? t.pillOn : t.ghost}`}>
+              {/* Shown to everyone: a visitor who taps them is invited to create an account instead. */}
+              <>
+                  <button type="button" onClick={user ? handleToggleLike : () => setInvite(true)} disabled={isSubmittingLike} aria-pressed={liked} className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition disabled:opacity-50 ${liked ? t.pillOn : t.ghost}`}>
                     {copy.like} · {likeCount}
                   </button>
-                  <button type="button" onClick={() => void handleToggleSave()} disabled={isSubmittingSave} aria-pressed={saved} className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition disabled:opacity-50 ${saved ? t.pillOn : t.ghost}`}>
+                  <button type="button" onClick={user ? () => void handleToggleSave() : () => setInvite(true)} disabled={isSubmittingSave} aria-pressed={saved} className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition disabled:opacity-50 ${saved ? t.pillOn : t.ghost}`}>
                     {saved ? copy.saved : copy.save}
                   </button>
-                </>
-              ) : null}
+              </>
             </div>
+            {invite && !user ? (
+              <div role="status" className={`mt-4 max-w-xl rounded-2xl border p-4 ${t.ghost}`}>
+                <p className="text-sm font-semibold">{copy.inviteTitle}</p>
+                <p className={`mt-1 text-sm ${t.muted}`}>{copy.inviteText}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Link href={authHref("sign_up", `/tracks/${track.slug}`)} className="inline-flex min-h-11 items-center rounded-full bg-brand-500 px-5 text-sm font-semibold text-[#0f1a00]">{copy.inviteSignUp}</Link>
+                  <Link href={authHref("sign_in", `/tracks/${track.slug}`)} className={`inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-semibold ${t.ghost}`}>{copy.inviteSignIn}</Link>
+                </div>
+              </div>
+            ) : null}
             {likeError || saveError ? <p className="mt-2 text-xs text-red-400">{likeError || saveError}</p> : null}
             <div className={`mt-5 grid max-w-xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 font-mono text-xs tabular-nums ${t.muted}`}>
               <span>{formatDuration(currentSeconds) || "0:00"}</span>
@@ -768,7 +801,11 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
 
           <div>
             <SectionTitle>{copy.lyrics}</SectionTitle>
-            <div className="mt-4"><StatusBox isDark={isDark}>{copy.lyricsPending}</StatusBox></div>
+            {lyrics ? (
+              <p className="mt-4 max-w-prose whitespace-pre-line text-lg leading-8">{lyrics}</p>
+            ) : (
+              <div className="mt-4"><StatusBox isDark={isDark}>{copy.lyricsPending}</StatusBox></div>
+            )}
           </div>
 
           <div>
@@ -831,7 +868,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
             ) : (
               <p className={`mt-4 text-sm ${t.muted}`}>
                 {copy.signInToInteract}{" "}
-                <Link href="/users/sign_in" className="font-semibold text-brand-500 hover:underline">{locale === "fr" ? "Se connecter" : "Log in"}</Link>
+                <Link href={authHref("sign_in", `/tracks/${track.slug}`)} className="font-semibold text-brand-500 hover:underline">{locale === "fr" ? "Se connecter" : "Log in"}</Link>
               </p>
             )}
           </div>

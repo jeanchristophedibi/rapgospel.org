@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { AUTH_COOKIE_NAME, BACKEND_AUTH_COOKIE_NAME } from "@/lib/auth-constants";
 import { fetchApi } from "@/lib/api-base-url";
 import { isSameOrigin } from "@/lib/request-guard";
+import { SESSION_COOKIE } from "@/lib/session-cookie";
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
   }
 
   const response = NextResponse.json({ ok: true });
-  const expired = { value: "", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 0 } as const;
+  const expired = { ...SESSION_COOKIE, value: "", maxAge: 0 };
   response.cookies.set({ name: AUTH_COOKIE_NAME, ...expired });
   response.cookies.set({ name: BACKEND_AUTH_COOKIE_NAME, ...expired });
   return response;

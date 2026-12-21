@@ -1,5 +1,6 @@
-export const AUTH_COOKIE_NAME = "rg_session";
-export const BACKEND_AUTH_COOKIE_NAME = "rg_backend_token";
+// Set by the dashboard for the whole domain (see session-cookie.ts). Same names as there.
+export const AUTH_COOKIE_NAME = "rg_auth";
+export const BACKEND_AUTH_COOKIE_NAME = "rg_api_token";
 
 export type ArtistProfile = {
   status: string;

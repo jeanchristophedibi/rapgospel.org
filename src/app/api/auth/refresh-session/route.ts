@@ -1,3 +1,4 @@
+import { SESSION_COOKIE } from "@/lib/session-cookie";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { isSameOrigin } from "@/lib/request-guard";
@@ -56,11 +57,7 @@ export async function POST(request: Request) {
       nextResponse.cookies.set({
         name: AUTH_COOKIE_NAME,
         value: createSessionToken(user),
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 7,
+        ...SESSION_COOKIE,
       });
     }
 

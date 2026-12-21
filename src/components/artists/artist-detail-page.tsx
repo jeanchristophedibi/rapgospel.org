@@ -56,6 +56,8 @@ export function ArtistDetailPage({ username, initialArtist, initialRelated }: { 
         relatedPlaylists: "Playlists liées",
         events: "Événements",
         releases: "Sorties",
+        smartLinks: "Liens d'écoute",
+        smartLinkHint: "Toutes les plateformes sur une page",
         loading: "Chargement de l'artiste...",
         failed: "Impossible de charger cet artiste.",
         noTracks: "Aucun titre disponible.",
@@ -99,6 +101,8 @@ export function ArtistDetailPage({ username, initialArtist, initialRelated }: { 
         relatedPlaylists: "Related playlists",
         events: "Events",
         releases: "Releases",
+        smartLinks: "Listening links",
+        smartLinkHint: "Every platform on one page",
         loading: "Loading artist...",
         failed: "Unable to load this artist.",
         noTracks: "No tracks available.",
@@ -235,7 +239,7 @@ export function ArtistDetailPage({ username, initialArtist, initialRelated }: { 
           <BackLink href="/artists" label={copy.back} isDark />
           <p className="mt-10 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-white/85 sm:mt-16">
             {artist.badge === "established" ? <VerifiedBadge label={copy.verified} /> : null}
-            {[artist.badge === "established" ? copy.verified : "", artist.city].filter(Boolean).join(" · ")}
+            {[artist.badge === "established" ? copy.verified : "", [artist.city, artist.country].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}
           </p>
           <h1 className={`mt-2 rg-title-xl ${isDark ? "text-white" : "text-stone-950"}`}>{name}</h1>
         </div>
@@ -298,11 +302,34 @@ export function ArtistDetailPage({ username, initialArtist, initialRelated }: { 
           {artist.bio ? (
             <div className={t.card}>
               <MonoLabel isDark={isDark}>{copy.about}</MonoLabel>
-              <p className="mt-3 leading-7">{artist.bio}</p>
+              <p className="mt-3 whitespace-pre-line leading-7">{artist.bio}</p>
               {artist.bibliography ? <p className="mt-3 whitespace-pre-line leading-7">{artist.bibliography}</p> : null}
               {artist.bio_source_url ? (
                 <a href={artist.bio_source_url} target="_blank" rel="noreferrer" className={`mt-3 inline-flex text-sm underline-offset-4 hover:underline ${t.muted}`}>{copy.bioSource}</a>
               ) : null}
+            </div>
+          ) : null}
+
+          {artist.smart_links.length > 0 ? (
+            <div className={t.card}>
+              <MonoLabel isDark={isDark}>{copy.smartLinks}</MonoLabel>
+              <div className="mt-3 space-y-2">
+                {artist.smart_links.map((link) => (
+                  <a key={link.url} href={link.url} className="flex min-h-11 items-center gap-3">
+                    {link.cover_url ? (
+                      <ImageWithFallback src={link.cover_url} alt="" width={44} height={44} className="h-11 w-11 rounded-lg object-cover" />
+                    ) : (
+                      <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-brand-500 text-[#0f1a00]">
+                        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.700l1-1" /></svg>
+                      </span>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold">{link.title}</span>
+                      <span className={`block text-xs ${t.muted}`}>{copy.smartLinkHint}</span>
+                    </span>
+                  </a>
+                ))}
+              </div>
             </div>
           ) : null}
 
