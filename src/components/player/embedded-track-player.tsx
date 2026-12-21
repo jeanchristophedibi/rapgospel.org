@@ -372,7 +372,7 @@ export function EmbeddedTrackPlayer({ track }: { track: TrackDetailItem }) {
           </div>
         </section>
       </div>
-      <audio ref={audioRef} preload="metadata" crossOrigin="anonymous" className="hidden" />
+      <audio ref={audioRef} preload="metadata" className="hidden" />
     </main>
   );
 }

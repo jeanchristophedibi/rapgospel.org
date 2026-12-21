@@ -231,18 +231,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       return;
     }
     audio.src = currentTrack.audio_url;
-    audio.load();
-
-    if (isPlaying) {
-      void audio.play().catch(() => setIsPlaying(false));
-    }
+    audio.load(); // the next effect starts it: loading must not depend on isPlaying, or a pause would go back to 0:00
 
     return () => {
       audio.pause();
       audio.removeAttribute("src");
       audio.load();
     };
-  }, [currentTrack, currentTrackId, isPlaying]);
+  }, [currentTrack, currentTrackId]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -370,7 +366,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           volume={volume}
         />
       )}
-      <audio ref={audioRef} preload="metadata" crossOrigin="anonymous" className="hidden" />
+      <audio ref={audioRef} preload="metadata" className="hidden" />
     </PlayerContext.Provider>
   );
 }

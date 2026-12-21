@@ -80,6 +80,7 @@ async function networkFirst(request, cacheName) {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
+  if (request.destination === "audio" || request.destination === "video") return; // players read by pieces: the cache cannot hold those
   const url = new URL(request.url);
   const sameOrigin = url.origin === self.location.origin;
 

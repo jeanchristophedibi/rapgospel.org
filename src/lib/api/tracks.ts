@@ -84,6 +84,8 @@ export type TrackDetailItem = Track & {
   createdAt: string;
   tags: string[];
   comments_count: number;
+  /** Empty unless the artist allows the download. */
+  download_url: string;
 };
 
 type FetchTrackDetailResult =
@@ -306,6 +308,7 @@ export function mapTrackDetailItem(value: unknown): TrackDetailItem {
       new Date().toISOString(),
     tags: getStringArray(item.tags),
     comments_count: Number(item.comments_count ?? 0),
+    download_url: resolveMediaUrl(item.download_url),
   };
 }
 

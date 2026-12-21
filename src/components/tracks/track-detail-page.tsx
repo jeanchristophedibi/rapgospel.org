@@ -121,6 +121,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
         moreFrom: "Plus de",
         progressLabel: "Avancement du titre",
         share: "Partager",
+        download: "Télécharger",
         repost: "Repost",
         save: "Sauvegarder",
         saved: "Sauvegarde",
@@ -181,6 +182,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
         moreFrom: "More from",
         progressLabel: "Track progress",
         share: "Share",
+        download: "Download",
         repost: "Repost",
         save: "Save",
         saved: "Saved",
@@ -750,6 +752,12 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
               <BigPlayButton playing={isPlaying} onClick={handleTogglePlayback} label={isPlaying ? copy.pause : `${copy.listen} ${track.title}`} />
               <PlatformButtons links={track.external_links} isDark={isDark} />
               <ShareButton isDark={isDark} label={copy.share} copiedLabel={locale === "fr" ? "Lien copié" : "Copied!"} className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-semibold transition ${t.ghost}`} />
+              {track.download_url ? (
+                <a href={track.download_url} download className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-semibold transition ${t.ghost}`}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M4 20h16" /></svg>
+                  {copy.download}
+                </a>
+              ) : null}
               {/* Shown to everyone: a visitor who taps them is invited to create an account instead. */}
               <>
                   <button type="button" onClick={user ? handleToggleLike : () => setInvite(true)} disabled={isSubmittingLike} aria-pressed={liked} className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition disabled:opacity-50 ${liked ? t.pillOn : t.ghost}`}>
