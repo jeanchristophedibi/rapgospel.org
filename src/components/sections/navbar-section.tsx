@@ -166,28 +166,33 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
   }, [mobileMenuOpen]);
 
   useEffect(() => {
-    if (!desktopMenuOpen) {
+    if (!desktopMenuOpen && !desktopNotificationsOpen) {
       return;
     }
 
-    const handlePointerDown = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof HTMLElement)) {
-        return;
-      }
-
-      if (target.closest("[data-rg-desktop-menu]")) {
-        return;
-      }
-
+    const close = () => {
       setDesktopMenuOpen(false);
       setDesktopCurrencyOpen(false);
       setDesktopNotificationsOpen(false);
     };
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Element && !event.target.closest("[data-rg-desktop-menu]")) {
+        close();
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        close();
+      }
+    };
 
     window.addEventListener("pointerdown", handlePointerDown);
-    return () => window.removeEventListener("pointerdown", handlePointerDown);
-  }, [desktopMenuOpen]);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [desktopMenuOpen, desktopNotificationsOpen]);
 
   const handleCurrencyChange = (nextCurrency: string) => {
     setCurrency(nextCurrency as typeof currency);
@@ -267,7 +272,6 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
       await fetch("/api/auth/sign-out", { method: "POST" });
       setUser(null);
       setDesktopMenuOpen(false);
-      router.push("/users/sign_in");
       router.refresh();
     } finally {
       setIsSigningOut(false);
@@ -276,7 +280,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
 
   return (
     <>
-      <nav className={`sticky top-0 z-50 border-b backdrop-blur-md ${surfaceClassName} relative overflow-hidden`}>
+      <nav className={`sticky top-0 z-50 border-b backdrop-blur-md ${surfaceClassName}`}>
         <NavbarMusicNotes />
         <div className="mx-auto max-w-7xl px-4 sm:px-8">
           <div className="flex min-h-16 items-center justify-between gap-3 py-3">
@@ -308,7 +312,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                     type="button"
                     aria-label={notificationsLabel}
                     aria-expanded={desktopNotificationsOpen}
-                    onClick={() => setDesktopNotificationsOpen((value) => !value)}
+                    onClick={() => { setDesktopNotificationsOpen((value) => !value); setDesktopMenuOpen(false); }}
                     className={iconButtonClassName}
                   >
                     <BellIcon />
@@ -370,7 +374,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
               <div className="relative" data-rg-desktop-menu>
                   <button
                     type="button"
-                    onClick={() => setDesktopMenuOpen((value) => !value)}
+                    onClick={() => { setDesktopMenuOpen((value) => !value); setDesktopNotificationsOpen(false); }}
                     aria-expanded={desktopMenuOpen}
                     aria-label={sessionUser
                       ? (locale === "fr" ? "Ouvrir les options du compte" : "Open account options")

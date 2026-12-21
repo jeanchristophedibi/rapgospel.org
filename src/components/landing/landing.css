@@ -80,14 +80,24 @@
 
   /* Verset à révéler */
   .reveal { text-align: center; }
-  .orbit { position: relative; width: min(100%, 560px); aspect-ratio: 1; margin: 40px auto 0; display: grid; place-items: center; }
+  .orbit { position: relative; container-type: inline-size; width: min(100%, 560px); aspect-ratio: 1; margin: 40px auto 0; display: grid; place-items: center; }
+  .orbit > * { grid-area: 1 / 1; }
+  .orbit svg { pointer-events: none; } /* its turning corners pass over the button */
   .orbit svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .orbit .num { position: relative; font-size: clamp(92px, 17vw, 190px); color: var(--lime); }
   .reveal .ready { margin-top: 12px; color: var(--lime); font-size: 28px; font-weight: 600; }
   .reveal .btn-wrap { margin-top: 24px; display: flex; justify-content: center; }
   .reveal .btn-wrap .pill { width: min(100%, 520px); }
-  .reveal blockquote { margin: 28px auto 0; max-width: 18ch; font-size: clamp(30px, 5vw, 60px); }
-  .reveal cite { display: block; margin-top: 16px; font-style: normal; color: var(--mute); }
+  .reveal .ask { display: grid; grid-template-rows: 1fr; }
+  .reveal .ask > div { min-height: 0; overflow: hidden; padding: 0 4px 4px; }
+  .orbit .num span { display: block; }
+  .orbit figure { position: relative; margin: 0; }
+  .orbit blockquote { margin: 0; font-size: 9.6cqw; line-height: .98; outline: none; }
+  .orbit blockquote span { display: inline-block; white-space: pre; }
+  .orbit figcaption { margin-top: 5cqw; color: var(--lime); }
+  .stage.open .num span { transform: translateY(-31cqw) scale(.3); opacity: 0; }
+  .stage.open .orbit svg { transform: scale(1.12) rotate(150deg); opacity: .45; }
+  .stage.open .ask { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
 
   /* À l'écoute (carte claire) */
   .listen { background: var(--mint); color: var(--ink); position: relative; overflow: hidden; }
@@ -221,6 +231,13 @@
     .hero .lead, .hero .cta { animation: fade .8s .6s both; }
     .hero .sticker { animation: wob 4s ease-in-out infinite alternate; }
     .play { animation: pulse 2.4s ease-in-out infinite; }
+    /* The verse: number out, rings open, words in. transform only, so the scroll animations below (rotate, scale) still run. */
+    .orbit .num span { transition: transform .7s cubic-bezier(.6, 0, .2, 1), opacity .45s .2s; }
+    .orbit svg { transition: transform 1.6s cubic-bezier(.2, .8, .2, 1), opacity .8s; }
+    .reveal .ask { transition: grid-template-rows .7s .1s cubic-bezier(.6, 0, .2, 1), opacity .3s, visibility 0s .8s; }
+    .stage.open .orbit::after { content: ""; grid-area: 1 / 1; width: 60%; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--lime); pointer-events: none; animation: burst 1s .1s cubic-bezier(.1, .7, .3, 1) both; }
+    .orbit blockquote span { animation: word .8s cubic-bezier(.2, .9, .2, 1) both; animation-delay: calc(var(--i) * 110ms + 420ms); }
+    .orbit figcaption { animation: fade .7s 1.25s both; }
     @supports (animation-timeline: view()) {
       .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
       .echo { animation: drift linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
@@ -261,6 +278,8 @@
   }
 }
 @keyframes pop { from { opacity: 0; transform: translateY(60%) skewY(6deg); } }
+@keyframes word { from { opacity: 0; transform: translateY(70%) rotate(5deg) scale(.9); filter: blur(8px); } }
+@keyframes burst { from { transform: scale(.2); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
 @keyframes fade { from { opacity: 0; transform: translateY(16px); } }
 @keyframes wob { from { rotate: -3deg; } to { rotate: 4deg; } }
 @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(164, 238, 34, .18); } }

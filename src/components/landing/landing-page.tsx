@@ -81,11 +81,7 @@ export async function LandingPage() {
         <section className="sec reveal">
           <div className="wrap">
             <h2 className="disp rise">Ton verset <br /><span className="lime">du jour</span> est</h2>
-            <div className="orbit">
-              <Orbit />
-              <div className="num disp">98:4</div>
-            </div>
-            <Reveal />
+            <Reveal orbit={<Orbit />} />
           </div>
         </section>
 

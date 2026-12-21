@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
-import { handleUnauthenticated } from "@/lib/auth-token";
+import { endSession } from "@/lib/auth-token";
 import { authedFetch } from "@/lib/authed-fetch";
 import type { SessionUser } from "@/lib/auth-constants";
 
@@ -95,7 +95,8 @@ export function InAppNotificationProvider({ children }: { children: ReactNode })
       });
 
       if (response.status === 401) {
-        await handleUnauthenticated();
+        await endSession();
+        setUser(null);
         return;
       }
 
