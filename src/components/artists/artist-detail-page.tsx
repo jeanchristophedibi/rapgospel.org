@@ -39,6 +39,7 @@ export function ArtistDetailPage({ username, initialArtist, initialRelated }: { 
         profile: "Profil",
         active: "Actif",
         about: "À propos",
+        members: "Membres",
         verified: "Artiste vérifié",
         listen: "Écouter",
         play: "Lire",
@@ -84,6 +85,7 @@ export function ArtistDetailPage({ username, initialArtist, initialRelated }: { 
         profile: "Profile",
         active: "Active",
         about: "About",
+        members: "Members",
         verified: "Verified artist",
         listen: "Play",
         play: "Play",
@@ -307,6 +309,20 @@ export function ArtistDetailPage({ username, initialArtist, initialRelated }: { 
               {artist.bio_source_url ? (
                 <a href={artist.bio_source_url} target="_blank" rel="noreferrer" className={`mt-3 inline-flex text-sm underline-offset-4 hover:underline ${t.muted}`}>{copy.bioSource}</a>
               ) : null}
+            </div>
+          ) : null}
+
+          {artist.members.length > 0 ? (
+            <div className={t.card}>
+              <MonoLabel isDark={isDark}>{copy.members}</MonoLabel>
+              <ul className="mt-3 space-y-3">
+                {artist.members.map((member, index) => (
+                  <li key={index} className="break-words">
+                    <span className="block text-sm font-semibold">{member.name}</span>
+                    {member.role ? <span className={`block text-xs ${t.muted}`}>{member.role}</span> : null}
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : null}
 
