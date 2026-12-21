@@ -6,7 +6,7 @@ const sections = [
   {
     heading: "1. Information We Collect",
     content: [
-      "Account information: name, email address, and password when you register.",
+      "Account information: name, email address, phone number, and password when you register. Your phone number is never shown publicly; we send it to WhatsApp (Meta) only to deliver the code that confirms it is yours.",
       "Profile information: username, biography, avatar, and links you choose to share.",
       "Usage data: pages visited, tracks played, events viewed, and search queries.",
       "Payment information: processed securely by third-party payment providers — we do not store card details.",
