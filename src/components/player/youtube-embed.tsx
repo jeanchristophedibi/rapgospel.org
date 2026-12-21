@@ -49,20 +49,21 @@ type Props = {
   playing: boolean;
   onPlayingChange: (playing: boolean) => void;
   onProgress: (positionMs: number, durationMs: number) => void;
+  takeResume: () => number;
   // Return true when the caller keeps playing (next track or repeat).
   onEnded?: () => boolean | void;
 };
 
 // Same contract as SpotifyEmbed, so the player drives both the same way.
-export const YouTubeEmbed = forwardRef<SpotifyEmbedHandle, Props>(function YouTubeEmbed({ videoId, playing, onPlayingChange, onProgress, onEnded }, ref) {
+export const YouTubeEmbed = forwardRef<SpotifyEmbedHandle, Props>(function YouTubeEmbed({ videoId, playing, onPlayingChange, onProgress, takeResume, onEnded }, ref) {
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayer | null>(null);
   const readyRef = useRef(false);
   const loadedIdRef = useRef(videoId);
   const playingRef = useRef(playing);
-  const callbacksRef = useRef({ onPlayingChange, onProgress, onEnded });
+  const callbacksRef = useRef({ onPlayingChange, onProgress, takeResume, onEnded });
   playingRef.current = playing;
-  callbacksRef.current = { onPlayingChange, onProgress, onEnded };
+  callbacksRef.current = { onPlayingChange, onProgress, takeResume, onEnded };
 
   useImperativeHandle(ref, () => ({
     seek: (seconds) => playerRef.current?.seekTo(seconds, true),
@@ -87,7 +88,7 @@ export const YouTubeEmbed = forwardRef<SpotifyEmbedHandle, Props>(function YouTu
         host: "https://www.youtube-nocookie.com",
         width: "100%",
         height: "100%",
-        playerVars: { autoplay: playingRef.current ? 1 : 0, playsinline: 1, rel: 0, modestbranding: 1 },
+        playerVars: { autoplay: playingRef.current ? 1 : 0, start: Math.floor(callbacksRef.current.takeResume()), playsinline: 1, rel: 0, modestbranding: 1 },
         events: {
           onReady: () => {
             readyRef.current = true;

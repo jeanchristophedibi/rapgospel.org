@@ -70,6 +70,13 @@ export function AuthProvider({
     void refreshUser();
   }, []);
 
+  // Signed in from the other window (/users/signed-in): this page follows without reloading, the music goes on.
+  useEffect(() => {
+    const channel = new BroadcastChannel("rg-auth");
+    channel.onmessage = () => void refreshUser();
+    return () => channel.close();
+  }, []);
+
   const userId = user?.id;
   useEffect(() => {
     // Read from the API, not the session cookie: the cookie would keep the old photo after a change.

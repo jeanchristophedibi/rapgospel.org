@@ -22,6 +22,20 @@ type BrowserAudioContext = AudioContext & {
   resume: () => Promise<void>;
 };
 
+// What was playing when the page went away. Kept in the tab only: written on leaving, removed once read, so a copied tab stays silent.
+const RESUME_KEY = "rg-player-resume";
+type Resume = { tracks: Track[]; id: Track["id"]; seconds: number; playing: boolean; volume: number };
+
+function takeSavedPlayback(): Resume | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(RESUME_KEY) ?? "null") as Resume | null;
+    sessionStorage.removeItem(RESUME_KEY);
+    return saved && saved.tracks.some((track) => track.id === saved.id) ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
 type PlayerContextValue = {
   tracks: Track[];
   currentTrack: Track | null;
@@ -65,8 +79,72 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const currentTrack = tracks.find((track) => track.id === currentTrackId) ?? null;
   const currentIndex = tracks.findIndex((track) => track.id === currentTrackId);
 
+  // Seconds played of the current title, whichever player reports them (ours, Spotify, YouTube).
+  const positionRef = useRef<{ id: Track["id"] | null; seconds: number }>({ id: null, seconds: 0 });
+  const resumeRef = useRef<{ id: Track["id"]; seconds: number } | null>(null);
+  const takeResume = () => {
+    const resume = resumeRef.current;
+    resumeRef.current = null;
+    return resume && resume.id === currentTrackId ? resume.seconds : 0;
+  };
+  const savedRef = useRef<Resume | null>(null); // React dev runs effects twice, the saved playback can only be read once
+  const latestRef = useRef({ tracks, currentTrackId, isPlaying, volume });
+  useEffect(() => { latestRef.current = { tracks, currentTrackId, isPlaying, volume }; });
+
+  // A reload, or signing in on the dashboard, picks the music up where it was.
+  useEffect(() => {
+    if (isEmbedRoute) return;
+    const save = () => {
+      const { tracks, currentTrackId: id, isPlaying: playing, volume } = latestRef.current;
+      const seconds = positionRef.current.id === id ? positionRef.current.seconds : 0;
+      if (id === null || (!playing && !seconds)) return; // nothing was listened to
+      try { sessionStorage.setItem(RESUME_KEY, JSON.stringify({ tracks, id, seconds, playing, volume } satisfies Resume)); } catch { /* storage full or refused: starts fresh */ }
+    };
+    window.addEventListener("pagehide", save);
+    return () => window.removeEventListener("pagehide", save);
+  }, [isEmbedRoute]);
+
+  // Signing in happens on the dashboard's address, and leaving the page stops the music: while it plays, sign-in gets its own window.
+  useEffect(() => {
+    if (!isPlaying) return;
+    const onClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="/users/sign_"]') : null;
+      if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      if (window.matchMedia("(display-mode: standalone)").matches) return; // the installed app opens windows with their own cookies
+      const url = new URL(link.href);
+      url.searchParams.set("next", `${window.location.origin}/users/signed-in`);
+      if (window.open(url, "rg-sign-in", "popup,width=480,height=760")) event.preventDefault(); // blocked: same page, and the music resumes on return
+    };
+    window.addEventListener("click", onClick, true); // before the link's own navigation
+    return () => window.removeEventListener("click", onClick, true);
+  }, [isPlaying]);
+
   useEffect(() => {
     let cancelled = false;
+    const saved = savedRef.current ??= isEmbedRoute ? null : takeSavedPlayback();
+    if (saved) {
+      resumeRef.current = { id: saved.id, seconds: saved.seconds };
+      positionRef.current = { id: saved.id, seconds: saved.seconds };
+      setTracks(saved.tracks);
+      setCurrentTrackId(saved.id);
+      setVolume(saved.volume);
+      setIsPlaying(saved.playing);
+      if (!saved.playing) return;
+      // Browsers may refuse sound before the visitor touches the page: the first click or key starts it.
+      const start = () => {
+        window.removeEventListener("click", start);
+        window.removeEventListener("keydown", start);
+        if (positionRef.current.id !== saved.id || positionRef.current.seconds !== saved.seconds) return; // already playing
+        setIsPlaying(false); // off then on: an embedded player that was refused still counts as playing
+        setTimeout(() => setIsPlaying(true), 0);
+      };
+      window.addEventListener("click", start);
+      window.addEventListener("keydown", start);
+      return () => {
+        window.removeEventListener("click", start);
+        window.removeEventListener("keydown", start);
+      };
+    }
 
     void fetchPlayerBootstrap()
       .then((bootstrap) => {
@@ -232,6 +310,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
     audio.src = currentTrack.audio_url;
     audio.load(); // the next effect starts it: loading must not depend on isPlaying, or a pause would go back to 0:00
+    audio.currentTime = takeResume();
 
     return () => {
       audio.pause();
@@ -266,6 +345,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const handleTimeUpdate = () => {
       const time = audio.currentTime || 0;
       const total = Number.isFinite(audio.duration) ? audio.duration : 0;
+      if (time > 0) positionRef.current = { id: latestRef.current.currentTrackId, seconds: time };
       setCurrentTime(time);
       setProgress(total > 0 ? (time / total) * 100 : 0);
     };
@@ -360,6 +440,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           onOpenExternal={() => {
             openTrackRedirect(currentTrack);
           }}
+          takeResume={takeResume}
+          onPosition={(seconds) => { positionRef.current = { id: currentTrackId, seconds }; }}
           progress={progress}
           currentTime={currentTime}
           duration={duration}

@@ -211,6 +211,8 @@ export function GlobalMusicPlayer({
   onToggleMute,
   onSelectTrack,
   onOpenExternal,
+  takeResume,
+  onPosition,
   progress,
 }: {
   track: Track | null;
@@ -225,6 +227,8 @@ export function GlobalMusicPlayer({
   onToggleMute: () => void;
   onSelectTrack: (track: Track) => void;
   onOpenExternal: () => void;
+  takeResume: () => number;
+  onPosition: (seconds: number) => void;
   progress: number;
   currentTime: number;
   duration: number;
@@ -403,7 +407,8 @@ export function GlobalMusicPlayer({
               videoId={youtubeId}
               playing={isPlaying}
               onPlayingChange={(playing) => { if (playing !== isPlaying) onToggle(); }}
-              onProgress={(position, duration) => setSpotifyProgress({ position, duration })}
+              takeResume={takeResume}
+              onProgress={(position, duration) => { setSpotifyProgress({ position, duration }); if (position > 0) onPosition(position / 1000); }}
               onEnded={() => {
                 if (repeat === "one") { spotifyRef.current?.restart(); return true; }
                 if (tracks.length > 1) { onNext(); return true; }
@@ -420,7 +425,8 @@ export function GlobalMusicPlayer({
                 uri={spotifyUri}
                 playing={isPlaying}
                 onPlayingChange={(playing) => { if (playing !== isPlaying) onToggle(); }}
-                onProgress={(position, duration) => setSpotifyProgress({ position, duration })}
+                takeResume={takeResume}
+              onProgress={(position, duration) => { setSpotifyProgress({ position, duration }); if (position > 0) onPosition(position / 1000); }}
                 onEnded={() => {
                   // Continuous play: chain to the next track (or replay with repeat one) instead of stopping.
                   if (repeat === "one") { spotifyRef.current?.restart(); return true; }

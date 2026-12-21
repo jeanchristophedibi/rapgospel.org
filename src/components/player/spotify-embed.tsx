@@ -55,6 +55,8 @@ type Props = {
   // Called when Spotify's own state differs from ours (user pressed the Spotify button, autoplay was blocked, track ended).
   onPlayingChange: (playing: boolean) => void;
   onProgress: (positionMs: number, durationMs: number) => void;
+  // Seconds to start from after a reload, given once.
+  takeResume: () => number;
   // Spotify stopped at the end of the track (for visitors without Spotify, the end of the 30 s preview).
   // Return true when the caller keeps playing (next track or repeat): playback is then not marked as stopped.
   onEnded?: () => boolean | void;
@@ -63,7 +65,7 @@ type Props = {
 // Commands we send take a moment to show up in playback_update: ignore the stale updates in between.
 const COMMAND_GRACE_MS = 1500;
 
-export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function SpotifyEmbed({ uri, playing, onPlayingChange, onProgress, onEnded }, ref) {
+export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function SpotifyEmbed({ uri, playing, onPlayingChange, onProgress, takeResume, onEnded }, ref) {
   const hostRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<EmbedController | null>(null);
   const loadedUriRef = useRef<string | null>(null);
@@ -78,9 +80,9 @@ export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function Spoti
     if (!continued && playingRef.current) callbacksRef.current.onPlayingChange(false);
   };
   const playingRef = useRef(playing);
-  const callbacksRef = useRef({ onPlayingChange, onProgress, onEnded });
+  const callbacksRef = useRef({ onPlayingChange, onProgress, takeResume, onEnded });
   playingRef.current = playing;
-  callbacksRef.current = { onPlayingChange, onProgress, onEnded };
+  callbacksRef.current = { onPlayingChange, onProgress, takeResume, onEnded };
 
   useImperativeHandle(ref, () => ({
     seek: (seconds) => {
@@ -118,6 +120,13 @@ export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function Spoti
           }
         });
         controller.addListener("playback_update", ({ data }) => {
+          // Spotify only accepts a position once it plays.
+          const resume = data.isPaused || data.isBuffering ? 0 : callbacksRef.current.takeResume();
+          if (resume > 0) {
+            lastCommandRef.current = Date.now();
+            controller.seek(resume);
+            return;
+          }
           callbacksRef.current.onProgress(data.position, data.duration);
           if (endTimerRef.current) { clearTimeout(endTimerRef.current); endTimerRef.current = null; }
           // At the end of a preview Spotify shows its upsell and may stop sending updates without ever
