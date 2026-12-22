@@ -812,3 +812,13 @@ a:active {
 @keyframes rg-track-in { from { opacity: 0; transform: scale(0.96); } }
 @media (prefers-reduced-motion: reduce) { .rg-track-in { animation: none; } }
 @keyframes rg-eq { 0%, 100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
+
+/* Press kit (/artists/{username}/presse): only the sheet prints, on A4, without a block cut in two. */
+.press-title { font-family: var(--font-geist-mono), monospace; font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: #78716c; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  /* Everything but the sheet and the elements that hold it leaves the layout, so the site's header and player take no page. */
+  body:has(.press-kit) *:not(:has(.press-kit), .press-kit, .press-kit *) { display: none; }
+  .press-kit a { color: inherit; }
+  html:has(.press-kit), body:has(.press-kit) { background: #fff; }
+}

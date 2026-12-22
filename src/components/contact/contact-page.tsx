@@ -15,11 +15,12 @@ const contacts = [
 
 const subjects = ["General", "Artist support", "Events", "Press", "Other"];
 
-export function ContactPage() {
+export function ContactPage({ subject, artist }: { subject?: string; artist?: string } = {}) {
   const { locale } = usePreferences();
   const fr = locale === "fr";
   const [sent, setSent] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", subject: subjects[0], message: "" });
+  const about = artist ? (fr ? `Demande pour l’artiste ${artist} : ` : `About the artist ${artist}: `) : "";
+  const [form, setForm] = useState({ name: "", email: "", subject: subject && subjects.includes(subject) ? subject : subjects[0], message: about });
 
   const c = fr
     ? { kick: "Contact", title: "Contact", lead: "Une question, un projet ou un besoin de support ?", name: "Nom complet", email: "Adresse email", subject: "Sujet", message: "Message", send: "Envoyer", sent: "Presque fini", sentSub: "Ton application de messagerie s'est ouverte : envoie le message depuis celle-ci.", again: "Nouveau message", direct: "Nous contacter directement", namePh: "Jean Dupont", msgPh: "Ton message..." }
@@ -30,7 +31,7 @@ export function ContactPage() {
     // shortcut: opens the visitor's mail client, no server-side inbox yet; upgrade with an API contact endpoint
     const to = form.subject === "Artist support" ? "artists@rapgospel.org" : "hello@rapgospel.org";
     const body = `${form.message}\n\n${form.name} <${form.email}>`;
-    window.location.href = `mailto:${to}?subject=${encodeURIComponent(form.subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${to}?subject=${encodeURIComponent(artist ? `${form.subject} · ${artist}` : form.subject)}&body=${encodeURIComponent(body)}`;
     setSent(true);
   }
 
