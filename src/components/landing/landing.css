@@ -233,6 +233,11 @@
   .nf .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
   .nf .ticket-card { padding: 40px 48px; display: grid; place-items: center; aspect-ratio: 4 / 3; transform: rotate(3deg); }
   .nf .ticket-card .n { font-family: var(--disp); font-style: italic; font-weight: 900; font-stretch: 125%; font-variation-settings: "wdth" 125; font-size: clamp(72px, 12vw, 150px); line-height: .8; letter-spacing: -.05em; position: relative; padding-right: .08em; }
+  .nf .ticket-card .n.word { font-size: clamp(40px, 5.4vw, 78px); text-transform: uppercase; letter-spacing: -.03em; padding-right: .1em; }
+  .nf .ticket-card:has(.note) { grid-auto-flow: row; align-content: center; gap: 18px; }
+  .nf .ticket-card .note { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
+  .nf .ticket-card .note i { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+  @media (prefers-reduced-motion: no-preference) { .nf .ticket-card .note i { animation: nf-blink 1.2s ease-in-out infinite; } }
   @media (max-width: 860px) { .nf { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 32px; } .nf .ticket-card { order: -1; aspect-ratio: auto; padding: 28px; transform: rotate(2deg); } }
 
   @media (prefers-reduced-motion: no-preference) { .pill, .play, .tl a, .names a { transition: background .15s, color .15s, border-color .15s; } }
@@ -303,3 +308,4 @@
 @keyframes tilt { from { rotate: -5deg; translate: 0 80px; opacity: .3; } }
 @keyframes zoomout { from { scale: 1.25; } }
 @keyframes slide { from { translate: -30% 0; opacity: 0; } }
+@keyframes nf-blink { 50% { opacity: .2; } }

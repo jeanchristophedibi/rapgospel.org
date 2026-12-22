@@ -140,12 +140,12 @@ export function ArtistsPage({ initialArtists }: { initialArtists?: ArtistListIte
   if (isMaintenanceMessage(errorMessage, locale)) {
     return (
       <ConstructionPage
-        title={locale === "fr" ? "Artistes en construction" : "Artists under construction"}
+        title={locale === "fr" ? "Les artistes reviennent dans un instant." : "The artists will be right back."}
         description={locale === "fr"
-          ? "La page artistes ne reçoit pas encore un contenu exploitable depuis l'API. Elle bascule donc sur le même rendu site en construction."
-          : "The artists page does not receive usable content from the API yet. It therefore falls back to the same under construction layout."}
+          ? "On n’arrive pas à charger les artistes pour le moment. Recharge la page dans quelques secondes."
+          : "We cannot load the artists right now. Reload the page in a few seconds."}
         primaryHref="/"
-        primaryLabel={locale === "fr" ? "Retour a l'accueil" : "Back home"}
+        primaryLabel={locale === "fr" ? "Retour à l’accueil" : "Back home"}
         secondaryLabel={locale === "fr" ? "Recharger la page" : "Reload page"}
         onSecondaryClick={() => {
           window.location.reload();

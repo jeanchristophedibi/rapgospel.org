@@ -21,9 +21,6 @@ export default function GlobalError({
   if (!debugMode) {
     return (
       <ConstructionPage
-        title="Page en maintenance"
-        description="Cette page est temporairement indisponible. L'expérience publique reste volontairement propre tant que le contenu ou le service n'est pas stable."
-        primaryLabel="Retour a l'accueil"
         secondaryLabel="Réessayer"
         onSecondaryClick={() => {
           reset();

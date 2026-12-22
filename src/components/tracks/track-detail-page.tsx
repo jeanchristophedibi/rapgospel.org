@@ -407,10 +407,10 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
   if (isMaintenanceMessage(errorMessage, locale)) {
     return (
       <ConstructionPage
-        title={locale === "fr" ? "Titre en construction" : "Track under construction"}
+        title={locale === "fr" ? "Ce titre revient dans un instant." : "This track will be right back."}
         description={locale === "fr"
-          ? "Cette page titre ne reçoit pas encore un contenu exploitable depuis l'API. Elle bascule donc sur le même rendu site en construction."
-          : "This track page does not receive usable content from the API yet. It therefore falls back to the same under construction layout."}
+          ? "On n’arrive pas à charger ce titre pour le moment. Recharge la page dans quelques secondes."
+          : "We cannot load this track right now. Reload the page in a few seconds."}
         primaryHref="/tracks"
         primaryLabel={locale === "fr" ? "Retour aux titres" : "Back to tracks"}
         secondaryLabel={locale === "fr" ? "Recharger la page" : "Reload page"}

@@ -10,11 +10,7 @@ export default function Page() {
   if (!debugMode) {
     return (
       <ConstructionPage
-        title="Page en maintenance"
-        description="Cette page est temporairement indisponible. Elle reviendra automatiquement dès que le service ou les contenus seront de nouveau stables."
-        primaryLabel="Retour a l'accueil"
         secondaryHref="/tracks"
-        secondaryLabel="Ouvrir les titres"
       />
     );
   }
