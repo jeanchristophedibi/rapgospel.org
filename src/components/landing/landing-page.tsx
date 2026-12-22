@@ -6,6 +6,8 @@ import { getLandingData } from "@/data/landing-data";
 import { NavbarSection } from "@/components/sections/navbar-section";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { authHref } from "@/lib/auth-links";
+import { serverLocale } from "@/lib/server-locale";
+import { homeCopy } from "./copy";
 import { LpFooter } from "./lp-footer";
 import { Motion } from "./motion";
 import { Reveal } from "./reveal";
@@ -28,7 +30,8 @@ function Orbit() {
 }
 
 export async function LandingPage() {
-  const { tracks: allTracks, featured, artists, playlists, counts } = await getLandingData();
+  const [{ tracks: allTracks, featured, artists, playlists, counts }, locale] = await Promise.all([getLandingData(), serverLocale()]);
+  const c = homeCopy(locale);
   const tracks = allTracks.slice(1);
   const first = allTracks[0];
   return (
@@ -42,17 +45,17 @@ export async function LandingPage() {
           <span className="echo" aria-hidden="true">Gospel</span>
           <span className="echo b" aria-hidden="true">2026</span>
           <div className="wrap">
-            <div className="ticket-card sticker disp" aria-hidden="true"><div><span>Saison{" "}<br />2026</span><small className="mono">Rap Gospel</small></div></div>
-            <h1 className="disp">{["Le", "rap", "qui", "porte", "la"].map((w, i) => <span key={w} className="w" style={{ "--i": i } as CSSProperties}>{w} </span>)}<span className="w lime" style={{ "--i": 5 } as CSSProperties}>foi.</span></h1>
-            <p className="lead">Des sons, des messages et des témoignages. À écouter, à partager, à vivre en vrai.</p>
+            <div className="ticket-card sticker disp" aria-hidden="true"><div><span>{c.season}{" "}<br />2026</span><small className="mono">Rap Gospel</small></div></div>
+            <h1 className="disp">{c.title.map((w, i) => <span key={w} className="w" style={{ "--i": i } as CSSProperties}>{w} </span>)}<span className="w lime" style={{ "--i": c.title.length } as CSSProperties}>{c.titleEnd}</span></h1>
+            <p className="lead">{c.lead}</p>
             <div className="cta">
-              <Link className="pill pill-lime" href="/tracks">Écouter maintenant</Link>
-              <Link className="pill pill-out" href="/artists">Découvrir la scène</Link>
+              <Link className="pill pill-lime" href="/tracks">{c.listenNow}</Link>
+              <Link className="pill pill-out" href="/artists">{c.discover}</Link>
             </div>
             {first && (
               <Link className="now" href={`/tracks/${first.slug}`}>
                 <span className="cv" aria-hidden="true">{first.cover ? <ImageWithFallback src={first.cover} alt="" width={64} height={64} /> : first.title.charAt(0)}</span>
-                <span className="tx"><span className="mono">À l&apos;écoute</span><b>{first.title}</b><span>{first.artist}</span></span>
+                <span className="tx"><span className="mono">{c.nowPlaying}</span><b>{first.title}</b><span>{first.artist}</span></span>
                 <span className="go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
               </Link>
             )}
@@ -61,18 +64,18 @@ export async function LandingPage() {
 
         <section className="sec stats">
           <div className="wrap">
-            <h2 className="disp rise">Quelle <span className="lime">scène</span>.</h2>
+            <h2 className="disp rise">{c.statsTitle[0]} <span className="lime">{c.statsTitle[1]}</span>{c.statsTitle[2]}</h2>
             <div className="grid">
               <div className="ticket-card big rise">
                 {counts.tracks > 0
-                  ? <div><div className="t disp">Des sons à écouter</div><p className="s">Au catalogue en ce moment</p></div>
-                  : <div><div className="t disp">Des artistes à découvrir</div><p className="s">Sur la scène en ce moment</p></div>}
+                  ? <div><div className="t disp">{c.tracksBig}</div><p className="s">{c.tracksSmall}</p></div>
+                  : <div><div className="t disp">{c.artistsBig}</div><p className="s">{c.artistsSmall}</p></div>}
                 <div className="n" data-count={counts.tracks > 0 ? counts.tracks : counts.artists}>{counts.tracks > 0 ? counts.tracks : counts.artists}</div>
               </div>
               <div className="tiles">
-                {counts.tracks > 0 && <div className="tile rise"><span>Artistes sur la scène</span><b data-count={counts.artists}>{counts.artists}</b></div>}
-                {counts.playlists > 0 && <div className="tile rise"><span>Playlists à suivre</span><b data-count={counts.playlists}>{counts.playlists}</b></div>}
-                <div className={(Number(counts.tracks > 0) + Number(counts.playlists > 0)) % 2 === 0 ? "tile rise wide" : "tile rise"}><span>Designs de t-shirts</span><b data-count={6}>6</b></div>
+                {counts.tracks > 0 && <div className="tile rise"><span>{c.artistsTile}</span><b data-count={counts.artists}>{counts.artists}</b></div>}
+                {counts.playlists > 0 && <div className="tile rise"><span>{c.playlistsTile}</span><b data-count={counts.playlists}>{counts.playlists}</b></div>}
+                <div className={(Number(counts.tracks > 0) + Number(counts.playlists > 0)) % 2 === 0 ? "tile rise wide" : "tile rise"}><span>{c.shirtsTile}</span><b data-count={6}>6</b></div>
               </div>
             </div>
           </div>
@@ -80,20 +83,20 @@ export async function LandingPage() {
 
         <section className="sec reveal">
           <div className="wrap">
-            <h2 className="disp rise">Ton verset <br /><span className="lime">du jour</span> est</h2>
-            <Reveal orbit={<Orbit />} />
+            <h2 className="disp rise">{c.verseTitle[0]} <br /><span className="lime">{c.verseTitle[1]}</span> {c.verseTitle[2]}</h2>
+            <Reveal orbit={<Orbit />} verse={c.verse} verseRef={c.verseRef} ready={c.ready} reveal={c.reveal} />
           </div>
         </section>
 
         <section className="sec listen" id="écouter">
-          <span className="echo dark" aria-hidden="true">Message</span>
+          <span className="echo dark" aria-hidden="true">{c.messageEcho}</span>
           <div className="wrap">
-            <h2 className="disp rise">Chaque son a un message</h2>
-            <p className="sub">Le pourquoi du son et le témoignage derrière, écrits par l&apos;artiste.</p>
+            <h2 className="disp rise">{c.messageTitle}</h2>
+            <p className="sub">{c.messageSub}</p>
             {featured && <article className="player rise"><Wave track={featured} /></article>}
             <div className="facts">
-              <div className="fact rise"><i>?</i><div><b>Pourquoi ce son</b><span>Le message que l&apos;artiste veut faire passer.</span></div></div>
-              <div className="fact rise"><i>✦</i><div><b>Le témoignage derrière</b><span>Ce qui a été vécu, ce qui a changé.</span></div></div>
+              <div className="fact rise"><i>?</i><div><b>{c.whyTitle}</b><span>{c.whyText}</span></div></div>
+              <div className="fact rise"><i>✦</i><div><b>{c.storyTitle}</b><span>{c.storyText}</span></div></div>
             </div>
             {tracks.length > 0 && <ul className="tl">
               {tracks.map((tr) => (
@@ -107,13 +110,13 @@ export async function LandingPage() {
 
         <section className="sec" id="scene">
           <div className="wrap">
-            <h2 className="disp rise">Pour ceux qui la font <span className="lime">vivre</span></h2>
+            <h2 className="disp rise">{c.sceneTitle[0]} <span className="lime">{c.sceneTitle[1]}</span></h2>
             <div className="roles">
-              <div className="role hi rise"><span className="mono">Rappeurs</span><div><h3 className="disp">Ta musique, ton message</h3><p>Publie tes sons, raconte l&apos;histoire derrière chaque titre.</p><Link className="role-link" href="/dashboard">Ouvrir mon espace artiste</Link></div></div>
-              <div className="role rise"><span className="mono lime">Auditeurs</span><div><h3 className="disp">Ta playlist</h3><p>Sauvegarde et partage les sons qui te touchent.</p><Link className="role-link" href={authHref("sign_up", "/")}>Créer mon compte</Link></div></div>
-              <div className="role rise"><span className="mono lime">Labels</span><div><h3 className="disp">Ton catalogue</h3><p>Rassemble tes artistes et leurs sorties.</p><Link className="role-link" href="/contact">Nous contacter</Link></div></div>
+              <div className="role hi rise"><span className="mono">{c.rappers}</span><div><h3 className="disp">{c.rappersTitle}</h3><p>{c.rappersText}</p><Link className="role-link" href="/dashboard">{c.rappersLink}</Link></div></div>
+              <div className="role rise"><span className="mono lime">{c.listeners}</span><div><h3 className="disp">{c.listenersTitle}</h3><p>{c.listenersText}</p><Link className="role-link" href={authHref("sign_up", "/")}>{c.listenersLink}</Link></div></div>
+              <div className="role rise"><span className="mono lime">{c.labels}</span><div><h3 className="disp">{c.labelsTitle}</h3><p>{c.labelsText}</p><Link className="role-link" href="/contact">{c.labelsLink}</Link></div></div>
             </div>
-            <ul className="names" aria-label="Artistes">
+            <ul className="names" aria-label={c.artists}>
               {artists.map((a) => <li key={a.name}><Link href={a.username ? `/artists/${a.username}` : "/artists"}>{a.name}</Link></li>)}
             </ul>
           </div>
@@ -121,7 +124,7 @@ export async function LandingPage() {
 
         {playlists.length > 0 && <section className="sec" id="playlists">
           <div className="wrap">
-            <h2 className="disp rise">Les <span className="lime">playlists</span></h2>
+            <h2 className="disp rise">{c.playlistsTitle[0]} <span className="lime">{c.playlistsTitle[1]}</span></h2>
             <ul className="pl" aria-label="Playlists">
               {playlists.map((p) => <li key={p.title} className="rise"><b>{p.title}</b><span>{p.description}</span></li>)}
             </ul>
@@ -133,29 +136,26 @@ export async function LandingPage() {
             <div>
               <span className="mono" style={{ color: "var(--dim)" }}>Merch</span>
               <h2 className="disp rise" style={{ marginTop: 12 }}>Faith over fear</h2>
-              <p>T-shirts oversize : le monogramme discret devant, le message dans le dos.</p>
+              <p>{c.merchText}</p>
             </div>
             <div>
-              <div className="shot zoom"><Image src="/brand/merch.jpg" alt="Six t-shirts oversize blancs, noirs, gris et crème avec des messages comme Faith over fear" width={1280} height={853} /></div>
-              <p className="mono cap">Maquettes de la collection</p>
+              <div className="shot zoom"><Image src="/brand/merch.jpg" alt={c.merchAlt} width={1280} height={853} /></div>
+              <p className="mono cap">{c.merchCaption}</p>
             </div>
           </div>
         </section>
 
         <section className="sec end">
-          <span className="echo" aria-hidden="true">Jouer</span>
+          <span className="echo" aria-hidden="true">{c.endEcho}</span>
           <div className="wrap">
-            <h2 className="disp rise">À toi de <span className="lime">jouer</span></h2>
+            <h2 className="disp rise">{c.endTitle[0]} <span className="lime">{c.endTitle[1]}</span></h2>
             <p className="url mono">dashboard.rapgospel.org</p>
             <div className="cta">
-              <Link className="pill pill-lime" href="/dashboard">Ouvrir mon espace artiste</Link>
-              <Link className="pill pill-out" href={authHref("sign_up", "/")}>Créer un compte auditeur</Link>
+              <Link className="pill pill-lime" href="/dashboard">{c.artistSpace}</Link>
+              <Link className="pill pill-out" href={authHref("sign_up", "/")}>{c.listenerAccount}</Link>
             </div>
             <ul className="feat">
-              <li className="rise"><b>Mes morceaux</b><span>Un son, sa pochette, son message et son témoignage.</span></li>
-              <li className="rise"><b>Mes playlists</b><span>Crée et partage tes sélections.</span></li>
-              <li className="rise"><b>Mon profil</b><span>Photo, bio, liens et réseaux au même endroit.</span></li>
-              <li className="rise"><b>Mes sorties</b><span>Albums, EP et singles, avec leurs pochettes.</span></li>
+              {c.features.map(([title, text]) => <li key={title} className="rise"><b>{title}</b><span>{text}</span></li>)}
             </ul>
           </div>
         </section>

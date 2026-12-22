@@ -188,6 +188,8 @@
   footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; }
   footer img { width: 40px; height: 40px; }
   footer nav { display: flex; column-gap: 20px; flex-wrap: wrap; }
+  footer .lang { min-height: 44px; padding: 0 18px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; background: none; color: inherit; cursor: pointer; }
+  footer .lang:hover { border-color: #A4EE22; color: #A4EE22; }
   footer a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; } footer a:hover { color: var(--paper); }
 
   /* Pages intérieures (À propos, Contact) : même langage que l'accueil */

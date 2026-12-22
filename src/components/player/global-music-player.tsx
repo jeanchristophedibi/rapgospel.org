@@ -515,7 +515,7 @@ export function GlobalMusicPlayer({
             type="button"
             onClick={() => setQueueOpen(false)}
             className={`inline-flex h-8 w-8 items-center justify-center rounded-full ${t.subtleBtn}`}
-            aria-label="Close queue"
+            aria-label={locale === "fr" ? "Fermer la file" : "Close queue"}
           >
             <IconClose />
           </button>

@@ -386,7 +386,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
                       <div className="space-y-4">
                         <div>
                           <p className={isDark ? "text-[11px] uppercase tracking-[0.22em] text-zinc-500" : "text-[11px] uppercase tracking-[0.22em] text-stone-500"}>
-                            {locale === "fr" ? "Preferences" : "Preferences"}
+                            {locale === "fr" ? "Préférences" : "Preferences"}
                           </p>
                           <div className="mt-3 grid gap-3">
                             <ApplePillSwitch
@@ -568,7 +568,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
 
             <div className={isDark ? "rounded-[1.75rem] border border-white/10 bg-zinc-950/55 p-4" : "rounded-[1.75rem] border border-stone-300/80 bg-white/70 p-4"}>
               <p className={isDark ? "text-[11px] uppercase tracking-[0.22em] text-zinc-500" : "text-[11px] uppercase tracking-[0.22em] text-stone-500"}>
-                {locale === "fr" ? "Preferences" : "Preferences"}
+                {locale === "fr" ? "Préférences" : "Preferences"}
               </p>
               <div className="mt-4 grid gap-3">
                 <ApplePillSwitch

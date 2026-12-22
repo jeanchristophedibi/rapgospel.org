@@ -6,8 +6,10 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import { useRouter } from "next/navigation";
 import {
   normalizeCurrency,
   persistCurrency,
@@ -65,10 +67,14 @@ export function PreferencesProvider({
     );
   }, [defaultCurrency, defaultLocale, defaultTheme]);
 
+  const router = useRouter();
+  const shownLocale = useRef(defaultLocale);
   useEffect(() => {
     window.localStorage.setItem("rg-lang", locale);
     rememberForServer("rg-lang", locale);
-  }, [locale]);
+    // Pages the server renders (the home page, titles, <html lang>) follow the new language without a reload.
+    if (locale !== shownLocale.current) { shownLocale.current = locale; router.refresh(); }
+  }, [locale, router]);
 
   useEffect(() => {
     window.localStorage.setItem("rg-theme", theme);
