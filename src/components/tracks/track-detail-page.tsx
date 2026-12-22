@@ -108,7 +108,8 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
   const copy = locale === "fr"
     ? {
         back: "Retour aux titres",
-        about: "À propos",
+        about: "L'histoire derrière ce son",
+        aboutPending: "L'artiste n'a pas encore raconté l'histoire de ce titre.",
         artists: "Artistes",
         createdAt: "Sortie le",
         genre: "Genre",
@@ -169,7 +170,8 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
       }
     : {
         back: "Back to tracks",
-        about: "About",
+        about: "The story behind this song",
+        aboutPending: "The artist has not told the story of this track yet.",
         artists: "Artists",
         createdAt: "Released",
         genre: "Genre",
@@ -808,12 +810,14 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
         <div className="contents lg:block lg:space-y-10">
           <TrackCredits artist={{ name: track.user.full_name || track.user.username, username: track.user.username }} credits={track.credits} locale={locale} isDark={isDark} />
 
-          {track.description && !hasGuests ? (
-            <div>
-              <SectionTitle>{copy.about}</SectionTitle>
+          <div>
+            <SectionTitle>{copy.about}</SectionTitle>
+            {track.description && !hasGuests ? (
               <p className="mt-4 max-w-prose border-l-[3px] border-brand-500 pl-4 text-lg leading-8">{track.description}</p>
-            </div>
-          ) : null}
+            ) : (
+              <div className="mt-4"><StatusBox isDark={isDark}>{copy.aboutPending}</StatusBox></div>
+            )}
+          </div>
 
           <div className="order-2 lg:order-none">
             <SectionTitle>{copy.comments}</SectionTitle>
