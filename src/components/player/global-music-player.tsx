@@ -387,6 +387,7 @@ export function GlobalMusicPlayer({
   // Spotify tracks report their own progress through the embed; hosted audio uses the provider's.
   // Spotify and YouTube embeds are both driven through their APIs and report their own progress.
   const isSpotify = external && Boolean(spotifyUri || youtubeId);
+  const spotifyCard = external && !youtubeId && Boolean(spotifyUri) && !previewEnded;
   const shownProgress = isSpotify
     ? (spotifyProgress.duration ? (spotifyProgress.position / spotifyProgress.duration) * 100 : 0)
     : (Number.isFinite(progress) ? progress : 0);
@@ -686,7 +687,8 @@ export function GlobalMusicPlayer({
                 </button>
               </div>
               {embedBlock(true)}
-              <input
+              {/* Spotify's card has its own play button and progress, and must stay visible: ours would be a second player. */}
+              {spotifyCard ? null : <input
                 type="range"
                 min={0}
                 max={100}
@@ -697,12 +699,14 @@ export function GlobalMusicPlayer({
                 aria-label={locale === "fr" ? "Progression" : "Progress"}
                 className={`rg-range rg-player-range h-5 w-full ${external && !isSpotify ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}
                 style={{ ["--rg-range-fill" as string]: `${Math.min(100, Math.max(0, shownProgress))}%` }}
-              />
+              />}
               <div className="flex items-center justify-center gap-6">
                 <TransportBtn onClick={onPrev} label={locale === "fr" ? "Titre précédent" : "Previous"} isDark={isDark}><IconPrev /></TransportBtn>
-                <TransportBtn onClick={onToggle} label={isPlaying ? "Pause" : "Play"} large primary isDark={isDark}>
-                  {isPlaying ? <IconPause /> : <IconPlay />}
-                </TransportBtn>
+                {spotifyCard ? null : (
+                  <TransportBtn onClick={onToggle} label={isPlaying ? "Pause" : "Play"} large primary isDark={isDark}>
+                    {isPlaying ? <IconPause /> : <IconPlay />}
+                  </TransportBtn>
+                )}
                 <TransportBtn onClick={onNext} label={locale === "fr" ? "Titre suivant" : "Next"} isDark={isDark}><IconNext /></TransportBtn>
               </div>
             </div>
