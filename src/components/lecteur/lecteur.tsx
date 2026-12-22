@@ -160,21 +160,23 @@ export function TrackRows({
         const active = track.id === currentTrackId;
         const sub = subtitle ? subtitle(track) : track.user.full_name || track.user.name || "";
         return (
-          <li key={track.id} className={`border-b ${t.line}`}>
+          <li key={track.id} className={`relative border-b ${t.line}`}>
+            {/* The whole row plays; the title opens the track's page. The button lies under the row's content. */}
             <button
               type="button"
               onClick={() => play(track.id)}
               aria-label={`${active && isPlaying ? labels.pause : labels.play} ${track.title}`}
-              className={`grid w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition ${t.hover} ${showCover ? "grid-cols-[1.75rem_3rem_minmax(0,1fr)_auto]" : "grid-cols-[1.75rem_minmax(0,1fr)_auto]"}`}
-            >
+              className={`absolute inset-0 rounded-xl transition ${t.hover}`}
+            />
+            <div className={`pointer-events-none relative grid w-full items-center gap-3 px-2 py-2.5 ${showCover ? "grid-cols-[1.75rem_3rem_minmax(0,1fr)_auto]" : "grid-cols-[1.75rem_minmax(0,1fr)_auto]"}`}>
               <span className={`font-mono text-sm tabular-nums ${active ? "text-brand-500" : t.muted}`}>{active && isPlaying ? <EqBars /> : index + 1}</span>
               {showCover ? <ImageWithFallback src={track.cover_url.small} alt="" width={48} height={48} className="h-12 w-12 rounded-lg object-cover" /> : null}
               <span className="min-w-0">
-                <span className={`block truncate font-semibold ${active ? "text-brand-500" : ""}`}>{track.title}</span>
+                <Link href={`/tracks/${track.slug}`} className={`pointer-events-auto block w-fit max-w-full truncate font-semibold hover:underline ${active ? "text-brand-500" : ""}`}>{track.title}</Link>
                 {sub ? <span className={`block truncate text-sm ${t.muted}`}>{sub}</span> : null}
               </span>
               <span className={`font-mono text-xs tabular-nums ${t.muted}`}>{formatDuration(track.duration)}</span>
-            </button>
+            </div>
           </li>
         );
       })}
