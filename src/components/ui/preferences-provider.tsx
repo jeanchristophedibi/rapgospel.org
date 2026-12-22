@@ -31,8 +31,11 @@ type PreferencesContextValue = {
 };
 
 // The server reads these to render the right language and theme at once, instead of French and dark first.
+// On rapgospel.org the cookie covers every subdomain, so the dashboard opens in the same language.
 function rememberForServer(name: string, value: string) {
-  document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`;
+  const shared = /(^|\.)rapgospel\.org$/.test(location.hostname);
+  if (shared) document.cookie = `${name}=; path=/; max-age=0`; // drop the older one that was set for this host only
+  document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax${shared ? "; domain=.rapgospel.org" : ""}`;
 }
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
@@ -53,7 +56,8 @@ export function PreferencesProvider({
   const [currency, setCurrency] = useState<CurrencyCode>(defaultCurrency);
 
   useEffect(() => {
-    const storedLocale = window.localStorage.getItem("rg-lang");
+    // The cookie wins: the dashboard may have changed the language since this browser last came here.
+    const storedLocale = document.cookie.match(/(?:^|; )rg-lang=(\w+)/)?.[1] ?? window.localStorage.getItem("rg-lang");
     const storedTheme = window.localStorage.getItem("rg-theme");
     const currencyFromLocation = readCurrencyFromLocation();
     const storedCurrency = readStoredCurrency();
