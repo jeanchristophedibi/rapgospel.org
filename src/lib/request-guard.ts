@@ -1,6 +1,12 @@
-/** The visitor's address as the reverse proxy saw it (its first X-Forwarded-For entry). */
+const PRIVATE = /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1$|f[cd]|fe80:)/i;
+
+/**
+ * The visitor's address: the last public X-Forwarded-For entry, the one our reverse proxy appended.
+ * The first entries are whatever the client sent, so trusting them let anyone pick an IP and skip the rate limits.
+ */
 export function clientIp(request: Request): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "";
+  const hops = (request.headers.get("x-forwarded-for") ?? "").split(",").map((h) => h.trim()).filter(Boolean);
+  return hops.reverse().find((h) => !PRIVATE.test(h)) || request.headers.get("x-real-ip") || hops[0] || "";
 }
 
 /**
