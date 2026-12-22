@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { WaveSeek } from "@/components/landing/wave";
 import { useSearchParams } from "next/navigation";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { usePreferences } from "@/components/ui/preferences-provider";
@@ -335,17 +336,7 @@ export function EmbeddedTrackPlayer({ track }: { track: TrackDetailItem }) {
                   </div>
 
                   <div className="space-y-3">
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      step={0.1}
-                      value={progress}
-                      onChange={(event) => handleSeek(Number(event.target.value))}
-                      aria-label="Track progress"
-                      className="rg-range rg-player-range w-full"
-                      style={{ ["--rg-range-fill" as string]: `${progress}%` }}
-                    />
+                    <WaveSeek progress={progress} onSeek={handleSeek} label="Track progress" isDark={isDark} className="h-10" />
                     <div className="flex items-center justify-between text-xs">
                       <span className={isDark ? "text-zinc-500" : "text-stone-500"}>{formatTime(currentTime)}</span>
                       <span className={isDark ? "text-zinc-500" : "text-stone-500"}>{formatTime(duration)}</span>
