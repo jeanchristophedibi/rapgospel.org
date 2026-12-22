@@ -6,7 +6,7 @@ import { currentLine, type LyricsLine } from "@/lib/lyrics-line";
 
 export type { LyricsLine };
 
-// The brand's own typeface (Archivo, the one of the titles), wide and italic for the line being sung.
+// The brand's own typeface (Archivo, the one of the titles), in capitals like them, wide and italic for the line being sung.
 const BRAND = { fontFamily: 'var(--font-archivo), "Arial Black", sans-serif' } as const;
 const SUNG = { fontStyle: "italic", fontStretch: "112%", fontVariationSettings: '"wdth" 112' } as const;
 
@@ -27,7 +27,7 @@ export function SyncedLyrics({ lines, time, live, isDark, onSeek }: {
   }, [active]);
 
   return (
-    <div ref={box} style={BRAND} className="relative mt-4 max-h-[26rem] max-w-prose overflow-y-auto overscroll-contain pr-2 text-lg leading-8">
+    <div ref={box} style={BRAND} className="relative mt-4 max-h-[26rem] max-w-prose overflow-y-auto overscroll-contain pr-2 text-lg uppercase leading-8 tracking-wide">
       {lines.map((line, i) => !line.text ? <div key={i} className="h-6" aria-hidden="true" /> : (
         <p key={i} data-line={i} aria-current={i === active ? "true" : undefined} style={i === active ? SUNG : undefined}
           className={`my-1.5 w-[84%] origin-left transition-[transform,color] duration-300 ease-out motion-reduce:transition-none ${i === active ? "scale-[1.18] font-black text-brand-500 motion-safe:animate-[lyric-in_.4s_ease-out]" : live && active >= 0 ? (isDark ? "text-zinc-500" : "text-stone-400") : ""}`}>

@@ -889,7 +889,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
               <SyncedLyrics lines={lyricsLines} time={playerCurrentTime} live={isCurrentTrack} isDark={isDark}
                 onSeek={(seconds) => (isCurrentTrack && playerDuration > 0 ? seek((seconds / playerDuration) * 100) : toggleTrack(track))} />
             ) : lyrics ? (
-              <p className="mt-4 max-h-[26rem] max-w-prose overflow-y-auto overscroll-contain whitespace-pre-line pr-2 text-lg leading-8">{lyrics}</p>
+              <p style={{ fontFamily: 'var(--font-archivo), "Arial Black", sans-serif' }} className="mt-4 max-h-[26rem] max-w-prose overflow-y-auto overscroll-contain whitespace-pre-line pr-2 text-lg uppercase leading-8 tracking-wide">{lyrics}</p>
             ) : (
               <div className="mt-4"><StatusBox isDark={isDark}>{copy.lyricsPending}</StatusBox></div>
             )}
