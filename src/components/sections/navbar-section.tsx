@@ -499,7 +499,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
             className="rg-apple-backdrop absolute inset-0"
           />
 
-          <div className={isDark ? "rg-apple-popup rg-mobile-sheet absolute inset-x-3 top-[4.5rem] bottom-6 flex flex-col gap-5 overflow-y-auto px-5 pb-[calc(2.25rem+env(safe-area-inset-bottom))] pt-6 text-white sm:inset-x-4 sm:top-[5.9rem] sm:bottom-5 sm:gap-6 sm:px-6 sm:pt-6" : "rg-apple-popup rg-mobile-sheet absolute inset-x-3 top-[4.5rem] bottom-6 flex flex-col gap-5 overflow-y-auto px-5 pb-[calc(2.25rem+env(safe-area-inset-bottom))] pt-6 text-stone-950 sm:inset-x-4 sm:top-[5.9rem] sm:bottom-5 sm:gap-6 sm:px-6 sm:pt-6"}>
+          <div className={isDark ? "rg-apple-popup rg-mobile-sheet absolute inset-x-3 top-[4.5rem] bottom-[calc(4.75rem+env(safe-area-inset-bottom))] flex flex-col gap-5 overflow-y-auto px-5 pb-6 pt-6 text-white sm:inset-x-4 sm:top-[5.9rem] sm:gap-6 sm:px-6 sm:pt-6" : "rg-apple-popup rg-mobile-sheet absolute inset-x-3 top-[4.5rem] bottom-[calc(4.75rem+env(safe-area-inset-bottom))] flex flex-col gap-5 overflow-y-auto px-5 pb-6 pt-6 text-stone-950 sm:inset-x-4 sm:top-[5.9rem] sm:gap-6 sm:px-6 sm:pt-6"}>
             <div className={isDark ? "rounded-[1.75rem] border border-white/10 bg-zinc-950/55 p-4" : "rounded-[1.75rem] border border-stone-300/80 bg-white/70 p-4"}>
               <p className={isDark ? "text-[11px] uppercase tracking-[0.22em] text-zinc-500" : "text-[11px] uppercase tracking-[0.22em] text-stone-500"}>
                 {locale === "fr" ? "Acces rapide" : "Quick access"}
