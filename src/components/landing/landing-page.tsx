@@ -34,6 +34,11 @@ export async function LandingPage() {
   const c = homeCopy(locale);
   const tracks = allTracks.slice(1);
   const first = allTracks[0];
+  const tiles = [
+    { label: c.artistsTile, n: counts.tracks > 0 ? counts.artists : 0 }, // without tracks the artists are the big number
+    { label: c.releasesTile, n: counts.releases },
+    { label: c.playlistsTile, n: counts.playlists },
+  ].filter((tile) => tile.n > 0);
   return (
     <>
     <NavbarSection />
@@ -73,9 +78,10 @@ export async function LandingPage() {
                 <div className="n" data-count={counts.tracks > 0 ? counts.tracks : counts.artists}>{counts.tracks > 0 ? counts.tracks : counts.artists}</div>
               </div>
               <div className="tiles">
-                {counts.tracks > 0 && <div className="tile rise"><span>{c.artistsTile}</span><b data-count={counts.artists}>{counts.artists}</b></div>}
-                {counts.playlists > 0 && <div className="tile rise"><span>{c.playlistsTile}</span><b data-count={counts.playlists}>{counts.playlists}</b></div>}
-                <div className={(Number(counts.tracks > 0) + Number(counts.playlists > 0)) % 2 === 0 ? "tile rise wide" : "tile rise"}><span>{c.shirtsTile}</span><b data-count={6}>6</b></div>
+                {/* Only real numbers; with an odd count the last tile takes the full width. */}
+                {tiles.map((tile, i) => (
+                  <div key={tile.label} className={tiles.length % 2 && i === tiles.length - 1 ? "tile rise wide" : "tile rise"}><span>{tile.label}</span><b data-count={tile.n}>{tile.n}</b></div>
+                ))}
               </div>
             </div>
           </div>

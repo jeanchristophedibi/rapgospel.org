@@ -15,7 +15,7 @@ export type LandingData = {
   artists: { name: string; username?: string }[];
   playlists: LandingPlaylist[];
   live: { tracks: boolean; artists: boolean; playlists: boolean };
-  counts: { tracks: number; artists: number; playlists: number };
+  counts: { tracks: number; artists: number; playlists: number; releases: number };
 };
 
 // null = hub unreachable (use the mock), [] = hub answered with nothing (show nothing).
@@ -34,10 +34,11 @@ async function list(path: string): Promise<(unknown[] & { total?: number }) | nu
 
 // Each block falls back to the mock catalogue only when the hub cannot be reached.
 export async function getLandingData(): Promise<LandingData> {
-  const [t, a, p] = await Promise.all([
+  const [t, a, p, r] = await Promise.all([
     list("/tracks?per_page=9"),
     list("/artists?per_page=12"),
     list("/playlists?kind=playlist&per_page=4"),
+    list("/releases?per_page=1"), // EPs and albums: only the total is used
   ]);
 
   const listed = t?.map(mapTrackListItem) ?? [];
@@ -55,6 +56,7 @@ export async function getLandingData(): Promise<LandingData> {
       tracks: t ? t.total ?? tracks.length : tracks.length,
       artists: a ? a.total ?? artists.length : artists.length,
       playlists: p ? p.total ?? playlists.length : playlists.length,
+      releases: r?.total ?? 0,
     },
     live: { tracks: Boolean(t), artists: Boolean(a), playlists: Boolean(p) },
   };
