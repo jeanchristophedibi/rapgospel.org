@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { SpotifyEmbed, spotifyUriFromEmbedUrl, type SpotifyEmbedHandle } from "@/components/player/spotify-embed";
 import { YouTubeEmbed, youtubeIdFromEmbedUrl } from "@/components/player/youtube-embed";
 import Link from "next/link";
+import { WaveSeek } from "@/components/landing/wave";
 import { usePathname } from "next/navigation";
 import type { Track } from "@/data/home-data";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
@@ -688,17 +689,13 @@ export function GlobalMusicPlayer({
               </div>
               {embedBlock(true)}
               {/* Spotify's card has its own play button and progress, and must stay visible: ours would be a second player. */}
-              {spotifyCard ? null : <input
-                type="range"
-                min={0}
-                max={100}
-                step={0.1}
-                value={Math.min(100, Math.max(0, shownProgress))}
+              {spotifyCard ? null : <WaveSeek
+                progress={Math.min(100, Math.max(0, shownProgress))}
+                onSeek={handleSeek}
+                label={locale === "fr" ? "Progression" : "Progress"}
+                isDark={isDark}
                 disabled={external && !isSpotify}
-                onChange={(e) => handleSeek(Number(e.target.value))}
-                aria-label={locale === "fr" ? "Progression" : "Progress"}
-                className={`rg-range rg-player-range h-5 w-full ${external && !isSpotify ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}
-                style={{ ["--rg-range-fill" as string]: `${Math.min(100, Math.max(0, shownProgress))}%` }}
+                className="h-8"
               />}
               <div className="flex items-center justify-center gap-6">
                 <TransportBtn onClick={onPrev} label={locale === "fr" ? "Titre précédent" : "Previous"} isDark={isDark}><IconPrev /></TransportBtn>
