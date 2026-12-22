@@ -10,6 +10,7 @@ import { BackLink } from "@/components/ui/back-link";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { usePreferences } from "@/components/ui/preferences-provider";
 import { ShareButton } from "@/components/ui/share-button";
+import { SyncedLyrics, type LyricsLine } from "@/components/tracks/synced-lyrics";
 import { getPublicArtistsApiBaseUrl, mapArtistDetail, type ArtistDetailItem } from "@/lib/api/artists";
 import { BigPlayButton, CoverRail, MonoLabel, PlatformButtons, SectionTitle, StatusBox, TrackRows, formatDuration, releaseKindLabel, useLecteurTheme } from "@/components/lecteur/lecteur";
 import { FooterSection } from "@/components/sections/footer-section";
@@ -84,6 +85,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
   const [invite, setInvite] = useState(false);
   const [comments, setComments] = useState<TrackComment[]>([]);
   const [lyrics, setLyrics] = useState<string | null>(null);
+  const [lyricsLines, setLyricsLines] = useState<LyricsLine[] | null>(null);
   const [commentBody, setCommentBody] = useState("");
   const [commentError, setCommentError] = useState("");
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
@@ -340,7 +342,10 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
     const controller = new AbortController();
     listenerFetch(`${apiBaseUrl}/tracks/${slug}/lyrics`, { headers: { Accept: "application/json" }, signal: controller.signal })
       .then((response) => (response.ok ? response.json() : null))
-      .then((payload: { lyrics?: unknown } | null) => setLyrics(typeof payload?.lyrics === "string" && payload.lyrics.trim() ? payload.lyrics : null))
+      .then((payload: { lyrics?: unknown; lines?: unknown } | null) => {
+        setLyrics(typeof payload?.lyrics === "string" && payload.lyrics.trim() ? payload.lyrics : null);
+        setLyricsLines(Array.isArray(payload?.lines) ? payload.lines.filter((l): l is LyricsLine => typeof l?.text === "string" && (l.t === null || typeof l.t === "number")) : null);
+      })
       .catch(() => undefined);
     return () => controller.abort();
   }, [track?.slug]);
@@ -809,7 +814,10 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
 
           <div>
             <SectionTitle>{copy.lyrics}</SectionTitle>
-            {lyrics ? (
+            {lyrics && lyricsLines?.length ? (
+              <SyncedLyrics lines={lyricsLines} time={playerCurrentTime} live={isCurrentTrack} isDark={isDark}
+                onSeek={(seconds) => (isCurrentTrack && playerDuration > 0 ? seek((seconds / playerDuration) * 100) : toggleTrack(track))} />
+            ) : lyrics ? (
               <p className="mt-4 max-w-prose whitespace-pre-line text-lg leading-8">{lyrics}</p>
             ) : (
               <div className="mt-4"><StatusBox isDark={isDark}>{copy.lyricsPending}</StatusBox></div>
