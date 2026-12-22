@@ -19,8 +19,10 @@ const sections = [
   },
   {
     heading: "3. User Content",
-    content:
+    content: [
       "By uploading content to rapgospel.org, you grant us a non-exclusive, worldwide, royalty-free license to host, display, and distribute that content solely for the purpose of operating the platform. You retain full ownership of your content.",
+      "By asking to become an artist on rapgospel.org, you also allow us to use your artist name, your photos and your music (tracks, excerpts, covers) to promote the platform and your work: posters, social networks, the website and the app. This permission is given in the artist request form and kept with its date. Artists approved before this form are informed of this use by message.",
+    ],
   },
   {
     heading: "4. Intellectual Property",
