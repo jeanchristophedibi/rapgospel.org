@@ -805,7 +805,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
       </section>
 
       <section className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 pb-12 pt-10 sm:px-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-14">
-        <div className="min-w-0 space-y-10">
+        <div className="contents lg:block lg:space-y-10">
           <TrackCredits artist={{ name: track.user.full_name || track.user.username, username: track.user.username }} credits={track.credits} locale={locale} isDark={isDark} />
 
           {track.description && !hasGuests ? (
@@ -815,19 +815,7 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
             </div>
           ) : null}
 
-          <div>
-            <SectionTitle>{copy.lyrics}</SectionTitle>
-            {lyrics && lyricsLines?.length ? (
-              <SyncedLyrics lines={lyricsLines} time={playerCurrentTime} live={isCurrentTrack} isDark={isDark}
-                onSeek={(seconds) => (isCurrentTrack && playerDuration > 0 ? seek((seconds / playerDuration) * 100) : toggleTrack(track))} />
-            ) : lyrics ? (
-              <p className="mt-4 max-w-prose whitespace-pre-line text-lg leading-8">{lyrics}</p>
-            ) : (
-              <div className="mt-4"><StatusBox isDark={isDark}>{copy.lyricsPending}</StatusBox></div>
-            )}
-          </div>
-
-          <div>
+          <div className="order-2 lg:order-none">
             <SectionTitle>{copy.comments}</SectionTitle>
             {user ? (
               <div className="mt-4 space-y-4">
@@ -893,15 +881,28 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
           </div>
         </div>
 
-        <aside className="min-w-0">
+        <aside className="contents lg:block lg:space-y-10">
+          {/* Lyrics sit beside the title on a wide screen and are never poured out at once: the box scrolls, and follows the sound when the lines are timed. */}
+          <div className="order-1 min-w-0 lg:order-none">
+            <SectionTitle>{copy.lyrics}</SectionTitle>
+            {lyrics && lyricsLines?.length ? (
+              <SyncedLyrics lines={lyricsLines} time={playerCurrentTime} live={isCurrentTrack} isDark={isDark}
+                onSeek={(seconds) => (isCurrentTrack && playerDuration > 0 ? seek((seconds / playerDuration) * 100) : toggleTrack(track))} />
+            ) : lyrics ? (
+              <p className="mt-4 max-h-[26rem] max-w-prose overflow-y-auto overscroll-contain whitespace-pre-line pr-2 text-lg leading-8">{lyrics}</p>
+            ) : (
+              <div className="mt-4"><StatusBox isDark={isDark}>{copy.lyricsPending}</StatusBox></div>
+            )}
+          </div>
+
           {releaseTracks.length > 1 ? (
-            <>
+            <div className="order-3 min-w-0 lg:order-none">
               <SectionTitle>{copy.onRelease} {release?.title ?? releaseTitle}</SectionTitle>
               <div className="mt-4">
                 <TrackRows tracks={releaseTracks} isDark={isDark} showCover={false} labels={copy} subtitle={(item) => item.user.full_name || ""} />
               </div>
               {release ? <Link href={`/releases/${release.slug}`} className={`mt-3 inline-flex min-h-11 items-center text-sm font-semibold hover:underline ${t.muted}`}>{releaseKindLabel(release.kind)} · {release.title} →</Link> : null}
-            </>
+            </div>
           ) : null}
         </aside>
       </section>
