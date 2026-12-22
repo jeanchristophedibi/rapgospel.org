@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 import type { Track } from "@/data/home-data";
 import dynamic from "next/dynamic";
 import { fetchPlayerBootstrap, sendTrackListen } from "@/lib/api/social-dashboard";
+import { EMBED_LISTEN_SECONDS, type EmbedHeard, heardAfter, nothingHeard } from "@/lib/embed-listen";
 import { isExternalTrack, openTrackRedirect } from "@/lib/track-playback";
 
 // The player bar and the Spotify/YouTube embeds are not needed to show a page: their code loads once there is a track.
@@ -77,6 +78,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const gainNodeRef = useRef<GainNode | null>(null);
   const mediaSourceRef = useRef<MediaElementAudioSourceNode | null>(null);
   const lastListenTrackIdRef = useRef<Track["id"] | null>(null);
+  const embedHeardRef = useRef<EmbedHeard>(nothingHeard);
   const currentTrack = tracks.find((track) => track.id === currentTrackId) ?? null;
   const currentIndex = tracks.findIndex((track) => track.id === currentTrackId);
 
@@ -412,8 +414,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isPlaying && currentTrackId === null) {
       lastListenTrackIdRef.current = null;
+      embedHeardRef.current = nothingHeard; // the same title opened again starts counting from zero
     }
   }, [currentTrackId, isPlaying]);
+
+  // A title played inside Spotify's or YouTube's own player never reaches our audio, so the effect above skips it:
+  // it counts once 30 seconds were heard (lib/embed-listen.ts), with its own source so it can be told from a hosted listen.
+  const countEmbedListen = (seconds: number) => {
+    if (!currentTrack || !isExternalTrack(currentTrack)) return;
+    embedHeardRef.current = heardAfter(embedHeardRef.current, currentTrack.id, seconds);
+    if (embedHeardRef.current.seconds < EMBED_LISTEN_SECONDS || lastListenTrackIdRef.current === currentTrack.id) return;
+    lastListenTrackIdRef.current = currentTrack.id;
+    void sendTrackListen(currentTrack.slug, "embed");
+  };
 
   const value = {
     tracks,
@@ -455,7 +468,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             openTrackRedirect(currentTrack);
           }}
           takeResume={takeResume}
-          onPosition={(seconds) => { positionRef.current = { id: currentTrackId, seconds }; }}
+          onPosition={(seconds) => { positionRef.current = { id: currentTrackId, seconds }; countEmbedListen(seconds); }}
           progress={progress}
           currentTime={currentTime}
           duration={duration}
