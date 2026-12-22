@@ -314,7 +314,15 @@ export function GlobalMusicPlayer({
 
   // ── External embed ─────────────────────────────────────────────────────────
   const external = isExternalTrack(track);
-  const embedUrl = useMemo(() => (track && external ? getTrackEmbedUrl(track) : null), [external, track]);
+  // A YouTube video that cannot play here gives way to the title's other platform (Spotify), for this visit.
+  const [blockedVideos, setBlockedVideos] = useState<string[]>([]);
+  const embedUrl = useMemo(() => {
+    if (!track || !external) return null;
+    const url = getTrackEmbedUrl(track);
+    const blocked = youtubeIdFromEmbedUrl(url);
+    if (!blocked || !blockedVideos.includes(blocked)) return url;
+    return getTrackEmbedUrl({ ...track, redirect_url: "", external_links: track.external_links.filter((link) => !link.url.includes(blocked)) });
+  }, [external, track, blockedVideos]);
   const spotifyUri = spotifyUriFromEmbedUrl(embedUrl);
   const youtubeId = youtubeIdFromEmbedUrl(embedUrl);
   const spotifyRef = useRef<SpotifyEmbedHandle>(null);
@@ -409,6 +417,7 @@ export function GlobalMusicPlayer({
             <YouTubeEmbed
               ref={spotifyRef}
               videoId={youtubeId}
+              onUnavailable={() => setBlockedVideos((ids) => (ids.includes(youtubeId) ? ids : [...ids, youtubeId]))}
               playing={isPlaying}
               onPlayingChange={(playing) => { if (playing !== isPlaying) onToggle(); }}
               takeResume={takeResume}
@@ -699,13 +708,17 @@ export function GlobalMusicPlayer({
               {embedBlock(true)}
               {spotifyPreview ? (
                 <div className={`rounded-[1.25rem] border p-3 ${isDark ? "border-brand-600/30 bg-brand-600/10" : "border-brand-600/30 bg-brand-200/40"}`}>
-                  {/* Signing in elsewhere is not enough: most browsers keep Spotify's cookie out of a player embedded in another site. */}
                   <p className={`text-sm ${isDark ? "text-zinc-200" : "text-stone-800"}`}>
-                    {locale === "fr" ? "Spotify ne joue que 30 secondes de ce titre ici, même quand tu es connecté : ton navigateur ne lui laisse pas voir ton compte dans notre site." : "Spotify only plays 30 seconds of this track here, even when you are signed in: your browser does not let it see your account inside our site."}
+                    {locale === "fr" ? "Spotify ne joue qu’un extrait de 30 secondes. Connecte-toi à Spotify dans ce navigateur puis recharge la page, ou écoute le titre directement sur Spotify." : "Spotify only plays a 30-second preview. Sign in to Spotify in this browser and reload the page, or listen on Spotify itself."}
                   </p>
-                  <a href={track.redirect_url || `https://open.spotify.com/${(spotifyUri ?? "").split(":").slice(1).join("/")}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center justify-center rounded-full bg-brand-600 px-4 text-sm font-semibold text-[#0f1a00]">
-                    {locale === "fr" ? "Écouter en entier sur Spotify" : "Listen in full on Spotify"}
-                  </a>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <a href="https://accounts.spotify.com/login" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-600 px-4 text-sm font-semibold text-[#0f1a00]">
+                      {locale === "fr" ? "Se connecter à Spotify" : "Sign in to Spotify"}
+                    </a>
+                    <a href={track.redirect_url || `https://open.spotify.com/${(spotifyUri ?? "").split(":").slice(1).join("/")}`} target="_blank" rel="noreferrer" className={`inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-semibold ${t.subtleBtn}`}>
+                      {locale === "fr" ? "Écouter sur Spotify" : "Listen on Spotify"}
+                    </a>
+                  </div>
                 </div>
               ) : null}
               {/* Spotify's card has its own play button and progress, and must stay visible: ours would be a second player. */}

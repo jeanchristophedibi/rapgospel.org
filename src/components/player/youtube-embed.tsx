@@ -52,18 +52,20 @@ type Props = {
   takeResume: () => number;
   // Return true when the caller keeps playing (next track or repeat).
   onEnded?: () => boolean | void;
+  // The video cannot be played here: removed, private, blocked in the visitor's country or not allowed on other sites.
+  onUnavailable?: () => void;
 };
 
 // Same contract as SpotifyEmbed, so the player drives both the same way.
-export const YouTubeEmbed = forwardRef<SpotifyEmbedHandle, Props>(function YouTubeEmbed({ videoId, playing, onPlayingChange, onProgress, takeResume, onEnded }, ref) {
+export const YouTubeEmbed = forwardRef<SpotifyEmbedHandle, Props>(function YouTubeEmbed({ videoId, playing, onPlayingChange, onProgress, takeResume, onEnded, onUnavailable }, ref) {
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayer | null>(null);
   const readyRef = useRef(false);
   const loadedIdRef = useRef(videoId);
   const playingRef = useRef(playing);
-  const callbacksRef = useRef({ onPlayingChange, onProgress, takeResume, onEnded });
+  const callbacksRef = useRef({ onPlayingChange, onProgress, takeResume, onEnded, onUnavailable });
   playingRef.current = playing;
-  callbacksRef.current = { onPlayingChange, onProgress, takeResume, onEnded };
+  callbacksRef.current = { onPlayingChange, onProgress, takeResume, onEnded, onUnavailable };
 
   useImperativeHandle(ref, () => ({
     seek: (seconds) => playerRef.current?.seekTo(seconds, true),
@@ -93,6 +95,10 @@ export const YouTubeEmbed = forwardRef<SpotifyEmbedHandle, Props>(function YouTu
           onReady: () => {
             readyRef.current = true;
             if (playingRef.current) playerRef.current?.playVideo();
+          },
+          // 100: not found or private, 101 and 150: its owner does not allow it outside YouTube (or not in this country).
+          onError: (event: { data: number }) => {
+            if ([100, 101, 150].includes(event.data)) callbacksRef.current.onUnavailable?.();
           },
           onStateChange: (event: { data: number }) => {
             const state = event.data;
