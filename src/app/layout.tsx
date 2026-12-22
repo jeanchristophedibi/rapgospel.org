@@ -9,6 +9,7 @@ import { RouteTransitionFeedback } from "@/components/ui/route-transition-feedba
 import { MobileTabBar } from "@/components/system/mobile-tab-bar";
 import { OfflineSupport } from "@/components/system/offline-support";
 import { RoutePrefetcher } from "@/components/system/route-prefetcher";
+import { VisitBeacon } from "@/components/system/visit-beacon";
 import { AUTH_COOKIE_NAME, BACKEND_AUTH_COOKIE_NAME } from "@/lib/auth-constants";
 import { readSessionToken } from "@/lib/session";
 import { ScrollRevealProvider } from "@/components/ui/scroll-reveal-provider";
@@ -70,6 +71,7 @@ export default async function RootLayout({
                 <PlayerProvider>
                   <RouteTransitionFeedback />
                   <RoutePrefetcher />
+                  <VisitBeacon />
                   <OfflineSupport />
                   <MobileTabBar />
                   {children}

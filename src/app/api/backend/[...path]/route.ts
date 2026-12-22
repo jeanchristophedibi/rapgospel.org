@@ -24,7 +24,7 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
   }
 
   const headers = new Headers();
-  for (const name of ["content-type", "accept-language"]) {
+  for (const name of ["content-type", "accept-language", "user-agent"]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
