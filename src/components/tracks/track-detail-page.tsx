@@ -11,6 +11,7 @@ import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { usePreferences } from "@/components/ui/preferences-provider";
 import { ShareButton } from "@/components/ui/share-button";
 import { SyncedLyrics, type LyricsLine } from "@/components/tracks/synced-lyrics";
+import { TrackCredits } from "@/components/tracks/track-credits";
 import { getPublicArtistsApiBaseUrl, mapArtistDetail, type ArtistDetailItem } from "@/lib/api/artists";
 import { BigPlayButton, CoverRail, MonoLabel, PlatformButtons, SectionTitle, StatusBox, TrackRows, formatDuration, releaseKindLabel, useLecteurTheme } from "@/components/lecteur/lecteur";
 import { FooterSection } from "@/components/sections/footer-section";
@@ -805,6 +806,8 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
 
       <section className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 pb-12 pt-10 sm:px-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-14">
         <div className="min-w-0 space-y-10">
+          <TrackCredits artist={{ name: track.user.full_name || track.user.username, username: track.user.username }} credits={track.credits} locale={locale} isDark={isDark} />
+
           {track.description && !hasGuests ? (
             <div>
               <SectionTitle>{copy.about}</SectionTitle>

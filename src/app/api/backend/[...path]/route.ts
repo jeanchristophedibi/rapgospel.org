@@ -34,6 +34,8 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
   if (token) headers.set("authorization", `Bearer ${token}`);
   const ip = clientIp(request);
   if (ip) headers.set("x-rg-client-ip", ip); // trusted by the API only with the shared key
+  const country = request.headers.get("cf-ipcountry"); // set by the proxy in front of the site, when there is one
+  if (country) headers.set("cf-ipcountry", country); // a listen keeps this two-letter code, never the address
 
   const target = `/${path.map(encodeURIComponent).join("/")}${new URL(request.url).search}`;
   const cacheKey = request.method === "GET" && !token ? `${headers.get("accept-language") ?? ""} ${target}` : null;

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
+import { CreditedTracks } from "@/components/artists/credited-tracks";
 import { FooterSection } from "@/components/sections/footer-section";
 import { NavbarSection } from "@/components/sections/navbar-section";
 import { BigPlayButton, CoverRail, MonoLabel, PlatformButtons, SectionTitle, StatusBox, TrackRows, VerifiedBadge, releaseKindLabel, useLecteurTheme, usePlayList } from "@/components/lecteur/lecteur";
@@ -279,6 +280,8 @@ export function ArtistDetailPage({ username, initialArtist, initialRelated }: { 
               {showAllTracks ? copy.showLess : `${copy.showAll} (${artist.tracks.length})`}
             </button>
           ) : null}
+
+          <CreditedTracks tracks={artist.credited_tracks} title={locale === "fr" ? "Apparaît sur" : "Appears on"} isDark={isDark} labels={copy} />
 
           <SectionTitle className="mt-12">{copy.releases}</SectionTitle>
           <div className="mt-4">

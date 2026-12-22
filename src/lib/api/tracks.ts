@@ -1,5 +1,6 @@
 import type { Cover, Track, UserRef } from "@/data/home-data";
 import { getApiBaseUrl, listenerFetch, resolveListenerErrorMessage } from "@/lib/api-base-url";
+import { mapTrackCredits, type TrackCredit } from "@/lib/api/track-credits";
 import {
   mapExternalTrackLinks,
   normalizeTrackPlaybackMode,
@@ -86,6 +87,8 @@ export type TrackDetailItem = Track & {
   comments_count: number;
   /** Empty unless the artist allows the download. */
   download_url: string;
+  /** Accepted credits (featuring, producer, author, composer); the track's own artist stays in `user`. */
+  credits: TrackCredit[];
 };
 
 type FetchTrackDetailResult =
@@ -309,6 +312,7 @@ export function mapTrackDetailItem(value: unknown): TrackDetailItem {
     tags: getStringArray(item.tags),
     comments_count: Number(item.comments_count ?? 0),
     download_url: resolveMediaUrl(item.download_url),
+    credits: mapTrackCredits(item.credits),
   };
 }
 

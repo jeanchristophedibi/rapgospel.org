@@ -6,7 +6,7 @@ const DASHBOARD_URL = process.env.DASHBOARD_URL ?? "https://dashboard.rapgospel.
 // Pictures and sounds are shown under this site's address and relayed from the API, so its own name never reaches visitors.
 // The API answers with those same addresses (PUBLIC_URL there).
 const API_ORIGIN = new URL(process.env.NEXT_PUBLIC_RAPGOSPEL_API_URL || "https://hub.rapgospel.org/api/v1").origin;
-const RELAYED = ["/media/:path*", "/images/artists/:path*", "/images/default/:path*", "/api/v1/tracks/:slug/audio", "/api/v1/tracks/:slug/download"];
+const RELAYED = ["/media/:path*", "/images/artists/:path*", "/images/default/:path*", "/api/v1/tracks/:slug/audio", "/api/v1/tracks/:slug/download", "/api/v1/tracks/:slug/snippet/audio", "/api/v1/tracks/:slug/snippet/download"];
 
 // Security headers on every response. No script-src: the players load Spotify and YouTube scripts.
 const base = [

@@ -56,7 +56,7 @@ export function RoutePrefetcher() {
     // Never competes with the page itself: starts once everything on it has loaded and the browser is idle.
     const schedule = () => {
       timer = window.setTimeout(() => {
-        if (window.requestIdleCallback) idleId = window.requestIdleCallback(warm, { timeout: 3000 });
+        if (window.requestIdleCallback) idleId = window.requestIdleCallback(warm, { timeout: 1000 });
         else warm();
       }, 1200);
     };

@@ -65,6 +65,8 @@ export type ArtistDetailItem = ArtistListItem & {
   platform_links: ArtistPlatformLink[];
   smart_links: ArtistSmartLink[];
   members: ArtistMember[];
+  /** Tracks of other artists this one accepted a credit on. */
+  credited_tracks: Track[];
 };
 
 /** Someone of the group. */
@@ -321,5 +323,6 @@ export function mapArtistDetail(payload: Record<string, unknown>): ArtistDetailI
     platform_links: Array.isArray(payload.platform_links) ? payload.platform_links.map(mapPlatformLink).filter((value): value is ArtistPlatformLink => value !== null) : [],
     smart_links: Array.isArray(payload.smart_links) ? payload.smart_links.map(mapSmartLink).filter((value): value is ArtistSmartLink => value !== null) : [],
     members: Array.isArray(payload.members) ? payload.members.map(mapMember).filter((value): value is ArtistMember => value !== null) : [],
+    credited_tracks: Array.isArray(payload.credited_tracks) ? payload.credited_tracks.map(mapTrack) : [],
   };
 }
