@@ -822,3 +822,9 @@ a:active {
   .press-kit a { color: inherit; }
   html:has(.press-kit), body:has(.press-kit) { background: #fff; }
 }
+
+/* The line being sung comes in: a short fade and slide, on top of the growing (components/tracks/synced-lyrics.tsx). */
+@keyframes lyric-in {
+  from { opacity: .35; translate: -8px 0; }
+  to { opacity: 1; translate: 0 0; }
+}

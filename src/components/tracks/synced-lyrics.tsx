@@ -6,7 +6,12 @@ import { currentLine, type LyricsLine } from "@/lib/lyrics-line";
 
 export type { LyricsLine };
 
-/** Lyrics that follow the sound: the line being sung lights up and stays in view inside the box; a tap on a line goes there. */
+// The brand's own typeface (Archivo, the one of the titles), wide and italic for the line being sung.
+const BRAND = { fontFamily: 'var(--font-archivo), "Arial Black", sans-serif' } as const;
+const SUNG = { fontStyle: "italic", fontStretch: "112%", fontVariationSettings: '"wdth" 112' } as const;
+
+/** Lyrics that follow the sound: the line being sung lights up, grows and stays in view inside the box; a tap on a line goes there.
+ *  The line grows by scaling (the layout, and so the scrolling, does not move); lines are 84% wide so the grown one still fits the box. */
 export function SyncedLyrics({ lines, time, live, isDark, onSeek }: {
   lines: LyricsLine[]; time: number; live: boolean; isDark: boolean; onSeek: (seconds: number) => void;
 }) {
@@ -22,10 +27,10 @@ export function SyncedLyrics({ lines, time, live, isDark, onSeek }: {
   }, [active]);
 
   return (
-    <div ref={box} className="relative mt-4 max-h-[26rem] max-w-prose overflow-y-auto overscroll-contain pr-2 text-lg leading-8">
+    <div ref={box} style={BRAND} className="relative mt-4 max-h-[26rem] max-w-prose overflow-y-auto overscroll-contain pr-2 text-lg leading-8">
       {lines.map((line, i) => !line.text ? <div key={i} className="h-6" aria-hidden="true" /> : (
-        <p key={i} data-line={i} aria-current={i === active ? "true" : undefined}
-          className={`transition-colors duration-200 ${i === active ? "font-semibold text-brand-500" : live && active >= 0 ? (isDark ? "text-zinc-500" : "text-stone-400") : ""}`}>
+        <p key={i} data-line={i} aria-current={i === active ? "true" : undefined} style={i === active ? SUNG : undefined}
+          className={`my-1.5 w-[84%] origin-left transition-[transform,color] duration-300 ease-out motion-reduce:transition-none ${i === active ? "scale-[1.18] font-black text-brand-500 motion-safe:animate-[lyric-in_.4s_ease-out]" : live && active >= 0 ? (isDark ? "text-zinc-500" : "text-stone-400") : ""}`}>
           {line.t !== null ? (
             <button type="button" onClick={() => onSeek(line.t as number)} className="w-full rounded-md text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">{line.text}</button>
           ) : line.text}
