@@ -266,10 +266,10 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
         <NavbarMusicNotes />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-8">
           <div className="flex min-h-16 items-center justify-between gap-3 py-3">
-            <Link href="/" className="flex min-w-0 items-center gap-3">
+            <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3">
               <Image key={logoSrc} src={logoSrc} alt="rapgospel.org" width={36} height={36} className="h-9 w-auto shrink-0" />
               <div className="min-w-0">
-                <span className={isDark ? "block truncate text-lg font-black italic uppercase tracking-tight text-white [font-family:var(--font-archivo)] [font-stretch:125%]" : "block truncate text-lg font-black italic uppercase tracking-tight text-stone-900 [font-family:var(--font-archivo)] [font-stretch:125%]"}>
+                <span className={isDark ? "block truncate text-sm min-[380px]:text-[15px] min-[400px]:text-lg font-black italic uppercase tracking-tight text-white [font-family:var(--font-archivo)] [font-stretch:125%]" : "block truncate text-sm min-[380px]:text-[15px] min-[400px]:text-lg font-black italic uppercase tracking-tight text-stone-900 [font-family:var(--font-archivo)] [font-stretch:125%]"}>
                   Rap Gospel
                 </span>
               </div>
