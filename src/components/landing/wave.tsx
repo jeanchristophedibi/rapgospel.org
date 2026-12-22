@@ -7,7 +7,7 @@ import type { Track } from "@/data/home-data";
 const BARS = 96;
 
 // shortcut: the bars are drawn, not measured from the sound; compute real peaks at upload if that starts to matter.
-const heights = (() => {
+export const heights = (() => {
   let s = 7;
   return Array.from({ length: BARS }, (_, i) => {
     s = (s * 9301 + 49297) % 233280;

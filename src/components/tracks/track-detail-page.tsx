@@ -13,6 +13,7 @@ import { ShareButton } from "@/components/ui/share-button";
 import { SyncedLyrics, type LyricsLine } from "@/components/tracks/synced-lyrics";
 import { TrackCredits } from "@/components/tracks/track-credits";
 import { getPublicArtistsApiBaseUrl, mapArtistDetail, type ArtistDetailItem } from "@/lib/api/artists";
+import { heights } from "@/components/landing/wave";
 import { BigPlayButton, CoverRail, MonoLabel, PlatformButtons, SectionTitle, StatusBox, TrackRows, formatDuration, releaseKindLabel, useLecteurTheme } from "@/components/lecteur/lecteur";
 import { FooterSection } from "@/components/sections/footer-section";
 import { authedFetch } from "@/lib/authed-fetch";
@@ -22,6 +23,8 @@ import { toggleTrackSave } from "@/lib/api/social-dashboard";
 import { authHref } from "@/lib/auth-links";
 import { getPublicTracksApiBaseUrl, mapTrackDetailItem, mapTrackListItem, type TrackDetailItem, type TrackListItem } from "@/lib/api/tracks";
 
+
+const waveBars = heights.slice(0, 64);
 
 function EditIcon() {
   return (
@@ -789,17 +792,28 @@ export function TrackDetailPage({ slug, track: initialTrack, relatedTracks: init
             {likeError || saveError ? <p className="mt-2 text-xs text-red-400">{likeError || saveError}</p> : null}
             <div className={`mt-5 grid max-w-xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 font-mono text-xs tabular-nums ${t.muted}`}>
               <span>{formatDuration(currentSeconds) || "0:00"}</span>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                step={0.1}
-                value={progress}
-                onChange={(event) => handleSeek(Number(event.target.value))}
-                aria-label={copy.progressLabel}
-                className="rg-range w-full cursor-pointer bg-transparent outline-none"
-                style={{ ["--rg-range-fill" as string]: `${progress}%` }}
-              />
+              {/* The bars are the homepage's wave; the slider on top of them stays the real control, for keyboard and screen readers. */}
+              <div className="relative h-12 rounded focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-brand-500">
+                <div aria-hidden="true" className="flex h-full items-center gap-[2px]">
+                  {waveBars.map((height, index) => (
+                    <span
+                      key={index}
+                      className={`min-w-0 flex-1 rounded-full transition-colors ${(index / waveBars.length) * 100 < progress ? "bg-brand-500" : isDark ? "bg-white/20" : "bg-black/15"}`}
+                      style={{ height: `${Math.round(height * 100)}%` }}
+                    />
+                  ))}
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={0.1}
+                  value={progress}
+                  onChange={(event) => handleSeek(Number(event.target.value))}
+                  aria-label={copy.progressLabel}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                />
+              </div>
               <span>{formatDuration(durationSeconds) || "–:––"}</span>
             </div>
           </div>
