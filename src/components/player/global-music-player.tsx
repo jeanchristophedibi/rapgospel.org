@@ -389,6 +389,8 @@ export function GlobalMusicPlayer({
   // Spotify and YouTube embeds are both driven through their APIs and report their own progress.
   const isSpotify = external && Boolean(spotifyUri || youtubeId);
   const spotifyCard = external && !youtubeId && Boolean(spotifyUri) && !previewEnded;
+  // Spotify gives visitors who are not signed in to Spotify a 30 s preview: its length is then far from the title's.
+  const spotifyPreview = spotifyCard && spotifyProgress.duration > 0 && spotifyProgress.duration <= 31_000 && (track.duration ?? 0) > 40;
   const shownProgress = isSpotify
     ? (spotifyProgress.duration ? (spotifyProgress.position / spotifyProgress.duration) * 100 : 0)
     : (Number.isFinite(progress) ? progress : 0);
@@ -657,6 +659,18 @@ export function GlobalMusicPlayer({
     </div>
   );
 
+  const queueButton = (
+    <button
+      type="button"
+      onClick={() => setQueueOpen((v) => !v)}
+      aria-expanded={queueOpen}
+      aria-label={queueOpen ? (locale === "fr" ? "Fermer la file" : "Close queue") : (locale === "fr" ? "Ouvrir la file" : "Open queue")}
+      className={`rg-popup-trigger hidden h-10 w-10 shrink-0 items-center justify-center rounded-full md:inline-flex ${t.subtleBtn}`}
+    >
+      <IconQueue />
+    </button>
+  );
+
   return (
     <>
       {engaged ? (
@@ -675,19 +689,24 @@ export function GlobalMusicPlayer({
             className={`fixed inset-x-3 bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+5.75rem)] z-50 overflow-y-auto rounded-[1.25rem] outline-none transition-[max-height,opacity] duration-300 md:inset-x-auto md:bottom-[6.25rem] md:right-[calc(1.5rem+var(--rg-player-sidebar-right,0px))] md:w-[24rem] ${t.panelBg} ${isDark ? "text-white" : "text-stone-950"} ${open ? "max-h-[min(32rem,calc(100dvh-var(--rg-tabbar-h,4rem)-10.5rem))] opacity-100 shadow-2xl shadow-black/50 md:max-h-[calc(100dvh-8rem)]" : "pointer-events-none max-h-0 border-transparent opacity-0"}`}
           >
             <div className="space-y-3 p-3">
-              <div className="flex items-center gap-3">
-                {trackMeta("md")}
-                <button
-                  type="button"
-                  onClick={() => setQueueOpen((v) => !v)}
-                  aria-expanded={queueOpen}
-                  aria-label={queueOpen ? (locale === "fr" ? "Fermer la file" : "Close queue") : (locale === "fr" ? "Ouvrir la file" : "Open queue")}
-                  className={`rg-popup-trigger hidden h-10 w-10 shrink-0 items-center justify-center rounded-full md:inline-flex ${t.subtleBtn}`}
-                >
-                  <IconQueue />
-                </button>
-              </div>
+              {/* Spotify's card already shows the cover, the title and the artist: ours would say it twice. */}
+              {spotifyCard ? null : (
+                <div className="flex items-center gap-3">
+                  {trackMeta("md")}
+                  {queueButton}
+                </div>
+              )}
               {embedBlock(true)}
+              {spotifyPreview ? (
+                <div className={`rounded-[1.25rem] border p-3 ${isDark ? "border-brand-600/30 bg-brand-600/10" : "border-brand-600/30 bg-brand-200/40"}`}>
+                  <p className={`text-sm ${isDark ? "text-zinc-200" : "text-stone-800"}`}>
+                    {locale === "fr" ? "Tu écoutes un extrait de 30 secondes. Connecte-toi à Spotify, puis recharge cette page pour écouter le titre en entier." : "You are hearing a 30-second preview. Sign in to Spotify, then reload this page to hear the whole track."}
+                  </p>
+                  <a href="https://accounts.spotify.com/login" target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center justify-center rounded-full bg-brand-600 px-4 text-sm font-semibold text-[#0f1a00]">
+                    {locale === "fr" ? "Se connecter à Spotify" : "Sign in to Spotify"}
+                  </a>
+                </div>
+              ) : null}
               {/* Spotify's card has its own play button and progress, and must stay visible: ours would be a second player. */}
               {spotifyCard ? null : <WaveSeek
                 progress={Math.min(100, Math.max(0, shownProgress))}
@@ -705,6 +724,7 @@ export function GlobalMusicPlayer({
                   </TransportBtn>
                 )}
                 <TransportBtn onClick={onNext} label={locale === "fr" ? "Titre suivant" : "Next"} isDark={isDark}><IconNext /></TransportBtn>
+                {spotifyCard ? queueButton : null}
               </div>
             </div>
           </div>
