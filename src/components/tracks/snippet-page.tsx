@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { WaveSeek } from "@/components/landing/wave";
 import { BigPlayButton, MonoLabel, formatDuration, useLecteurTheme } from "@/components/lecteur/lecteur";
 import { usePlayer } from "@/components/player/player-provider";
 import { NavbarSection } from "@/components/sections/navbar-section";
@@ -64,12 +65,11 @@ export function SnippetPage({ slug, snippet }: { slug: string; snippet: Snippet 
             </div>
             <div className={`mt-5 grid max-w-xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 font-mono text-xs tabular-nums ${t.muted}`}>
               <span>{formatDuration(time) || "0:00"}</span>
-              <input
-                type="range" min={0} max={snippet.seconds} step={0.1} value={Math.min(time, snippet.seconds)}
-                onChange={(event) => { const to = Number(event.target.value); setTime(to); if (audio.current) audio.current.currentTime = to; }}
-                aria-label={fr ? "Position dans l’extrait" : "Position in the snippet"}
-                className="rg-range w-full cursor-pointer bg-transparent outline-none"
-                style={{ ["--rg-range-fill" as string]: `${progress}%` }}
+              <WaveSeek
+                progress={progress}
+                onSeek={(percent) => { const to = (percent / 100) * snippet.seconds; setTime(to); if (audio.current) audio.current.currentTime = to; }}
+                label={fr ? "Position dans l’extrait" : "Position in the snippet"}
+                isDark={isDark}
               />
               <span>{formatDuration(snippet.seconds)}</span>
             </div>
