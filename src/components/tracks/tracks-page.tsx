@@ -9,11 +9,12 @@ import { usePreferences } from "@/components/ui/preferences-provider";
 import { usePlayer } from "@/components/player/player-provider";
 import { listenerFetch } from "@/lib/api-base-url";
 import { getPublicPlaylistsApiBaseUrl, mapPlaylistDetail, mapPlaylistListItem, type PlaylistListItem } from "@/lib/api/playlists";
-import { getPublicTracksApiBaseUrl, mapTrackListItem, type TrackListItem, type TrackTag } from "@/lib/api/tracks";
+import { getPublicTracksApiBaseUrl, mapTrackListItem, trackTagQuery, type TrackListItem, type TrackTag } from "@/lib/api/tracks";
 import { BigPlayButton, MonoLabel, StatusBox, TrackRows, releaseKindLabel, useLecteurTheme, usePlayList } from "@/components/lecteur/lecteur";
 
 const TAGS: { value: TrackTag; fr: string; en: string }[] = [
   { value: "all", fr: "Récents", en: "Latest" },
+  { value: "popular", fr: "Populaires", en: "Popular" },
   { value: "rap-gospel", fr: "Rap gospel", en: "Rap gospel" },
   { value: "gospel-trap", fr: "Gospel trap", en: "Gospel trap" },
   { value: "worship-rap", fr: "Worship rap", en: "Worship rap" },
@@ -58,13 +59,10 @@ export function TracksPage({ selectedTag = "all", initial, initialFeatured }: { 
       return;
     }
     const controller = new AbortController();
-    const url = new URL(`${base}/tracks`);
-    url.searchParams.set("per_page", String(PER_PAGE));
-    url.searchParams.set("page", String(page));
-    if (tag !== "all") url.searchParams.set("tag", tag);
+    const url = `${base}/tracks?per_page=${PER_PAGE}&page=${page}${trackTagQuery(tag)}`;
     setLoading(true);
     setError(null);
-    listenerFetch(url.toString(), { headers: { Accept: "application/json" }, signal: controller.signal })
+    listenerFetch(url, { headers: { Accept: "application/json" }, signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error(copy.failed);
         return response.json() as Promise<Record<string, unknown>>;

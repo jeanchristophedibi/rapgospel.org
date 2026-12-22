@@ -1,7 +1,7 @@
 import { TracksPage } from "@/components/tracks/tracks-page";
 import { getPublicJson, listOf } from "@/lib/catalog";
 import { mapPlaylistListItem } from "@/lib/api/playlists";
-import { mapTrackListItem, normalizeTrackTag } from "@/lib/api/tracks";
+import { mapTrackListItem, normalizeTrackTag, trackTagQuery } from "@/lib/api/tracks";
 
 export default async function Page({
   searchParams,
@@ -12,7 +12,7 @@ export default async function Page({
   const selectedTag = normalizeTrackTag(tag);
   // Both lists at once, on the server: the page arrives with its rows instead of a spinner.
   const [tracks, releases] = await Promise.all([
-    getPublicJson(`/tracks?per_page=24&page=1${selectedTag === "all" ? "" : `&tag=${selectedTag}`}`),
+    getPublicJson(`/tracks?per_page=24&page=1${trackTagQuery(selectedTag)}`),
     getPublicJson("/releases?per_page=1"),
   ]);
   const featured = listOf(releases.data)[0];

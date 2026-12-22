@@ -49,6 +49,7 @@ function resolveMediaUrl(value: unknown) {
 
 export type TrackTag =
   | "all"
+  | "popular"
   | "rap-gospel"
   | "gospel-trap"
   | "gospel-hip-hop"
@@ -317,8 +318,13 @@ export function mapTrackDetailItem(value: unknown): TrackDetailItem {
 }
 
 export function normalizeTrackTag(value: string | undefined): TrackTag {
-  const supported: TrackTag[] = ["all", "rap-gospel", "gospel-trap", "gospel-hip-hop", "worship-rap", "alternative-gospel", "gospel-rb", "autre"];
+  const supported: TrackTag[] = ["all", "popular", "rap-gospel", "gospel-trap", "gospel-hip-hop", "worship-rap", "alternative-gospel", "gospel-rb", "autre"];
   return supported.includes((value ?? "all") as TrackTag) ? ((value ?? "all") as TrackTag) : "all";
+}
+
+/** Query for one pill: "all" is the newest first, "popular" sorts by listens over 30 days, the others filter by tag. */
+export function trackTagQuery(tag: TrackTag) {
+  return tag === "all" ? "" : tag === "popular" ? "&sort=popular" : `&tag=${tag}`;
 }
 
 export function getPublicTracksApiBaseUrl() {
