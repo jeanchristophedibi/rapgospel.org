@@ -72,14 +72,14 @@ export type ArtistDetailItem = ArtistListItem & {
 /** Someone of the group. */
 export type ArtistMember = { name: string; role: string };
 
-export type ArtistSmartLink = { title: string; url: string; cover_url: string };
+export type ArtistSmartLink = { title: string; url: string; cover_url: string; upcoming: boolean };
 
 /** A published smart link of the artist. Only web addresses are kept: the value becomes a link. */
 function mapSmartLink(value: unknown): ArtistSmartLink | null {
   const item = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
   const url = typeof item.public_url === "string" && /^https?:\/\//.test(item.public_url) ? item.public_url : "";
   if (!url || typeof item.title !== "string") return null;
-  return { title: item.title, url, cover_url: typeof item.cover_url === "string" ? item.cover_url : "" };
+  return { title: item.title, url, cover_url: typeof item.cover_url === "string" ? item.cover_url : "", upcoming: item.upcoming === true };
 }
 
 function mapMember(value: unknown): ArtistMember | null {

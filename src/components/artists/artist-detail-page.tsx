@@ -60,6 +60,7 @@ export function ArtistDetailPage({ username, initialArtist, initialRelated }: { 
         releases: "Sorties",
         smartLinks: "Liens d'écoute",
         smartLinkHint: "Toutes les plateformes sur une page",
+        smartLinkSoon: "Bientôt disponible · compte à rebours",
         loading: "Chargement de l'artiste...",
         failed: "Impossible de charger cet artiste.",
         noTracks: "Aucun titre disponible.",
@@ -106,6 +107,7 @@ export function ArtistDetailPage({ username, initialArtist, initialRelated }: { 
         releases: "Releases",
         smartLinks: "Listening links",
         smartLinkHint: "Every platform on one page",
+        smartLinkSoon: "Coming soon · countdown",
         loading: "Loading artist...",
         failed: "Unable to load this artist.",
         noTracks: "No tracks available.",
@@ -344,7 +346,7 @@ export function ArtistDetailPage({ username, initialArtist, initialRelated }: { 
                     )}
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold">{link.title}</span>
-                      <span className={`block text-xs ${t.muted}`}>{copy.smartLinkHint}</span>
+                      <span className={`block text-xs ${t.muted}`}>{link.upcoming ? copy.smartLinkSoon : copy.smartLinkHint}</span>
                     </span>
                   </a>
                 ))}
