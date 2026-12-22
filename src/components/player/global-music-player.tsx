@@ -699,11 +699,12 @@ export function GlobalMusicPlayer({
               {embedBlock(true)}
               {spotifyPreview ? (
                 <div className={`rounded-[1.25rem] border p-3 ${isDark ? "border-brand-600/30 bg-brand-600/10" : "border-brand-600/30 bg-brand-200/40"}`}>
+                  {/* Signing in elsewhere is not enough: most browsers keep Spotify's cookie out of a player embedded in another site. */}
                   <p className={`text-sm ${isDark ? "text-zinc-200" : "text-stone-800"}`}>
-                    {locale === "fr" ? "Tu écoutes un extrait de 30 secondes. Connecte-toi à Spotify, puis recharge cette page pour écouter le titre en entier." : "You are hearing a 30-second preview. Sign in to Spotify, then reload this page to hear the whole track."}
+                    {locale === "fr" ? "Spotify ne joue que 30 secondes de ce titre ici, même quand tu es connecté : ton navigateur ne lui laisse pas voir ton compte dans notre site." : "Spotify only plays 30 seconds of this track here, even when you are signed in: your browser does not let it see your account inside our site."}
                   </p>
-                  <a href="https://accounts.spotify.com/login" target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center justify-center rounded-full bg-brand-600 px-4 text-sm font-semibold text-[#0f1a00]">
-                    {locale === "fr" ? "Se connecter à Spotify" : "Sign in to Spotify"}
+                  <a href={track.redirect_url || `https://open.spotify.com/${(spotifyUri ?? "").split(":").slice(1).join("/")}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center justify-center rounded-full bg-brand-600 px-4 text-sm font-semibold text-[#0f1a00]">
+                    {locale === "fr" ? "Écouter en entier sur Spotify" : "Listen in full on Spotify"}
                   </a>
                 </div>
               ) : null}
