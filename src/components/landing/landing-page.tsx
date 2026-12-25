@@ -118,7 +118,7 @@ export async function LandingPage() {
           <div className="wrap">
             <h2 className="disp rise">{c.sceneTitle[0]} <span className="lime">{c.sceneTitle[1]}</span></h2>
             <div className="roles">
-              <div className="role hi rise"><span className="mono">{c.rappers}</span><div><h3 className="disp">{c.rappersTitle}</h3><p>{c.rappersText}</p><Link className="role-link" href="/dashboard">{c.rappersLink}</Link></div></div>
+              <div className="role hi rise"><span className="mono">{c.rappers}</span><div><h3 className="disp">{c.rappersTitle}</h3><p>{c.rappersText}</p><Link className="role-link" href="/dashboard" data-app="/espace">{c.rappersLink}</Link></div></div>
               <div className="role rise"><span className="mono lime">{c.listeners}</span><div><h3 className="disp">{c.listenersTitle}</h3><p>{c.listenersText}</p><Link className="role-link" href={authHref("sign_up", "/")} data-app="/inscription">{c.listenersLink}</Link></div></div>
               <div className="role rise"><span className="mono lime">{c.labels}</span><div><h3 className="disp">{c.labelsTitle}</h3><p>{c.labelsText}</p><Link className="role-link" href="/contact">{c.labelsLink}</Link></div></div>
             </div>
@@ -172,7 +172,7 @@ export async function LandingPage() {
             <h2 className="disp rise">{c.endTitle[0]} <span className="lime">{c.endTitle[1]}</span></h2>
             <p className="url mono">dashboard.rapgospel.org</p>
             <div className="cta">
-              <Link className="pill pill-lime" href="/dashboard">{c.artistSpace}</Link>
+              <Link className="pill pill-lime" href="/dashboard" data-app="/espace">{c.artistSpace}</Link>
               <Link className="pill pill-out" href={authHref("sign_up", "/")} data-app="/inscription">{c.listenerAccount}</Link>
             </div>
             <ul className="feat">

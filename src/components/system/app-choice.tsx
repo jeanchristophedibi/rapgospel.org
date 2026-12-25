@@ -58,6 +58,8 @@ export function AppChoice() {
     return () => window.removeEventListener("click", ask, true);
   }, []);
 
+  // shortcut: the Android app has no artist space yet, so its phones get the web app too; remove once the published APK has one.
+  const opensWebApp = choice.system === "iphone" || (choice.system === "android" && choice.app === "/espace");
   const close = () => dialog.current?.close();
   const option = "flex min-h-16 flex-col justify-center rounded-2xl px-5 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500";
 
@@ -71,8 +73,8 @@ export function AppChoice() {
       <div className="grid gap-3 p-6">
         <h2 id="app-choice-title" className="mb-2 text-lg font-bold text-balance">{c.title}</h2>
         {/* Android and computers go to the page that offers the download; an iPhone opens the web app at once. */}
-        <Link prefetch={false} href={choice.system === "iphone" ? WEB_APP + choice.app : "/app"} onClick={close} className={`${option} bg-brand-500 hover:brightness-110`}>
-          <b>{c.mobile}</b><span className="text-sm">{c[choice.system]}</span>
+        <Link prefetch={false} href={opensWebApp ? WEB_APP + choice.app : "/app"} onClick={close} className={`${option} bg-brand-500 hover:brightness-110`}>
+          <b>{c.mobile}</b><span className="text-sm">{c[opensWebApp ? "iphone" : choice.system]}</span>
         </Link>
         <Link href={choice.web} prefetch={false} onClick={close} className={`${option} border ${isDark ? "border-white/20 hover:bg-white/10" : "border-stone-300 hover:bg-stone-100"}`}>
           <b>{c.web[0]}</b><span className={`text-sm ${isDark ? "text-zinc-400" : "text-stone-600"}`}>{c.web[1]}</span>
