@@ -151,6 +151,21 @@ export async function LandingPage() {
           </div>
         </section>
 
+        <section className="sec event" id="app">
+          <div className="wrap">
+            <div className="ticket-card rise">
+              <div>
+                <h2 className="disp">{c.appTitle}</h2>
+                <p className="meta">{c.appText}</p>
+              </div>
+              <div className="bubble">
+                <span className="mono lime">{c.appPhones}</span>
+                <Link className="pill pill-lime" href="/app">{c.appLink}</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section className="sec end">
           <span className="echo" aria-hidden="true">{c.endEcho}</span>
           <div className="wrap">

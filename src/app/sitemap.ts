@@ -21,7 +21,7 @@ async function slugs(path: string, pick: (item: Record<string, unknown>) => unkn
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [tracks, artists] = await Promise.all([slugs("/tracks", (t) => t.slug), slugs("/artists", (a) => mapArtistListItem(a).username)]);
   return [
-    ...["", "/tracks", "/artists", "/albums", "/playlists", "/about"].map((path) => ({ url: `${SITE_URL}${path}` })),
+    ...["", "/tracks", "/artists", "/albums", "/playlists", "/app", "/about"].map((path) => ({ url: `${SITE_URL}${path}` })),
     ...tracks.map((slug) => ({ url: `${SITE_URL}/tracks/${encodeURIComponent(slug)}` })),
     ...artists.map((username) => ({ url: `${SITE_URL}/artists/${encodeURIComponent(username)}` })),
   ];

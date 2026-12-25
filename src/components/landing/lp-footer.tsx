@@ -13,7 +13,7 @@ export function LpFooter() {
       <div className="wrap">
         <Image src="/brand/mark-light.png" alt="Rap Gospel" width={40} height={40} />
         <nav aria-label={c.footer}>
-          <Link href="/about">{c.about}</Link><Link href="/contact">Contact</Link><Link href="/privacy">{c.privacy}</Link><Link href="/cookies">Cookies</Link><Link href="/terms_and_conditions">{c.terms}</Link>
+          <Link href="/app">{c.app}</Link><Link href="/about">{c.about}</Link><Link href="/contact">Contact</Link><Link href="/privacy">{c.privacy}</Link><Link href="/cookies">Cookies</Link><Link href="/terms_and_conditions">{c.terms}</Link>
         </nav>
         {/* The home page has no other way to change language: the top bar keeps its menu for other pages. */}
         <button type="button" className="lang mono" lang={locale === "fr" ? "en" : "fr"} onClick={() => setLocale(locale === "fr" ? "en" : "fr")}>

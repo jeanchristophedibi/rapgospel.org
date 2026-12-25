@@ -24,6 +24,7 @@ const COPY = {
     merchText: "T-shirts oversize : le monogramme discret devant, le message dans le dos.",
     merchAlt: "Six t-shirts oversize blancs, noirs, gris et crème avec des messages comme Faith over fear",
     merchCaption: "Maquettes de la collection",
+    appTitle: "Dans ta poche", appText: "Les titres, les artistes et ton verset du jour, sur ton écran d’accueil.", appPhones: "Android et iPhone", appLink: "Installer l’app",
     endEcho: "Jouer", endTitle: ["À toi de", "jouer"],
     artistSpace: "Ouvrir mon espace artiste", listenerAccount: "Créer un compte auditeur",
     features: [
@@ -32,7 +33,7 @@ const COPY = {
       ["Mon profil", "Photo, bio, liens et réseaux au même endroit."],
       ["Mes sorties", "Albums, EP et singles, avec leurs pochettes."],
     ],
-    footer: "Pied de page", about: "À propos", privacy: "Confidentialité", terms: "Conditions",
+    footer: "Pied de page", app: "L’app", about: "À propos", privacy: "Confidentialité", terms: "Conditions",
     verse: "« Faites éclater votre allégresse, et chantez ! »", verseRef: "Psaumes 98:4", ready: "Prêt ?", reveal: "Toucher pour révéler",
   },
   en: {
@@ -57,6 +58,7 @@ const COPY = {
     merchText: "Oversized t-shirts: a discreet monogram on the front, the message on the back.",
     merchAlt: "Six oversized t-shirts in white, black, grey and cream with messages such as Faith over fear",
     merchCaption: "Collection mock-ups",
+    appTitle: "In your pocket", appText: "The songs, the artists and your verse of the day, on your home screen.", appPhones: "Android and iPhone", appLink: "Get the app",
     endEcho: "Play", endTitle: ["Your", "turn"],
     artistSpace: "Open my artist space", listenerAccount: "Create a listener account",
     features: [
@@ -65,7 +67,7 @@ const COPY = {
       ["My profile", "Photo, bio, links and socials in one place."],
       ["My releases", "Albums, EPs and singles, with their covers."],
     ],
-    footer: "Footer", about: "About", privacy: "Privacy", terms: "Terms",
+    footer: "Footer", app: "The app", about: "About", privacy: "Privacy", terms: "Terms",
     verse: "“Make a loud noise, and rejoice, and sing praise!”", verseRef: "Psalm 98:4", ready: "Ready?", reveal: "Tap to reveal",
   },
 } as const;
