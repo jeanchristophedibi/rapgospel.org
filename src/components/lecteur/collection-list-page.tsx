@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import { FooterSection } from "@/components/sections/footer-section";
 import { NavbarSection } from "@/components/sections/navbar-section";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
@@ -32,7 +32,7 @@ function hrefFor(endpoint: Endpoint, item: PlaylistListItem) {
   return `/releases/${item.slug}`;
 }
 
-/** Playlists, releases and albums lists: the newest one large with a play button, then a grid of covers. */
+/** Playlists, releases and albums lists: the first one large with a play button, then a grid of covers. Playlists change order every hour, the others go by date. */
 /** `initialItems`: the unfiltered list, already loaded on the server. */
 export function CollectionListPage({ endpoint, initialItems }: { endpoint: Endpoint; initialItems?: PlaylistListItem[] }) {
   const { locale, theme } = usePreferences();
@@ -66,6 +66,7 @@ export function CollectionListPage({ endpoint, initialItems }: { endpoint: Endpo
     const controller = new AbortController();
     const url = new URL(`${base}/${endpoint}`);
     url.searchParams.set("per_page", "24");
+    if (endpoint === "playlists") url.searchParams.set("sort", "shuffle");
     if (endpoint === "playlists" && kind !== "all") url.searchParams.set("kind", kind);
     setLoading(true);
     setError(null);
@@ -145,7 +146,9 @@ export function CollectionListPage({ endpoint, initialItems }: { endpoint: Endpo
             <>
               <div className={`grid grid-cols-1 items-center gap-5 rounded-3xl p-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:p-6 ${isDark ? "bg-zinc-900/70" : "border border-stone-200 bg-white"}`}>
                 <Link href={hrefFor(endpoint, featured)} className="block max-w-[14rem]">
-                  <ImageWithFallback src={featured.cover_url.large} alt="" width={448} height={448} sizes="14rem" preload fetchPriority="high" className="aspect-square w-full rounded-2xl object-cover" />
+                  <ViewTransition name={`cover-${featured.slug}`} share="rg-morph" default="none">
+                    <ImageWithFallback src={featured.cover_url.large} alt="" width={448} height={448} sizes="14rem" preload fetchPriority="high" className="aspect-square w-full rounded-2xl object-cover" />
+                  </ViewTransition>
                 </Link>
                 <div className="min-w-0">
                   <p className="font-mono text-xs uppercase tracking-[0.14em] text-brand-500">{releaseKindLabel(featured.kind)}{featured.release_date ? ` · ${featured.release_date.slice(0, 4)}` : ""}</p>
@@ -165,7 +168,7 @@ export function CollectionListPage({ endpoint, initialItems }: { endpoint: Endpo
                   <div className="mt-4">
                     <CoverGrid
                       isDark={isDark}
-                      items={rest.map((item) => ({ key: `${item.kind}-${item.slug}`, href: hrefFor(endpoint, item), title: item.title, subtitle: subtitle(item), cover: item.cover_url.medium }))}
+                      items={rest.map((item) => ({ key: `${item.kind}-${item.slug}`, href: hrefFor(endpoint, item), title: item.title, subtitle: subtitle(item), cover: item.cover_url.medium, transitionName: `cover-${item.slug}` }))}
                     />
                   </div>
                 </>

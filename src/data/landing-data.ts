@@ -34,10 +34,11 @@ async function list(path: string): Promise<(unknown[] & { total?: number }) | nu
 
 // Each block falls back to the mock catalogue only when the hub cannot be reached.
 export async function getLandingData(): Promise<LandingData> {
+  // sort=shuffle: the hub draws a new order every hour, the same for every visitor.
   const [t, a, p, r] = await Promise.all([
     list("/tracks?per_page=9"),
-    list("/artists?per_page=12"),
-    list("/playlists?kind=playlist&per_page=4"),
+    list("/artists?per_page=12&sort=shuffle"),
+    list("/playlists?kind=playlist&per_page=4&sort=shuffle"),
     list("/releases?per_page=1"), // EPs and albums: only the total is used
   ]);
 

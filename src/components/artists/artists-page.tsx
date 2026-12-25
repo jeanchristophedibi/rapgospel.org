@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import Link from "next/link";
 import { FooterSection } from "@/components/sections/footer-section";
 import { NavbarSection } from "@/components/sections/navbar-section";
@@ -93,6 +93,7 @@ export function ArtistsPage({ initialArtists }: { initialArtists?: ArtistListIte
     const controller = new AbortController();
     const url = new URL(`${apiBaseUrl}/artists`);
     url.searchParams.set("per_page", "24");
+    url.searchParams.set("sort", "shuffle");
     if (filter !== "all") {
       url.searchParams.set("badge", filter);
     }
@@ -230,13 +231,15 @@ export function ArtistsPage({ initialArtists }: { initialArtists?: ArtistListIte
               {artists.map((artist, index) => {
                 const name = artist.full_name || artist.username;
                 return (
-                  <div key={artist.username} className="group relative min-w-0">
+                  <div key={artist.username} className="rg-rise group relative min-w-0">
                     <Link href={`/artists/${artist.username}`} className="block">
-                      <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-zinc-800">
-                        <ImageWithFallback src={artist.avatar_url.large} alt="" width={480} height={600} sizes="(min-width: 1024px) 25vw, 50vw" loading={index < 4 ? "eager" : "lazy"} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
-                        <span className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/75" />
-                        <span className="absolute bottom-3 left-3 right-16 block text-2xl font-black uppercase italic leading-[0.9] text-white [font-family:var(--font-archivo)] [font-stretch:112%] sm:text-3xl">{name}</span>
-                      </span>
+                      <ViewTransition name={`artist-${artist.username}`} share="rg-morph" default="none">
+                        <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-zinc-800">
+                          <ImageWithFallback src={artist.avatar_url.large} alt="" width={480} height={600} sizes="(min-width: 1024px) 25vw, 50vw" loading={index < 4 ? "eager" : "lazy"} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+                          <span className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/75" />
+                          <span className="absolute bottom-3 left-3 right-16 block text-2xl font-black uppercase italic leading-[0.9] text-white [font-family:var(--font-archivo)] [font-stretch:112%] sm:text-3xl">{name}</span>
+                        </span>
+                      </ViewTransition>
                       <span className={`mt-2 flex items-center gap-1.5 text-sm ${t.muted}`}>
                         {artist.badge === "established" ? <VerifiedBadge label={copy.verifiedOne} className="h-4 w-4" /> : null}
                         <span className="truncate">{[artist.city, artist.tracks_count ? `${artist.tracks_count} ${copy.tracks.toLowerCase()}` : ""].filter(Boolean).join(" · ")}</span>

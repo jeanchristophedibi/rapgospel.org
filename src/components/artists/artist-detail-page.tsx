@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
 import { CreditedTracks } from "@/components/artists/credited-tracks";
@@ -237,18 +237,20 @@ export function ArtistDetailPage({ username, initialArtist, initialRelated }: { 
     <main className={t.page}>
       <NavbarSection />
 
-      <section className="relative isolate flex min-h-[20rem] items-end overflow-hidden sm:min-h-[26rem] lg:min-h-[30rem]">
-        <ImageWithFallback src={artist.avatar_url.large} alt="" width={1400} height={900} sizes="100vw" preload fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_30%]" />
-        <div className={isDark ? "absolute inset-0 -z-10 bg-gradient-to-b from-black/10 via-black/35 to-[#141414]" : "absolute inset-0 -z-10 bg-gradient-to-b from-black/5 via-black/25 to-stone-100"} />
-        <div className="mx-auto w-full max-w-6xl px-4 pb-5 sm:px-8">
-          <BackLink href="/artists" label={copy.back} isDark />
-          <p className="mt-10 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-white/85 sm:mt-16">
-            {artist.badge === "established" ? <VerifiedBadge label={copy.verified} /> : null}
-            {[artist.badge === "established" ? copy.verified : "", [artist.city, artist.country].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}
-          </p>
-          <h1 className={`mt-2 rg-title-xl ${isDark ? "text-white" : "text-stone-950"}`}>{name}</h1>
-        </div>
-      </section>
+      <ViewTransition name={`artist-${artist.username}`} share="rg-morph" default="none">
+        <section className="relative isolate flex min-h-[20rem] items-end overflow-hidden sm:min-h-[26rem] lg:min-h-[30rem]">
+          <ImageWithFallback src={artist.avatar_url.large} alt="" width={1400} height={900} sizes="100vw" preload fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_30%]" />
+          <div className={isDark ? "absolute inset-0 -z-10 bg-gradient-to-b from-black/10 via-black/35 to-[#141414]" : "absolute inset-0 -z-10 bg-gradient-to-b from-black/5 via-black/25 to-stone-100"} />
+          <div className="mx-auto w-full max-w-6xl px-4 pb-5 sm:px-8">
+            <BackLink href="/artists" label={copy.back} isDark />
+            <p className="mt-10 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-white/85 sm:mt-16">
+              {artist.badge === "established" ? <VerifiedBadge label={copy.verified} /> : null}
+              {[artist.badge === "established" ? copy.verified : "", [artist.city, artist.country].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}
+            </p>
+            <h1 className={`mt-2 rg-title-xl ${isDark ? "text-white" : "text-stone-950"}`}>{name}</h1>
+          </div>
+        </section>
+      </ViewTransition>
 
       <section className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4 sm:gap-4 sm:px-8">
         <BigPlayButton playing={listPlaying} onClick={() => play()} disabled={artist.tracks.length === 0} label={listPlaying ? copy.pause : `${copy.listen} ${name}`} />

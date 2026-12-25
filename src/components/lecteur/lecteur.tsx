@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import type { Track } from "@/data/home-data";
 import { usePlayer } from "@/components/player/player-provider";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
@@ -184,15 +184,17 @@ export function TrackRows({
   );
 }
 
-export type CoverItem = { key: string; href: string; title: string; subtitle?: string; cover: string };
+export type CoverItem = { key: string; href: string; title: string; subtitle?: string; cover: string; /** Shared with the cover of the detail page, which it grows into. Unique on the page. */ transitionName?: string };
 
 export function CoverTile({ item, isDark }: { item: CoverItem; isDark: boolean }) {
   const t = useLecteurTheme(isDark);
   return (
-    <Link href={item.href} className="group block min-w-0">
-      <span className="block overflow-hidden rounded-xl">
-        <ImageWithFallback src={item.cover} alt="" width={360} height={360} className="aspect-square w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
-      </span>
+    <Link href={item.href} className="rg-rise group block min-w-0">
+      <ViewTransition name={item.transitionName} share="rg-morph" default="none">
+        <span className="block overflow-hidden rounded-xl">
+          <ImageWithFallback src={item.cover} alt="" width={360} height={360} className="aspect-square w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
+        </span>
+      </ViewTransition>
       <span className="mt-2 block truncate text-sm font-semibold">{item.title}</span>
       {item.subtitle ? <span className={`block truncate text-xs ${t.muted}`}>{item.subtitle}</span> : null}
     </Link>

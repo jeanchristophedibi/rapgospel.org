@@ -413,7 +413,9 @@ Réponse actuelle:
 
 ## 4. Artists
 
-### `GET /api/v1/artists?per_page=12`
+### `GET /api/v1/artists?per_page=12&sort=shuffle`
+
+`sort=shuffle` (optionnel) : ordre aléatoire, le même pour tous, qui change toutes les heures.
 
 ```json
 {
@@ -535,7 +537,9 @@ Response:
 
 ## 6. Playlists
 
-### `GET /api/v1/playlists?per_page=12`
+### `GET /api/v1/playlists?per_page=12&sort=shuffle`
+
+`sort=shuffle` (optionnel) : ordre aléatoire, le même pour tous, qui change toutes les heures.
 
 ```json
 {

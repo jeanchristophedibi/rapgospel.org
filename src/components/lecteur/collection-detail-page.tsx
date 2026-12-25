@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { FooterSection } from "@/components/sections/footer-section";
 import { NavbarSection } from "@/components/sections/navbar-section";
@@ -134,7 +134,9 @@ export function CollectionDetailPage({ slug, endpoint, initialItem, initialArtis
       <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-8">
         <BackLink href={BACK[endpoint].href} label={fr ? BACK[endpoint].fr : BACK[endpoint].en} isDark={isDark} />
         <div className="mt-6 grid grid-cols-1 items-end gap-6 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:gap-10">
-          <ImageWithFallback src={item.cover_url.large} alt="" width={576} height={576} sizes="(min-width: 1024px) 18rem, 16rem" preload fetchPriority="high" className="aspect-square w-full max-w-[16rem] rounded-2xl object-cover shadow-[0_26px_70px_rgba(0,0,0,0.45)] sm:max-w-none" />
+          <ViewTransition name={`cover-${item.slug}`} share="rg-morph" default="none">
+            <ImageWithFallback src={item.cover_url.large} alt="" width={576} height={576} sizes="(min-width: 1024px) 18rem, 16rem" preload fetchPriority="high" className="aspect-square w-full max-w-[16rem] rounded-2xl object-cover shadow-[0_26px_70px_rgba(0,0,0,0.45)] sm:max-w-none" />
+          </ViewTransition>
           <div className="min-w-0">
             <MonoLabel isDark={isDark}>{[releaseKindLabel(item.kind), date].filter(Boolean).join(" · ")}</MonoLabel>
             <h1 className="mt-2 rg-title-md">{item.title}</h1>

@@ -4,7 +4,9 @@
   --font: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
   --disp: var(--font-archivo), "Arial Black", Impact, sans-serif;
   --mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
-  margin: 0; background: var(--ink); color: var(--paper); font-family: var(--font); font-size: 16px; line-height: 1.5; overflow-x: hidden;
+  margin: 0; background: var(--ink); color: var(--paper); font-family: var(--font); font-size: 16px; line-height: 1.5;
+  /* clip, never hidden: hidden makes a scroll container, and the view() animations below would follow it instead of the page. */
+  overflow-x: clip;
 
   * { box-sizing: border-box; }
   img, canvas, svg { display: block; max-width: 100%; }
@@ -27,7 +29,7 @@
   .pill-out:hover { border-color: var(--paper); }
 
   /* Cartes ticket : encoches à gauche et à droite */
-  .ticket-card { background: var(--lime); color: var(--ink); border-radius: 28px; -webkit-mask: radial-gradient(circle 20px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 20px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 20px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 20px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat; position: relative; overflow: hidden; }
+  .ticket-card { background: var(--lime); color: var(--ink); border-radius: 28px; -webkit-mask: radial-gradient(circle 20px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 20px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 20px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 20px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat; position: relative; overflow: clip; }
   .echo { position: absolute; font-family: var(--disp); font-style: italic; font-weight: 900; font-stretch: 125%; font-variation-settings: "wdth" 125; text-transform: uppercase; line-height: .85; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.22); white-space: nowrap; pointer-events: none; user-select: none; }
   .echo.dark { -webkit-text-stroke-color: rgba(20,20,20,.16); }
 
@@ -44,7 +46,7 @@
   @media (max-width: 760px) { .nav { display: none; } .top .pill { margin-left: auto; } }
 
   /* Héros */
-  .hero { position: relative; overflow: hidden; padding-block: 72px 80px; }
+  .hero { position: relative; overflow: clip; padding-block: 72px 80px; }
   .hero .echo { font-size: clamp(120px, 26vw, 360px); left: -2%; top: 8%; }
   .hero .echo.b { top: auto; bottom: 2%; left: auto; right: -3%; }
   .hero .kick { display: inline-flex; gap: 10px; align-items: center; color: var(--lime); }
@@ -100,7 +102,7 @@
   .stage.open .ask { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
 
   /* À l'écoute (carte claire) */
-  .listen { background: var(--mint); color: var(--ink); position: relative; overflow: hidden; }
+  .listen { background: var(--mint); color: var(--ink); position: relative; overflow: clip; }
   .listen .echo { font-size: clamp(90px, 16vw, 220px); top: 24px; left: -1%; }
   .listen h2 { position: relative; max-width: 11ch; }
   .listen .sub { font-family: var(--disp); font-style: italic; font-weight: 800; font-stretch: 110%; font-size: clamp(22px, 2.6vw, 32px); line-height: 1.05; margin-top: 20px; max-width: 22ch; position: relative; }
@@ -166,13 +168,13 @@
   .merch h2 { font-size: clamp(48px, 7.6vw, 108px); }
   .merch p { margin-top: 20px; font-size: 18px; font-weight: 500; max-width: 32ch; }
   .merch .pill { margin-top: 28px; }
-  .merch .shot { border-radius: 28px; overflow: hidden; background: #e9e9e9; }
+  .merch .shot { border-radius: 28px; overflow: clip; background: #e9e9e9; }
   .merch .shot img { width: 100%; height: auto; }
   .merch .cap { margin-top: 10px; color: var(--dim); }
   @media (max-width: 860px) { .merch .wrap { grid-template-columns: 1fr; gap: 28px; } }
 
   /* Fin */
-  .end { text-align: center; position: relative; overflow: hidden; }
+  .end { text-align: center; position: relative; overflow: clip; }
   .end .echo { font-size: clamp(110px, 24vw, 340px); left: 50%; transform: translateX(-50%); top: 6%; }
   .end h2 { font-size: clamp(52px, 10vw, 140px); position: relative; }
   .end .url { margin-top: 20px; color: var(--mute); position: relative; }
@@ -193,7 +195,7 @@
   footer a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; } footer a:hover { color: var(--paper); }
 
   /* Pages intérieures (À propos, Contact) : même langage que l'accueil */
-  .sub { position: relative; overflow: hidden; padding-block: 56px 32px; }
+  .sub { position: relative; overflow: clip; padding-block: 56px 32px; }
   .sub .echo { font-size: clamp(110px, 22vw, 300px); right: -2%; top: 6%; }
   .sub h1 { font-size: clamp(40px, 9vw, 120px); margin-top: 20px; position: relative; max-width: 14ch; }
   .sub .lead { font-size: 20px; max-width: 40ch; margin-top: 24px; color: #e6e6e6; font-weight: 500; position: relative; }
@@ -240,7 +242,10 @@
   @media (prefers-reduced-motion: no-preference) { .nf .ticket-card .note i { animation: nf-blink 1.2s ease-in-out infinite; } }
   @media (max-width: 860px) { .nf { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 32px; } .nf .ticket-card { order: -1; aspect-ratio: auto; padding: 28px; transform: rotate(2deg); } }
 
-  @media (prefers-reduced-motion: no-preference) { .pill, .play, .tl a, .names a { transition: background .15s, color .15s, border-color .15s; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .pill, .play, .tl a, .names a { transition: background .15s, color .15s, border-color .15s, translate .25s cubic-bezier(.2, .9, .2, 1); }
+    @media (hover: hover) { .pill:hover, .tl a:hover, .names a:hover { translate: 0 -4px; } }
+  }
 
 
   /* Mouvement : entrée du titre, puis animations pilotées par le défilement */
@@ -256,8 +261,13 @@
     .stage.open .orbit::after { content: ""; grid-area: 1 / 1; width: 60%; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--lime); pointer-events: none; animation: burst 1s .1s cubic-bezier(.1, .7, .3, 1) both; }
     .orbit blockquote span { animation: word .8s cubic-bezier(.2, .9, .2, 1) both; animation-delay: calc(var(--i) * 110ms + 420ms); }
     .orbit figcaption { animation: fade .7s 1.25s both; }
-    @supports (animation-timeline: view()) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
       .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+      /* Cards of one row come in one after the other. */
+      :is(.tiles, .facts, .tl, .roles, .pl, .feat) > .rise:nth-child(2n) { animation-range: entry 15% entry 85%; }
+      :is(.roles, .pl, .feat) > .rise:nth-child(3) { animation-range: entry 30% entry 100%; }
+      :is(.pl, .feat) > .rise:nth-child(4) { animation-range: entry 45% cover 30%; }
+      .hero .wrap { animation: recede linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
       .echo { animation: drift linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
       .orbit svg { animation: spin linear both; animation-timeline: view(); }
       .orbit .num { animation: zoomin linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
@@ -302,6 +312,7 @@
 @keyframes wob { from { rotate: -3deg; } to { rotate: 4deg; } }
 @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(164, 238, 34, .18); } }
 @keyframes rise { from { opacity: 0; transform: translateY(70px) scale(.94); } }
+@keyframes recede { to { opacity: .2; transform: translateY(18%) scale(.94); } }
 @keyframes drift { from { translate: 14% 0; } to { translate: -14% 0; } }
 @keyframes spin { from { rotate: -70deg; } to { rotate: 110deg; } }
 @keyframes zoomin { from { scale: .45; opacity: .15; } }
