@@ -622,7 +622,7 @@ export function GlobalMusicPlayer({
   const desktopQueueSidebar = (
     <div
       inert={!queueOpen}
-      className={`fixed inset-y-0 right-0 z-[60] hidden w-[22rem] md:block transition-transform duration-300 ${
+      className={`[view-transition-name:rg-queue] fixed inset-y-0 right-0 z-[60] hidden w-[22rem] md:block transition-transform duration-300 ${
         queueOpen ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-full opacity-0"
       }`}
     >
@@ -695,7 +695,7 @@ export function GlobalMusicPlayer({
             aria-label={locale === "fr" ? "Lecteur" : "Player"}
             tabIndex={-1}
             inert={!open}
-            className={`fixed inset-x-3 bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+5.75rem)] z-50 overflow-y-auto rounded-[1.25rem] outline-none transition-[max-height,opacity] duration-300 md:inset-x-auto md:bottom-[6.25rem] md:right-[calc(1.5rem+var(--rg-player-sidebar-right,0px))] md:w-[24rem] ${t.panelBg} ${isDark ? "text-white" : "text-stone-950"} ${open ? "max-h-[min(32rem,calc(100dvh-var(--rg-tabbar-h,4rem)-10.5rem))] opacity-100 shadow-2xl shadow-black/50 md:max-h-[calc(100dvh-8rem)]" : "pointer-events-none max-h-0 border-transparent opacity-0"}`}
+            className={`[view-transition-name:rg-player] fixed inset-x-3 bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+5.75rem)] z-50 overflow-y-auto rounded-[1.25rem] outline-none transition-[max-height,opacity] duration-300 md:inset-x-auto md:bottom-[6.25rem] md:right-[calc(1.5rem+var(--rg-player-sidebar-right,0px))] md:w-[24rem] ${t.panelBg} ${isDark ? "text-white" : "text-stone-950"} ${open ? "max-h-[min(32rem,calc(100dvh-var(--rg-tabbar-h,4rem)-10.5rem))] opacity-100 shadow-2xl shadow-black/50 md:max-h-[calc(100dvh-8rem)]" : "pointer-events-none max-h-0 border-transparent opacity-0"}`}
           >
             <div className="space-y-3 p-3">
               {/* Spotify's card already shows the cover, the title and the artist: ours would say it twice. */}
@@ -763,7 +763,7 @@ export function GlobalMusicPlayer({
             onKeyDown={(e) => { if (e.key === "ArrowUp") openCard(); }}
             aria-expanded={open}
             aria-label={isDesktop ? `${locale === "fr" ? "Lecteur" : "Player"} · ${track.title}` : `${isPlaying ? "Pause" : "Play"} · ${track.title}`}
-            className="rg-popup-trigger fixed bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+0.75rem)] right-3 z-50 h-[60px] w-[60px] select-none rounded-full shadow-xl shadow-black/50 [-webkit-touch-callout:none] md:bottom-6 md:right-[calc(1.5rem+var(--rg-player-sidebar-right,0px))]"
+            className="rg-popup-trigger [view-transition-name:rg-puck] fixed bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+0.75rem)] right-3 z-50 h-[60px] w-[60px] select-none rounded-full shadow-xl shadow-black/50 [-webkit-touch-callout:none] md:bottom-6 md:right-[calc(1.5rem+var(--rg-player-sidebar-right,0px))]"
           >
             <ImageWithFallback
               key={`cover-${track.id}`}

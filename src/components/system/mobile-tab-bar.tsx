@@ -89,7 +89,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label={locale === "fr" ? "Navigation principale" : "Main navigation"}
-      className={`fixed inset-x-0 bottom-0 z-50 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden ${
+      className={`[view-transition-name:rg-tabs] fixed inset-x-0 bottom-0 z-50 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden ${
         isDark ? "border-white/10 bg-[#1a1a1a]/95" : "border-stone-200 bg-white/95"
       }`}
     >

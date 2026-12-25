@@ -262,7 +262,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
 
   return (
     <>
-      <nav className={`sticky top-0 z-50 border-b backdrop-blur-md ${surfaceClassName}`}>
+      <nav className={`[view-transition-name:rg-nav] sticky top-0 z-50 border-b backdrop-blur-md ${surfaceClassName}`}>
         <NavbarMusicNotes />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-8">
           <div className="flex min-h-16 items-center justify-between gap-3 py-3">
