@@ -6,7 +6,7 @@ const sections = [
   {
     heading: "1. Information We Collect",
     content: [
-      "Account information: name, email address, phone number, and password when you register. Your phone number is never shown publicly; we send it to WhatsApp (Meta) only to deliver the code that confirms it is yours.",
+      "Account information: name, email address, phone number, and password when you register. Your phone number is never shown publicly; we use it on WhatsApp (Meta) only to deliver the code that confirms it is yours, and for our team to contact you about the platform.",
       "Profile information: username, biography, avatar, and links you choose to share.",
       "Usage data: pages visited, tracks played, events viewed, and search queries.",
       "Payment information: processed securely by third-party payment providers — we do not store card details.",
@@ -19,6 +19,7 @@ const sections = [
       "To personalise your experience and surface relevant content.",
       "To process transactions and send purchase confirmations.",
       "To communicate important updates, security alerts, and support messages.",
+      "To write to you on WhatsApp, at the number you gave us, to present the platform's features and offer help getting started. You can ask us to stop at any time, by replying to the message or by contacting us.",
       "To prevent fraud and enforce our Terms of Service.",
     ],
   },
@@ -63,7 +64,7 @@ export default function Page() {
   return (
     <LegalPage
       title="Privacy Policy"
-      lastUpdated="March 1, 2026"
+      lastUpdated="December 25, 2026"
       intro="Your privacy matters to us. This policy explains what data we collect, how we use it, and the choices you have regarding your personal information on rapgospel.org."
       sections={sections}
     />
