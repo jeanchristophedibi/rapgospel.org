@@ -290,6 +290,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     audio.muted = volume <= 0;
   }, [isEmbedRoute, isSmartLinkRoute, volume]);
 
+  // Pages without the player remove Spotify's or YouTube's frame, and its sound with it.
+  // The frames do not report it themselves: they are also removed when the next title plays elsewhere, and that would stop it.
+  useEffect(() => {
+    if ((isEmbedRoute || isSmartLinkRoute) && isExternalTrack(currentTrack)) setIsPlaying(false);
+  }, [isEmbedRoute, isSmartLinkRoute, currentTrack]);
+
   // The embedded players (Spotify, YouTube) are the slow part of a first play: load their script while the page is idle.
   useEffect(() => {
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));

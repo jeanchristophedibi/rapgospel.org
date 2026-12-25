@@ -107,11 +107,8 @@ export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function Spoti
     },
   }), []);
 
-  const mountedRef = useRef(false);
-
   useEffect(() => {
     let cancelled = false;
-    mountedRef.current = true;
     const host = hostRef.current;
     if (!host) return;
     const target = document.createElement("div");
@@ -159,10 +156,6 @@ export const SpotifyEmbed = forwardRef<SpotifyEmbedHandle, Props>(function Spoti
     return () => {
       cancelled = true;
       if (endTimerRef.current) clearTimeout(endTimerRef.current);
-      // Unmounting stops Spotify's audio: tell the app so its play button does not keep showing "playing".
-      mountedRef.current = false;
-      // React dev remounts effects at once: only a real unmount (still unmounted a tick later) reports "stopped".
-      if (playingRef.current) setTimeout(() => { if (!mountedRef.current) callbacksRef.current.onPlayingChange(false); }, 0);
       controllerRef.current?.destroy();
       controllerRef.current = null;
       loadedUriRef.current = null;

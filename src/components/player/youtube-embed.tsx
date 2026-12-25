@@ -72,11 +72,8 @@ export const YouTubeEmbed = forwardRef<SpotifyEmbedHandle, Props>(function YouTu
     restart: () => { playerRef.current?.seekTo(0, true); playerRef.current?.playVideo(); },
   }), []);
 
-  const mountedRef = useRef(false);
-
   useEffect(() => {
     let cancelled = false;
-    mountedRef.current = true;
     const host = hostRef.current;
     if (!host) return;
     const target = document.createElement("div");
@@ -100,6 +97,8 @@ export const YouTubeEmbed = forwardRef<SpotifyEmbedHandle, Props>(function YouTu
           onError: (event: { data: number }) => {
             if ([100, 101, 150].includes(event.data)) callbacksRef.current.onUnavailable?.();
           },
+          // Phones may refuse a video nobody tapped, such as the next one of a list.
+          onAutoplayBlocked: () => { if (playingRef.current) callbacksRef.current.onPlayingChange(false); },
           onStateChange: (event: { data: number }) => {
             const state = event.data;
             if (state === YT.PlayerState.ENDED) {
@@ -123,9 +122,6 @@ export const YouTubeEmbed = forwardRef<SpotifyEmbedHandle, Props>(function YouTu
     return () => {
       cancelled = true;
       if (ticker) clearInterval(ticker);
-      mountedRef.current = false;
-      // React dev remounts effects at once: only a real unmount (still unmounted a tick later) reports "stopped".
-      if (playingRef.current) setTimeout(() => { if (!mountedRef.current) callbacksRef.current.onPlayingChange(false); }, 0);
       playerRef.current?.destroy();
       playerRef.current = null;
       readyRef.current = false;
