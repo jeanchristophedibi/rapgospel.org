@@ -6,6 +6,7 @@ import { InAppNotificationProvider } from "@/components/notifications/in-app-not
 import { PlayerProvider } from "@/components/player/player-provider";
 import { PreferencesProvider } from "@/components/ui/preferences-provider";
 import { RouteTransitionFeedback } from "@/components/ui/route-transition-feedback";
+import { AppChoice } from "@/components/system/app-choice";
 import { MobileTabBar } from "@/components/system/mobile-tab-bar";
 import { OfflineSupport } from "@/components/system/offline-support";
 import { RoutePrefetcher } from "@/components/system/route-prefetcher";
@@ -74,6 +75,7 @@ export default async function RootLayout({
                   <VisitBeacon />
                   <OfflineSupport />
                   <MobileTabBar />
+                  <AppChoice />
                   {children}
                 </PlayerProvider>
               </InAppNotificationProvider>

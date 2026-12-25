@@ -229,7 +229,7 @@ function NavbarSectionView({ variant }: { variant: Theme }) {
   const accountHref = sessionUser ? "/dashboard" : authHref("sign_in", pathname);
   // Signed out, the header's only account control: it comes back to this page once signed in.
   const signInPill = (
-    <Link href={authHref("sign_in", pathname)} className="inline-flex h-10 items-center rounded-full bg-brand-500 px-4 text-sm font-semibold text-[#0f1a00] transition hover:brightness-110">
+    <Link href={authHref("sign_in", pathname)} data-app="/connexion" className="inline-flex h-10 items-center rounded-full bg-brand-500 px-4 text-sm font-semibold text-[#0f1a00] transition hover:brightness-110">
       {locale === "fr" ? "Connexion" : "Log in"}
     </Link>
   );

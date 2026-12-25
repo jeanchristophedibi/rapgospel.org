@@ -54,11 +54,11 @@ export async function LandingPage() {
             <h1 className="disp">{c.title.map((w, i) => <span key={w} className="w" style={{ "--i": i } as CSSProperties}>{w} </span>)}<span className="w lime" style={{ "--i": c.title.length } as CSSProperties}>{c.titleEnd}</span></h1>
             <p className="lead">{c.lead}</p>
             <div className="cta">
-              <Link className="pill pill-lime" href="/tracks">{c.listenNow}</Link>
-              <Link className="pill pill-out" href="/artists">{c.discover}</Link>
+              <Link className="pill pill-lime" href="/tracks" data-app="/titres">{c.listenNow}</Link>
+              <Link className="pill pill-out" href="/artists" data-app="/artistes">{c.discover}</Link>
             </div>
             {first && (
-              <Link className="now" href={`/tracks/${first.slug}`}>
+              <Link className="now" href={`/tracks/${first.slug}`} data-app="/titres">
                 <span className="cv" aria-hidden="true">{first.cover ? <ImageWithFallback src={first.cover} alt="" width={64} height={64} /> : first.title.charAt(0)}</span>
                 <span className="tx"><span className="mono">{c.nowPlaying}</span><b>{first.title}</b><span>{first.artist}</span></span>
                 <span className="go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
@@ -119,7 +119,7 @@ export async function LandingPage() {
             <h2 className="disp rise">{c.sceneTitle[0]} <span className="lime">{c.sceneTitle[1]}</span></h2>
             <div className="roles">
               <div className="role hi rise"><span className="mono">{c.rappers}</span><div><h3 className="disp">{c.rappersTitle}</h3><p>{c.rappersText}</p><Link className="role-link" href="/dashboard">{c.rappersLink}</Link></div></div>
-              <div className="role rise"><span className="mono lime">{c.listeners}</span><div><h3 className="disp">{c.listenersTitle}</h3><p>{c.listenersText}</p><Link className="role-link" href={authHref("sign_up", "/")}>{c.listenersLink}</Link></div></div>
+              <div className="role rise"><span className="mono lime">{c.listeners}</span><div><h3 className="disp">{c.listenersTitle}</h3><p>{c.listenersText}</p><Link className="role-link" href={authHref("sign_up", "/")} data-app="/inscription">{c.listenersLink}</Link></div></div>
               <div className="role rise"><span className="mono lime">{c.labels}</span><div><h3 className="disp">{c.labelsTitle}</h3><p>{c.labelsText}</p><Link className="role-link" href="/contact">{c.labelsLink}</Link></div></div>
             </div>
             <ul className="names" aria-label={c.artists}>
@@ -173,7 +173,7 @@ export async function LandingPage() {
             <p className="url mono">dashboard.rapgospel.org</p>
             <div className="cta">
               <Link className="pill pill-lime" href="/dashboard">{c.artistSpace}</Link>
-              <Link className="pill pill-out" href={authHref("sign_up", "/")}>{c.listenerAccount}</Link>
+              <Link className="pill pill-out" href={authHref("sign_up", "/")} data-app="/inscription">{c.listenerAccount}</Link>
             </div>
             <ul className="feat">
               {c.features.map(([title, text]) => <li key={title} className="rise"><b>{title}</b><span>{text}</span></li>)}
