@@ -6,24 +6,18 @@ import { usePreferences } from "@/components/ui/preferences-provider";
 import "@/components/landing/landing.css";
 
 const WEB_APP = "https://app.rapgospel.org";
-// Address of the signed APK. While it is empty, the Android card says "coming soon" and offers the web app.
-const ANDROID_APK: string = "";
+// The signed APK, a GitHub release of this repository. A new version: publish its release, then change this address.
+const ANDROID_APK = "https://github.com/jeanchristophedibi/rapgospel.org/releases/download/app-0.1.0/rapgospel-0.1.0.apk";
 
 const FR = {
   kick: "L’app",
   title: "Rap Gospel dans ta poche.",
   lead: "Les titres, les artistes et ton verset du jour, à un geste de ton écran d’accueil.",
-  apk: {
+  android: {
     status: "Application Android",
-    text: "Le fichier vient directement de rapgospel.org, sans passer par le Play Store.",
+    text: "Un fichier à installer toi-même, sans passer par le Play Store. Android 7 ou plus récent, 51 Mo.",
     button: "Télécharger pour Android",
     steps: ["Télécharge le fichier, puis ouvre-le.", "Si ton téléphone le demande, autorise l’installation depuis ton navigateur.", "Touche «\u00a0Installer\u00a0»."],
-  },
-  soon: {
-    status: "Application bientôt disponible",
-    text: "L’application Android est en préparation. En attendant, installe la version web : elle s’ouvre comme une app.",
-    button: "Ouvrir la version web",
-    steps: ["Ouvre app.rapgospel.org dans Chrome.", "Touche le menu ⋮ en haut à droite.", "Touche «\u00a0Ajouter à l’écran d’accueil\u00a0», puis «\u00a0Installer\u00a0»."],
   },
   apple: {
     status: "Sans passer par l’App Store",
@@ -36,17 +30,11 @@ const EN: typeof FR = {
   kick: "The app",
   title: "Rap Gospel in your pocket.",
   lead: "The songs, the artists and your verse of the day, one tap from your home screen.",
-  apk: {
+  android: {
     status: "Android app",
-    text: "The file comes straight from rapgospel.org, not from the Play Store.",
+    text: "A file you install yourself, no Play Store needed. Android 7 or later, 51 MB.",
     button: "Download for Android",
     steps: ["Download the file, then open it.", "If your phone asks, allow installs from your browser.", "Tap “Install”."],
-  },
-  soon: {
-    status: "App coming soon",
-    text: "The Android app is on its way. Until then, install the web version: it opens like an app.",
-    button: "Open the web version",
-    steps: ["Open app.rapgospel.org in Chrome.", "Tap the ⋮ menu at the top right.", "Tap “Add to Home screen”, then “Install”."],
   },
   apple: {
     status: "No App Store needed",
@@ -59,7 +47,7 @@ const EN: typeof FR = {
 export function AppPage({ appleFirst }: { appleFirst: boolean }) {
   const { locale } = usePreferences();
   const c = locale === "fr" ? FR : EN;
-  const android = { name: "Android", href: ANDROID_APK || WEB_APP, ...(ANDROID_APK ? c.apk : c.soon) };
+  const android = { name: "Android", href: ANDROID_APK, ...c.android };
   const apple = { name: "iPhone", href: WEB_APP, ...c.apple };
 
   return (
