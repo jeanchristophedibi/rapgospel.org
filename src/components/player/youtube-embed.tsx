@@ -62,6 +62,7 @@ export const YouTubeEmbed = forwardRef<SpotifyEmbedHandle, Props>(function YouTu
   const playerRef = useRef<YTPlayer | null>(null);
   const readyRef = useRef(false);
   const loadedIdRef = useRef(videoId);
+  const startedRef = useRef(false); // this video has played: before that, "paused" is about the one it replaces
   const playingRef = useRef(playing);
   const callbacksRef = useRef({ onPlayingChange, onProgress, takeResume, onEnded, onUnavailable });
   playingRef.current = playing;
@@ -101,13 +102,14 @@ export const YouTubeEmbed = forwardRef<SpotifyEmbedHandle, Props>(function YouTu
           onAutoplayBlocked: () => { if (playingRef.current) callbacksRef.current.onPlayingChange(false); },
           onStateChange: (event: { data: number }) => {
             const state = event.data;
+            if (state === YT.PlayerState.PLAYING) startedRef.current = true;
             if (state === YT.PlayerState.ENDED) {
               const continued = callbacksRef.current.onEnded?.() === true;
               if (!continued && playingRef.current) callbacksRef.current.onPlayingChange(false);
               return;
             }
             if (state === YT.PlayerState.PLAYING && !playingRef.current) callbacksRef.current.onPlayingChange(true);
-            if (state === YT.PlayerState.PAUSED && playingRef.current) callbacksRef.current.onPlayingChange(false);
+            if (state === YT.PlayerState.PAUSED && startedRef.current && playingRef.current) callbacksRef.current.onPlayingChange(false);
           },
         },
       });
@@ -135,6 +137,7 @@ export const YouTubeEmbed = forwardRef<SpotifyEmbedHandle, Props>(function YouTu
     const player = playerRef.current;
     if (!player || !readyRef.current || loadedIdRef.current === videoId) return;
     loadedIdRef.current = videoId;
+    startedRef.current = false;
     player.loadVideoById(videoId);
     if (!playingRef.current) player.pauseVideo();
   }, [videoId]);
