@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { getPublicJson } from "@/lib/catalog";
-import { cardFormat, cardLink, clampText, FORMATS, shortLink, titleSize } from "@/lib/share-card";
+import { cardFormat, cardLink, clampText, fitTitle, FORMATS, shortLink } from "@/lib/share-card";
 import { SITE_URL } from "@/lib/site";
 
 type Json = Record<string, unknown>;
@@ -42,7 +42,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const track = (data?.track ?? null) as Json | null;
   if (!track) return new Response(status === 404 ? "Titre introuvable" : "Indisponible", { status: status === 404 ? 404 : 502 });
 
-  const title = clampText(text(track.title) ?? slug, 60);
+  const title = clampText(text(track.title) ?? slug, 120);
   const user = (track.user ?? {}) as Json;
   const artist = clampText(text(user.full_name) ?? text(user.name) ?? text(user.username) ?? "", 40);
   const cover = (track.cover_url ?? {}) as Json;
@@ -56,12 +56,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const art = picture
     ? <img src={picture} width={side} height={side} style={{ borderRadius: 28, objectFit: "cover" }} alt="" />
     : null; // no usable cover: the title alone carries the card, bigger
-  const size = titleSize(title, picture ? base : base * 1.35);
+  const room = wide ? (picture ? width - 2 * 64 - side - 56 : 620) : width - 140; // beside the cover, or the card without its margins
+  const size = fitTitle(title, picture ? base : base * 1.35, room, 3);
 
   const words = (
     <div style={{ display: "flex", flexDirection: "column", ...(wide ? { flex: 1 } : {}), minWidth: 0, alignItems: wide ? "flex-start" : "center", textAlign: wide ? "left" : "center" }}>
       <div style={{ fontFamily: "Archivo", fontWeight: 500, fontSize: wide ? 26 : 32, letterSpacing: 6, color: "#B8F44A" }}>NOUVEAU TITRE</div>
-      <div style={{ fontFamily: "Archivo Black", fontStyle: "italic", fontSize: size, lineHeight: 1.02, marginTop: 14, lineClamp: 2, display: "block", maxWidth: wide ? 620 : width - 140 }}>{title}</div>
+      <div style={{ fontFamily: "Archivo Black", fontStyle: "italic", fontSize: size, lineHeight: 1.02, marginTop: 14, lineClamp: 3, wordBreak: "break-word", display: "block", maxWidth: room }}>{title}</div>
       {artist ? <div style={{ fontFamily: "Archivo", fontWeight: 500, fontSize: wide ? 34 : 44, color: "#d6d3d1", marginTop: 18 }}>{artist}</div> : null}
       <div style={{ display: "flex", marginTop: wide ? 28 : 40, padding: wide ? "12px 22px" : "16px 30px", borderRadius: 999, background: "#B8F44A", color: "#111", fontFamily: "Archivo", fontWeight: 500, fontSize: link.length > 34 ? (wide ? 20 : 26) : wide ? 26 : 32 }}>{link}</div>
     </div>
