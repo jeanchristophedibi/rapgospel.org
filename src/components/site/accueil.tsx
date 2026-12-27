@@ -75,7 +75,6 @@ export function Accueil({ titres, artistes, projets, t, locale }: { titres: Titr
             </div>
             <div className="gb">
               <Bonhomme pose="joie" />
-              <Bonhomme pose="pouce" className="b2" />
               <span className="bu vert" style={{ left: "62%", top: "12%" }}>{t("Tout au même endroit")}</span>
             </div>
           </div>
