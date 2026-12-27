@@ -31,6 +31,7 @@ export const metadata: Metadata = {
   // No title, description or canonical address for shared links here: every page would inherit the home page's. Next.js takes each page's own.
   openGraph: { siteName: SITE_NAME, type: "website", locale: "fr_FR" },
   twitter: { card: "summary" },
+  verification: { google: "61v8zWfDwSxKTNaVJfGM5NK6o9qDOadVG9yVzuKi98g" }, // Google Search Console: proves the site is ours, keep it
   other: {
     google: "notranslate",
   },
