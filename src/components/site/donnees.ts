@@ -4,7 +4,7 @@ import { mapTrackCredits } from "@/lib/api/track-credits";
 
 /** Ce que le nouveau site lit dans le catalogue public. Toujours la photo de l'artiste, jamais la pochette d'une plateforme. */
 export type Artiste = { id: string; nom: string; ville: string; pays: string; photo: string; bio: string; titres: number };
-export type Titre = { slug: string; titre: string; artiste: string; nom: string; photo: string; date: string; secondes: number; invites: { nom: string; id: string }[]; sortie: string; youtube: boolean; spotify: boolean; entier: boolean };
+export type Titre = { slug: string; titre: string; artiste: string; nom: string; photo: string; date: string; secondes: number; invites: { nom: string; id: string }[]; sortie: string; youtube: boolean; spotify: boolean; entier: boolean; genres: string[] };
 
 const texte = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const image = (v: unknown) => {
@@ -29,6 +29,7 @@ function versTitre(v: unknown): Titre {
     date: texte(t.release_date) || texte(t.created_at).slice(0, 10), secondes: Number(t.duration) || 0,
     invites: mapTrackCredits(t.credits).filter((c) => /feat/i.test(c.role)).map((c) => ({ nom: c.name, id: c.username })),
     sortie: texte(t.release_title), youtube: a2("youtube"), spotify: a2("spotify") || Boolean(t.spotify), entier: texte(t.source) === "hosted",
+    genres: [t.genre, ...(Array.isArray(t.tags) ? t.tags : [])].map(texte).filter(Boolean),
   };
 }
 

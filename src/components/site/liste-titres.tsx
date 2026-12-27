@@ -1,6 +1,8 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { correspond, motDe } from "@/lib/chercher-titre";
 import type { Locale } from "@/lib/preferences";
 import { Choix } from "./choix";
 import type { Artiste, Titre } from "./donnees";
@@ -9,26 +11,31 @@ import { Ligne } from "./ligne";
 import { Tete } from "./tete";
 import { traducteur } from "./texte";
 
-const simple = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
 /** Les filtres de la page Titres (dans l'en-tête noir) et la liste, rangée par année. */
 export function ListeTitres({ titres, artistes, locale }: { titres: Titre[]; artistes: Artiste[]; locale: Locale }) {
   const t = traducteur(locale);
-  const [q, setQ] = useState(""), [an, setAn] = useState(""), [ordre, setOrdre] = useState("d"), [qui, setQui] = useState("");
+  const params = useSearchParams(), [q, setQ] = useState(() => motDe(params)), [an, setAn] = useState(""), [ordre, setOrdre] = useState("d"), [qui, setQui] = useState("");
   const annees = useMemo(() => [...new Set(titres.map((x) => x.date.slice(0, 4)).filter(Boolean))].sort().reverse(), [titres]);
   const liste = useMemo(() => {
-    const m = simple(q.trim());
     return titres
-      .filter((x) => (!m || simple(`${x.titre} ${x.nom} ${x.invites.map((i) => i.nom).join(" ")}`).includes(m)) && (!qui || x.artiste === qui || x.invites.some((i) => i.id === qui)) && (!an || x.date.startsWith(an)))
+      .filter((x) => correspond(x, q) && (!qui || x.artiste === qui || x.invites.some((i) => i.id === qui)) && (!an || x.date.startsWith(an)))
       .sort(ordre === "d" ? (a, b) => b.date.localeCompare(a.date) : ordre === "o" ? (a, b) => (a.date || "9").localeCompare(b.date || "9") : ordre === "t" ? (a, b) => a.titre.localeCompare(b.titre, "fr") : (a, b) => b.secondes - a.secondes);
   }, [titres, q, an, ordre, qui]);
+  // Le mot reste dans l'adresse : après la page d'un titre, le retour arrière retrouve la même liste.
+  const chercher = (mot: string) => {
+    setQ(mot);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("tag");
+    if (mot.trim()) url.searchParams.set("q", mot); else url.searchParams.delete("q");
+    window.history.replaceState(null, "", url);
+  };
   const parAn = ordre === "d" || ordre === "o";
   const cle = (x: Titre) => (x.date ? x.date.slice(0, 4) : t("Sans date"));
   return (
     <>
       <Tete titre={t("Les titres")} echo={t("Titres")} phrase={t(`${titres.length} titres, du plus récent au plus ancien. Filtre par artiste, par année, ou cherche un mot.`)}>
         <div className="filtres">
-          <input id="fq" type="search" placeholder={t("Chercher un titre ou un invité")} aria-label={t("Chercher un titre")} value={q} onChange={(e) => setQ(e.target.value)} />
+          <input id="fq" type="search" placeholder={t("Chercher un titre ou un invité")} aria-label={t("Chercher un titre")} value={q} onChange={(e) => chercher(e.target.value)} />
           <Choix nom={t("Année")} valeur={an} change={setAn} options={[["", t("Toutes les années")], ...annees.map((a): [string, string] => [a, a])]} />
           <Choix nom={t("Ordre")} valeur={ordre} change={setOrdre} options={[["d", t("Plus récents")], ["o", t("Plus anciens")], ["t", t("De A à Z")], ["l", t("Plus longs")]]} />
         </div>
