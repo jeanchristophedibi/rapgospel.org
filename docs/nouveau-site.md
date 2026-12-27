@@ -33,7 +33,7 @@ Restent dans `(ancien)` : extrait, carte et genre d'un titre, dossier de presse 
 
 - Lot 3 : `/scene`, `/fonctionnalites`, `/verset` (lit `/verses` de l'API), `/app`, `/about`, `/espace-artiste`.
 - Lot 4 : `/t-shirts` (images dans `public/site/tee-*.jpg`) et `/contact`.
-- Lot 5 : confidentialité, conditions et cookies passent dans le nouveau site (`legale.tsx`, textes inchangés) ; `/search` renvoie vers `/tracks`, `/playlists` vers l'app ; le plan du site liste les nouvelles pages.
+- Lot 5 : confidentialité, conditions et cookies passent dans le nouveau site (`legale.tsx`, en français et en anglais) ; `/search` renvoie vers `/tracks`, `/playlists` vers l'app ; le plan du site liste les nouvelles pages.
 
 ### Le formulaire de contact
 
@@ -50,11 +50,9 @@ Extrait, carte et genre d'un titre, dossier de presse, « proposer un artiste »
 
 Le vrai catalogue, les crédits et invités, Safari, un vrai téléphone, le fichier Android (lien repris de l'ancienne page), les adresses de l'app vers lesquelles on renvoie (`/titre/…`, `/sorties/…`, `/artistes`, `/verset`, `/inscription` existent dans le code de l'app ; pas ouvertes en vrai).
 
-## Invités : l'API ne les donne pas dans les listes
+## Invités
 
-`/tracks` renvoie `credits: []` dans la liste ; les crédits ne sont remplis que sur `/tracks/{slug}`. Sans rien faire, « titres avec un invité », « Leurs invités », « Qui chante avec qui » et la recherche par invité seraient vides en ligne.
-En attendant, `donnees.ts` lit chaque titre (huit à la fois, 800 au plus) et garde le résultat un quart d'heure. Vérifié sur des données d'essai avec trois crédits.
-À demander côté API : les crédits acceptés dans la liste `/tracks`. Ce jour-là, `creditsParTitre` ne lit plus rien tout seul et peut être retiré.
+Les listes de l'API donnent les crédits acceptés depuis `ad758bd` : `donnees.ts` ne lit plus chaque titre un par un.
 
 ## Code mort, retiré le 27/12
 

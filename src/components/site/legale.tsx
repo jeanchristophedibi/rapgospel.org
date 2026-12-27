@@ -4,7 +4,7 @@ import { Tete } from "./tete";
 
 type Partie = { heading: string; content: string | string[]; /** Montré sous le texte. */ action?: ReactNode };
 
-/** Une page légale (confidentialité, conditions, cookies) dans le nouveau site. Les textes viennent des pages, tels quels. */
+/** Une page légale (confidentialité, conditions, cookies) dans le nouveau site. Chaque page donne son texte dans les deux langues. */
 export async function Legale({ title, lastUpdated, intro, sections }: { title: string; lastUpdated: string; intro?: string; sections: Partie[] }) {
   const { t } = await langue();
   return (

@@ -6,6 +6,8 @@ html.mv .rg #fl { animation: monte .26s ease-out; }
 body:has(.rg) .rg-consent.rg-consent { inset-inline: .75rem; top: auto; bottom: calc(env(safe-area-inset-bottom) + .75rem); translate: none; }
 @media (min-width: 768px) { body:has(.rg) .rg-consent.rg-consent { inset-inline: auto 1.5rem; bottom: 1.5rem; width: 18rem; } }
 /* Pages légales : une colonne étroite, faite pour lire. */
+/* « confidentialité » : un seul mot, trop long pour un téléphone à la taille des autres titres. */
+@media (max-width: 440px) { .rg .tete:has(+ .legale) h1 { font-size: 9vw; } }
 .rg .legale { display: grid; gap: 34px; max-width: 860px; }
 .rg .legale h2 { font-size: clamp(20px, 2.2vw, 26px); margin-bottom: 12px; }
 .rg .legale p, .rg .legale li { font-size: 16px; line-height: 1.7; color: var(--doux); }

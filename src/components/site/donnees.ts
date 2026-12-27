@@ -1,4 +1,3 @@
-import { unstable_cache } from "next/cache";
 import { getPublicJson, listOf, type Json } from "@/lib/catalog";
 import { mapArtistListItem } from "@/lib/api/artists";
 import { mapTrackCredits } from "@/lib/api/track-credits";
@@ -43,37 +42,7 @@ async function tout(chemin: string): Promise<unknown[]> {
   return liste;
 }
 
-/**
- * Les invités de chaque titre. L'API ne donne les crédits que sur la page d'un titre, pas dans les listes :
- * on lit donc chaque titre, huit à la fois, et on garde le résultat un quart d'heure.
- * À retirer le jour où `/tracks` donne les crédits dans la liste.
- */
-const creditsParTitre = unstable_cache(async (slugs: string[]): Promise<Record<string, unknown>> => {
-  const lus: Record<string, unknown> = {};
-  const file = slugs.slice(0, 800);
-  await Promise.all(Array.from({ length: 8 }, async () => {
-    for (let slug = file.shift(); slug; slug = file.shift()) {
-      try {
-        const credits = (((await getPublicJson(`/tracks/${encodeURIComponent(slug)}`)).data as Json | null)?.track as Json | undefined)?.credits;
-        if (Array.isArray(credits) && credits.length) lus[slug] = credits;
-      } catch { /* ce titre reste sans invités */ }
-    }
-  }));
-  return lus;
-}, ["site-credits"], { revalidate: 900 });
-
-export const tousLesTitres = async () => {
-  const bruts = (await tout("/tracks")) as Json[];
-  const sans = bruts.filter((t) => typeof t?.slug === "string" && !(Array.isArray(t.credits) && t.credits.length)).map((t) => t.slug as string).sort();
-  const credits = sans.length ? await creditsParTitre(sans) : {};
-  return bruts.map((t) => versTitre(credits[t?.slug as string] ? { ...t, credits: credits[t.slug as string] } : t)).filter((t) => t.slug).sort((a, b) => b.date.localeCompare(a.date));
-};
-/** Remet les invités sur des titres lus dans une autre liste (un disque, la fiche d'un artiste), à partir de la liste complète. */
-async function avecInvites(titres: Titre[]): Promise<Titre[]> {
-  if (!titres.length || titres.every((t) => t.invites.length)) return titres;
-  const connus = new Map((await tousLesTitres()).map((t) => [t.slug, t.invites]));
-  return titres.map((t) => (t.invites.length ? t : { ...t, invites: connus.get(t.slug) ?? [] }));
-}
+export const tousLesTitres = async () => (await tout("/tracks")).map(versTitre).filter((t) => t.slug).sort((a, b) => b.date.localeCompare(a.date));
 export const tousLesArtistes = async () => (await tout("/artists")).map(versArtiste).filter((a) => a.id);
 
 /** Les chiffres de la scène, calculés sur les titres lus. */
@@ -96,7 +65,7 @@ export async function lireSortie(slug: string, ou: "releases" | "albums" = "rele
   const { status, data } = await getPublicJson(`/${ou}/${encodeURIComponent(slug)}`);
   if (status === 404) return null;
   if (!data) return undefined;
-  return { sortie: versSortie(data.playlist ?? data.data ?? data), titres: await avecInvites((Array.isArray(data.tracks) ? data.tracks : []).map(versTitre)) };
+  return { sortie: versSortie(data.playlist ?? data.data ?? data), titres: (Array.isArray(data.tracks) ? data.tracks : []).map(versTitre) };
 }
 
 export type Lien = { nom: string; url: string };
@@ -109,9 +78,9 @@ export async function lireArtiste(id: string) {
   const liens: Lien[] = liste(data.platform_links).flatMap((l) => { const o = l as Json; const url = texte(o.url); return /^https:\/\//.test(url) ? [{ nom: texte(o.label) || texte(o.platform) || "Lien", url }] : []; });
   return {
     artiste: versArtiste(data.artist ?? data),
-    titres: (await avecInvites(liste(data.tracks).map(versTitre))).sort((a, b) => b.date.localeCompare(a.date)),
+    titres: liste(data.tracks).map(versTitre).sort((a, b) => b.date.localeCompare(a.date)),
     sorties: liste(data.releases).map(versSortie),
-    invite: await avecInvites(liste(data.credited_tracks).map(versTitre)),
+    invite: liste(data.credited_tracks).map(versTitre),
     membres: liste(data.members).map((m) => texte((m as Json).name)).filter(Boolean),
     liens,
   };

@@ -47,7 +47,7 @@ export function FicheArtiste({ a, titres, sorties, invite, membres, liens, t, lo
               {hotes.length ? <div><dt>{t("Invité par")}</dt><dd>{hotes.map(([id, nom], i) => <span key={id}>{i ? ", " : ""}<Link href={`/artists/${id}`}>{nom}</Link></span>)}</dd></div> : null}
             </dl>
             <div className="liens">
-              <a className="btn p" href={`${APP}/artistes`}>{t("Écouter dans l'app")}</a>
+              <a className="btn p" href={`${APP}/artistes/${a.id}`}>{t("Écouter dans l'app")}</a>
               {liens.map((l) => <a key={l.url} className="btn" href={l.url}>{l.nom}</a>)}
             </div>
           </div>
