@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PressKit, readPressKit } from "@/components/artists/press-kit";
 import { getPublicJson } from "@/lib/catalog";
+import { publicDescription } from "@/lib/json-ld";
 import { SITE_NAME } from "@/lib/site";
 
 // The artist's press kit: their public profile, laid out to be printed or saved as a PDF from the browser.
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
   if (!data) return { title: "Dossier de presse" };
   const kit = readPressKit(data);
   const title = `${kit.name} · Dossier de presse`;
-  const description = kit.bio ? kit.bio.slice(0, 200) : `La présentation de ${kit.name}, artiste rap gospel sur rapgospel.org.`;
+  const description = publicDescription(kit.bio) ?? `La présentation de ${kit.name}, artiste rap gospel sur rapgospel.org.`;
   return {
     title,
     description,

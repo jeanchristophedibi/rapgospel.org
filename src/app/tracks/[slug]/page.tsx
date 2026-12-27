@@ -5,7 +5,7 @@ import { TrackDetailPage } from "@/components/tracks/track-detail-page";
 import { mapArtistDetail } from "@/lib/api/artists";
 import { mapTrackDetailItem, mapTrackListItem } from "@/lib/api/tracks";
 import { getPublicJson } from "@/lib/catalog";
-import { trackJsonLd } from "@/lib/json-ld";
+import { publicDescription, trackJsonLd } from "@/lib/json-ld";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 async function loadTrack(slug: string) {
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const artist = track.user.full_name || track.user.name || track.user.username;
   const title = artist ? `${track.title} · ${artist}` : track.title;
-  const description = track.description || `Écoute ${track.title}${artist ? ` de ${artist}` : ""} sur rapgospel.org.`;
+  const description = publicDescription(track.description) ?? `Écoute ${track.title}${artist ? ` de ${artist}` : ""} sur rapgospel.org.`;
   const image = track.cover_url.large;
 
   return {

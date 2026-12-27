@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { mapPlaylistDetail } from "@/lib/api/playlists";
 import { getPublicJson } from "@/lib/catalog";
-import { hasEmail } from "@/lib/json-ld";
+import { hasEmail, publicDescription } from "@/lib/json-ld";
 import { SITE_NAME } from "@/lib/site";
 
 const KINDS = { album: "l’album", ep: "l’EP", demo: "la démo", playlist: "la playlist" };
@@ -17,9 +17,8 @@ export async function collectionMetadata(endpoint: "releases" | "albums" | "play
   const name = isPlaylist ? "" : item.user.full_name || item.user.username;
   const artist = hasEmail(name) ? "" : name;
   const title = artist ? `${item.title} · ${artist}` : isPlaylist ? `${item.title} · Playlist` : item.title;
-  const description = item.description && !hasEmail(item.description)
-    ? item.description.slice(0, 200)
-    : `Écoute ${KINDS[item.kind]} ${item.title}${artist ? ` de ${artist}` : ""} sur rapgospel.org.`;
+  const description = publicDescription(item.description)
+    ?? `Écoute ${KINDS[item.kind]} ${item.title}${artist ? ` de ${artist}` : ""} sur rapgospel.org.`;
   const url = `/${isPlaylist ? "playlists" : "releases"}/${encodeURIComponent(item.slug)}`;
   const image = item.cover_url.large;
 

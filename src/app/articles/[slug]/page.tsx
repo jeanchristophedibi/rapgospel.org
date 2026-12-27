@@ -4,7 +4,7 @@ import { ArticleDetailPage } from "@/components/articles/article-detail-page";
 import { JsonLd } from "@/components/system/json-ld";
 import { mapArticleDetail } from "@/lib/api/articles";
 import { getPublicJson } from "@/lib/catalog";
-import { articleJsonLd } from "@/lib/json-ld";
+import { articleJsonLd, publicDescription } from "@/lib/json-ld";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const { article } = loaded;
   const title = article.title;
-  const description = article.excerpt || `${title}, à lire sur rapgospel.org.`;
+  const description = publicDescription(article.excerpt) ?? `${title}, à lire sur rapgospel.org.`;
   const url = `/articles/${encodeURIComponent(article.slug)}`;
   const image = article.cover_url.large;
 

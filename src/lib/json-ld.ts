@@ -7,6 +7,9 @@ export const jsonLdText = (data: object) => JSON.stringify(data).replace(/</g, "
 
 export const hasEmail = (text: string) => /\S@\S+\.\S/.test(text);
 
+/** A text written by an artist, for search engines and shared links: 200 characters at most, none when it holds an e-mail address. */
+export const publicDescription = (text?: string | null) => (text && !hasEmail(text) ? text.slice(0, 200) : undefined);
+
 const GENRE = "Rap gospel";
 
 /** The full address of a picture; none for the site's default one, which says nothing of the work. */
@@ -49,7 +52,7 @@ export function artistJsonLd(site: string, artist: { username: string; full_name
     "@type": "MusicGroup",
     name: artist.full_name && !hasEmail(artist.full_name) ? artist.full_name : artist.username,
     genre: GENRE,
-    description: artist.bio && !hasEmail(artist.bio) ? artist.bio.slice(0, 200) : undefined,
+    description: publicDescription(artist.bio),
     url: pageOf(site, "artists", artist.username),
     image: picture(site, artist.avatar_url.large),
     sameAs: links.length ? links : undefined,
@@ -79,7 +82,7 @@ export function articleJsonLd(site: string, article: { slug: string; title: stri
     "@context": "https://schema.org",
     "@type": "Article",
     headline: article.title,
-    description: article.excerpt && !hasEmail(article.excerpt) ? article.excerpt : undefined,
+    description: publicDescription(article.excerpt),
     url: pageOf(site, "articles", article.slug),
     image: picture(site, article.cover_url.large),
     datePublished: day(article.created_at),
