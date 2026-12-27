@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // La maquette du nouveau site : une référence, pas du code du site.
+    "docs/maquette/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
