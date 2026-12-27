@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { correspond, motDe } from "@/lib/chercher-titre";
 import type { Locale } from "@/lib/preferences";
 import { Choix } from "./choix";
@@ -22,13 +22,22 @@ export function ListeTitres({ titres, artistes, locale }: { titres: Titre[]; art
       .sort(ordre === "d" ? (a, b) => b.date.localeCompare(a.date) : ordre === "o" ? (a, b) => (a.date || "9").localeCompare(b.date || "9") : ordre === "t" ? (a, b) => a.titre.localeCompare(b.titre, "fr") : (a, b) => b.secondes - a.secondes);
   }, [titres, q, an, ordre, qui]);
   // Le mot reste dans l'adresse : après la page d'un titre, le retour arrière retrouve la même liste.
+  const tape = useRef(q);
   const chercher = (mot: string) => {
+    tape.current = mot;
     setQ(mot);
     const url = new URL(window.location.href);
     url.searchParams.delete("tag");
     if (mot.trim()) url.searchParams.set("q", mot); else url.searchParams.delete("q");
     window.history.replaceState(null, "", url);
   };
+  // L'adresse a changé sans la frappe, par « Titres » dans le menu par exemple : la liste repart de son mot, sans autre filtre.
+  useEffect(() => {
+    const mot = motDe(new URLSearchParams(window.location.search)); // `params` arrive un peu après la frappe
+    if (mot.trim() === tape.current.trim()) return;
+    tape.current = mot;
+    setQ(mot); setAn(""); setQui("");
+  }, [params]);
   const parAn = ordre === "d" || ordre === "o";
   const cle = (x: Titre) => (x.date ? x.date.slice(0, 4) : t("Sans date"));
   return (
