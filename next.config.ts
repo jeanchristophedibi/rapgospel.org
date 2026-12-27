@@ -36,8 +36,10 @@ const nextConfig: NextConfig = {
     return [
       // Nouveau site : la recherche est sur l'accueil et sur chaque liste ; les playlists se font dans l'app.
       { source: "/search", destination: "/tracks", permanent: false },
-      { source: "/playlists", destination: "https://app.rapgospel.org", permanent: false },
-      { source: "/playlists/:path*", destination: "https://app.rapgospel.org", permanent: false },
+      { source: "/playlists", destination: "https://app.rapgospel.org/playlists", permanent: false },
+      { source: "/playlists/new", destination: "https://app.rapgospel.org/compte/playlists/nouvelle", permanent: false },
+      { source: "/playlists/:slug/edit", destination: "https://app.rapgospel.org/compte/playlists/:slug/modifier", permanent: false },
+      { source: "/playlists/:slug", destination: "https://app.rapgospel.org/sorties/:slug", permanent: false }, // l'adresse que donne « Partager » dans l'app
       { source: "/contacts", destination: "/contact", permanent: false },
       { source: "/collection", destination: "/t-shirts", permanent: false },
       // Events, tickets, the beatstore, the store and courses are switched off for now.
@@ -97,8 +99,6 @@ const nextConfig: NextConfig = {
       { source: "/events/:slug/team", destination: `${DASHBOARD_URL}/dashboard`, permanent: false },
       { source: "/events/:slug/tickets", destination: `${DASHBOARD_URL}/dashboard`, permanent: false },
       { source: "/events/new", destination: `${DASHBOARD_URL}/dashboard`, permanent: false },
-      { source: "/playlists/:slug/edit", destination: `${DASHBOARD_URL}/dashboard/collections/:slug/edit`, permanent: false },
-      { source: "/playlists/new", destination: `${DASHBOARD_URL}/dashboard/collections/new`, permanent: false },
       { source: "/product_cart", destination: `${DASHBOARD_URL}/dashboard`, permanent: false },
       { source: "/releases/:slug/edit", destination: `${DASHBOARD_URL}/dashboard/collections/:slug/edit`, permanent: false },
       { source: "/releases/new", destination: `${DASHBOARD_URL}/dashboard/collections/new`, permanent: false },
