@@ -19,3 +19,12 @@ Branche `nouveau-site`, partie de `origin/main` `7213d18`. Consigne : `taches/si
 3. Scène, fonctionnalités, app, à propos, espace artiste, verset.
 4. T-shirts, contacts (sans envoi).
 5. Ménage : retirer `(ancien)` devenu inutile, plan du site, redirections.
+
+## Lot 2, fait le 27/12
+
+Titres, artistes, albums et EP, et leurs fiches, dans `src/app/(site)/`. `/releases` renvoie vers `/albums`. Les fiches gardent leurs métadonnées et leurs données pour les moteurs de recherche.
+La question des cookies passe en bas de l'écran sur le nouveau site (`site-plus.css`).
+
+Vérifié sur des données d'essai (29 titres, 3 artistes, 5 projets) à 1280 et 390 : pas de débordement, pas d'erreur de page, filtres des titres, thème sombre, anglais, bascule en direct.
+Pas vérifié : le vrai catalogue, les crédits (les données d'essai n'en ont pas, donc ni invités ni « Leurs invités »), Safari, un vrai téléphone.
+Restent dans `(ancien)` : extrait, carte et genre d'un titre, dossier de presse et « proposer un artiste ».

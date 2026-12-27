@@ -48,3 +48,48 @@ export function chiffres(titres: Titre[], artistes: Artiste[]) {
   for (const t of titres) if (t.date) parAn[t.date.slice(0, 4)] = (parAn[t.date.slice(0, 4)] || 0) + 1;
   return { titres: titres.length, artistes: artistes.length, avecInvite: titres.filter((t) => t.invites.length).length, secondes: titres.reduce((s, t) => s + t.secondes, 0), parAn: Object.entries(parAn).sort((a, b) => b[0].localeCompare(a[0])) };
 }
+
+export type Sortie = { slug: string; titre: string; genre: string; date: string; artiste: string; nom: string; photo: string; nombre: number };
+export function versSortie(v: unknown): Sortie {
+  const s = (v && typeof v === "object" ? v : {}) as Json;
+  const a = versArtiste(s.user);
+  return { slug: texte(s.slug), titre: texte(s.title), genre: texte(s.kind) || "album", date: texte(s.release_date) || texte(s.created_at).slice(0, 10), artiste: a.id, nom: a.nom, photo: a.photo, nombre: Number(s.tracks_count) || 0 };
+}
+export const toutesLesSorties = async () => (await tout("/releases")).map(versSortie).filter((s) => s.slug).sort((a, b) => b.date.localeCompare(a.date));
+
+/** Une sortie et ses titres, dans l'ordre du disque. `null` si elle n'existe pas (404), `undefined` si l'API ne répond pas. */
+export async function lireSortie(slug: string, ou: "releases" | "albums" = "releases") {
+  const { status, data } = await getPublicJson(`/${ou}/${encodeURIComponent(slug)}`);
+  if (status === 404) return null;
+  if (!data) return undefined;
+  return { sortie: versSortie(data.playlist ?? data.data ?? data), titres: (Array.isArray(data.tracks) ? data.tracks : []).map(versTitre) };
+}
+
+export type Lien = { nom: string; url: string };
+/** La fiche d'un artiste : lui, ses titres, ses sorties, les titres où il est invité, ses liens. */
+export async function lireArtiste(id: string) {
+  const { status, data } = await getPublicJson(`/artists/${encodeURIComponent(id)}`);
+  if (status === 404) return null;
+  if (!data) return undefined;
+  const liste = (v: unknown) => (Array.isArray(v) ? v : []);
+  const liens: Lien[] = liste(data.platform_links).flatMap((l) => { const o = l as Json; const url = texte(o.url); return /^https:\/\//.test(url) ? [{ nom: texte(o.label) || texte(o.platform) || "Lien", url }] : []; });
+  return {
+    artiste: versArtiste(data.artist ?? data),
+    titres: liste(data.tracks).map(versTitre).sort((a, b) => b.date.localeCompare(a.date)),
+    sorties: liste(data.releases).map(versSortie),
+    invite: liste(data.credited_tracks).map(versTitre),
+    membres: liste(data.members).map((m) => texte((m as Json).name)).filter(Boolean),
+    liens,
+  };
+}
+
+/** Un titre, avec ce que seule sa fiche donne : le mot de l'artiste et les adresses où l'écouter. */
+export async function lireTitre(slug: string) {
+  const { status, data } = await getPublicJson(`/tracks/${encodeURIComponent(slug)}`);
+  if (status === 404) return null;
+  if (!data) return undefined;
+  const brut = (data.track ?? data.data ?? data) as Json;
+  const liens = (Array.isArray(brut.external_links) ? (brut.external_links as Json[]) : []);
+  const adresse = (p: string) => { const u = texte(liens.find((l) => texte(l.platform) === p)?.url); return /^https:\/\//.test(u) ? u : ""; };
+  return { titre: versTitre(brut), mot: texte(brut.description), youtube: adresse("youtube"), spotify: adresse("spotify") || texte((brut.spotify as Json | null)?.url), autres: (Array.isArray(data.related_tracks) ? data.related_tracks : []).map(versTitre) };
+}

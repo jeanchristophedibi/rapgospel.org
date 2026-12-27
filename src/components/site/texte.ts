@@ -25,3 +25,10 @@ export function jour(locale: Locale, date: string): string {
 export const minutes = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 /** « 2 h 39 » ou « 33 min ». */
 export const duree = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)}\u00a0h ${String(Math.round((s % 3600) / 60)).padStart(2, "0")}` : `${Math.round(s / 60)} min`);
+
+const COURTS = { fr: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."], en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] };
+/** « déc. 2026 » ou « Dec 2026 », pour les listes. */
+export function moisCourt(locale: Locale, date: string): string {
+  const [a, m] = date.slice(0, 7).split("-").map(Number);
+  return a && m ? `${COURTS[locale][m - 1]} ${a}` : "";
+}

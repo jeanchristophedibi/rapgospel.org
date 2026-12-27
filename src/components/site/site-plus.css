@@ -1,2 +1,7 @@
 /* Ce que le vrai site ajoute à la maquette. */
 .rg { min-height: 100vh; background: var(--noir); color: var(--blanc); }
+/* La liste des titres change : elle remonte d'un rien. */
+html.mv .rg #fl { animation: monte .26s ease-out; }
+/* La question des cookies (components/system/google-tag.tsx) : en bas, là où elle ne couvre ni le menu ni le titre. Le nouveau site n'a ni barre du bas ni lecteur. */
+body:has(.rg) .rg-consent.rg-consent { inset-inline: .75rem; top: auto; bottom: calc(env(safe-area-inset-bottom) + .75rem); translate: none; }
+@media (min-width: 768px) { body:has(.rg) .rg-consent.rg-consent { inset-inline: auto 1.5rem; bottom: 1.5rem; width: 18rem; } }

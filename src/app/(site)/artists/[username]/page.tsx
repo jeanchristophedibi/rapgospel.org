@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArtistDetailPage } from "@/components/artists/artist-detail-page";
+import { lireArtiste } from "@/components/site/donnees";
+import { FicheArtiste } from "@/components/site/fiche-artiste";
+import { langue } from "@/components/site/langue";
 import { JsonLd } from "@/components/system/json-ld";
-import { mapArtistDetail, mapArtistListItem } from "@/lib/api/artists";
-import { getPublicJson, listOf } from "@/lib/catalog";
+import { mapArtistDetail } from "@/lib/api/artists";
+import { getPublicJson } from "@/lib/catalog";
 import { artistJsonLd, publicDescription } from "@/lib/json-ld";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -28,20 +30,14 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
 
 export default async function Page({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
-  const [artist, others] = await Promise.all([getPublicJson(`/artists/${encodeURIComponent(username)}`), getPublicJson("/artists?per_page=12")]);
-  // Only a definite 404 is "not found"; an API outage keeps the page's own error state.
-  if (artist.status === 404) notFound();
-  const initialArtist = artist.data ? mapArtistDetail(artist.data) : undefined;
-
+  const [{ t, locale }, lu, brut] = await Promise.all([langue(), lireArtiste(username), getPublicJson(`/artists/${encodeURIComponent(username)}`)]);
+  // Seul un vrai 404 est « introuvable ».
+  if (lu === null) notFound();
+  if (!lu) throw new Error("Catalogue injoignable");
   return (
     <>
-      {initialArtist ? <JsonLd data={artistJsonLd(SITE_URL, initialArtist)} /> : null}
-      <ArtistDetailPage
-        key={username}
-        username={username}
-        initialArtist={initialArtist}
-        initialRelated={others.data ? listOf(others.data).map(mapArtistListItem) : undefined}
-      />
+      {brut.data ? <JsonLd data={artistJsonLd(SITE_URL, mapArtistDetail(brut.data))} /> : null}
+      <FicheArtiste a={lu.artiste} titres={lu.titres} sorties={lu.sorties} invite={lu.invite} membres={lu.membres} liens={lu.liens} t={t} locale={locale} />
     </>
   );
 }
