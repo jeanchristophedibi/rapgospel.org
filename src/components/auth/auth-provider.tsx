@@ -92,7 +92,7 @@ export function AuthProvider({
 
   useEffect(() => {
     // Earlier versions kept the API token here, readable by page scripts.
-    window.localStorage.removeItem("rg_backend_token");
+    try { window.localStorage.removeItem("rg_backend_token"); } catch { /* storage closed: nothing there */ }
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible" && !user && initialHasBackendToken) {

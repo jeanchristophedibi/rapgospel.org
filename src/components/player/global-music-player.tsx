@@ -12,6 +12,7 @@ import {
   getTrackSourceLabel,
   isExternalTrack,
 } from "@/lib/track-playback";
+import { keep, readKept } from "@/lib/kept";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -270,8 +271,8 @@ export function GlobalMusicPlayer({
 
   // ── Persist / restore ─────────────────────────────────────────────────────
   useEffect(() => {
-    const savedShuffle = localStorage.getItem("rg-player-shuffle");
-    const savedRepeat = localStorage.getItem("rg-player-repeat");
+    const savedShuffle = readKept("rg-player-shuffle");
+    const savedRepeat = readKept("rg-player-repeat");
 
     if (savedShuffle === "true") setShuffle(true);
     if (savedRepeat === "one" || savedRepeat === "all") setRepeat(savedRepeat);
@@ -279,8 +280,8 @@ export function GlobalMusicPlayer({
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("rg-player-shuffle", String(shuffle));
-    localStorage.setItem("rg-player-repeat", repeat);
+    keep("rg-player-shuffle", String(shuffle));
+    keep("rg-player-repeat", repeat);
     // CSS offset hooks (same as before)
     document.documentElement.style.setProperty(
       "--rg-player-offset-mobile",

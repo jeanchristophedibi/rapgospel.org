@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { keep, readKept } from "@/lib/kept";
 
 // Same-origin: the proxy adds the visitor's address for the API, which keeps only a daily hash of it (no cookie here).
 const HIT = "/api/backend/visits";
@@ -19,8 +20,8 @@ export function VisitBeacon() {
   useEffect(() => {
     if (!pathname || pathname.startsWith("/embed")) return;
     const id = crypto.randomUUID();
-    const previous = sessionStorage.getItem("rg-last-page");
-    sessionStorage.setItem("rg-last-page", location.href);
+    const previous = readKept("rg-last-page", "sessionStorage");
+    keep("rg-last-page", location.href, "sessionStorage");
     send(HIT, {
       id,
       path: pathname,

@@ -1,3 +1,5 @@
+import { keep, readKept } from "@/lib/kept";
+
 export const supportedCurrencies = ["USD", "EUR", "GBP", "XOF", "XAF"] as const;
 
 export type CurrencyCode = (typeof supportedCurrencies)[number];
@@ -43,7 +45,7 @@ export function readStoredCurrency() {
     return null;
   }
 
-  return window.localStorage.getItem(storageKey);
+  return readKept(storageKey);
 }
 
 export function persistCurrency(currency: string) {
@@ -52,7 +54,7 @@ export function persistCurrency(currency: string) {
   }
 
   const normalized = normalizeCurrency(currency);
-  window.localStorage.setItem(storageKey, normalized);
+  keep(storageKey, normalized);
   document.cookie = `${cookieKey}=${normalized}; path=/; max-age=31536000; samesite=lax`;
 }
 

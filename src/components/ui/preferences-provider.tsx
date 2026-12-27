@@ -19,6 +19,7 @@ import {
   type CurrencyCode,
 } from "@/lib/currency";
 import { normalizeLocale, normalizeTheme, type Locale, type Theme } from "@/lib/preferences";
+import { keep, readKept } from "@/lib/kept";
 
 type PreferencesContextValue = {
   locale: Locale;
@@ -57,8 +58,8 @@ export function PreferencesProvider({
 
   useEffect(() => {
     // The cookie wins: the dashboard may have changed the language since this browser last came here.
-    const storedLocale = document.cookie.match(/(?:^|; )rg-lang=(\w+)/)?.[1] ?? window.localStorage.getItem("rg-lang");
-    const storedTheme = window.localStorage.getItem("rg-theme");
+    const storedLocale = document.cookie.match(/(?:^|; )rg-lang=(\w+)/)?.[1] ?? readKept("rg-lang");
+    const storedTheme = readKept("rg-theme");
     const currencyFromLocation = readCurrencyFromLocation();
     const storedCurrency = readStoredCurrency();
 
@@ -74,14 +75,14 @@ export function PreferencesProvider({
   const router = useRouter();
   const shownLocale = useRef(defaultLocale);
   useEffect(() => {
-    window.localStorage.setItem("rg-lang", locale);
+    keep("rg-lang", locale);
     rememberForServer("rg-lang", locale);
     // Pages the server renders (the home page, titles, <html lang>) follow the new language without a reload.
     if (locale !== shownLocale.current) { shownLocale.current = locale; router.refresh(); }
   }, [locale, router]);
 
   useEffect(() => {
-    window.localStorage.setItem("rg-theme", theme);
+    keep("rg-theme", theme);
     rememberForServer("rg-theme", theme);
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
