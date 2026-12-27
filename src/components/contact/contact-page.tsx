@@ -7,12 +7,13 @@ import { usePreferences } from "@/components/ui/preferences-provider";
 import "@/components/landing/landing.css";
 
 const contacts = [
-  { label: "General enquiries", value: "hello@rapgospel.org", href: "mailto:hello@rapgospel.org" },
-  { label: "Artist support", value: "artists@rapgospel.org", href: "mailto:artists@rapgospel.org" },
+  { label: "General enquiries", fr: "Questions générales", value: "hello@rapgospel.org", href: "mailto:hello@rapgospel.org" },
+  { label: "Artist support", fr: "Aide aux artistes", value: "artists@rapgospel.org", href: "mailto:artists@rapgospel.org" },
   { label: "TikTok", value: "@rapgospel.org", href: "https://www.tiktok.com/@rapgospel.org" },
 ];
 
-const subjects = ["General", "Artist support", "Events", "Press", "Other"];
+const subjects = ["General", "Artist support", "Events", "Press", "Other"]; // also the values accepted in ?sujet=
+const subjectsFr: Record<string, string> = { General: "Général", "Artist support": "Aide aux artistes", Events: "Événements", Press: "Presse", Other: "Autre" };
 
 export function ContactPage({ subject, artist }: { subject?: string; artist?: string } = {}) {
   const { locale } = usePreferences();
@@ -63,9 +64,9 @@ export function ContactPage({ subject, artist }: { subject?: string; artist?: st
                   <form className="form" onSubmit={handleSubmit}>
                     <div className="row">
                       <div><label className="mono" htmlFor="c-name">{c.name}</label><input id="c-name" required autoComplete="name" value={form.name} onChange={set("name")} placeholder={c.namePh} /></div>
-                      <div><label className="mono" htmlFor="c-email">{c.email}</label><input id="c-email" required type="email" autoComplete="email" value={form.email} onChange={set("email")} placeholder="you@email.com" /></div>
+                      <div><label className="mono" htmlFor="c-email">{c.email}</label><input id="c-email" required type="email" autoComplete="email" value={form.email} onChange={set("email")} placeholder={fr ? "toi@exemple.com" : "you@email.com"} /></div>
                     </div>
-                    <div><label className="mono" htmlFor="c-subject">{c.subject}</label><select id="c-subject" value={form.subject} onChange={set("subject")}>{subjects.map((s) => <option key={s}>{s}</option>)}</select></div>
+                    <div><label className="mono" htmlFor="c-subject">{c.subject}</label><select id="c-subject" value={form.subject} onChange={set("subject")}>{subjects.map((s) => <option key={s} value={s}>{fr ? subjectsFr[s] : s}</option>)}</select></div>
                     <div><label className="mono" htmlFor="c-message">{c.message}</label><textarea id="c-message" required rows={5} value={form.message} onChange={set("message")} placeholder={c.msgPh} /></div>
                     <button type="submit" className="pill pill-lime">{c.send}</button>
                   </form>
@@ -75,8 +76,8 @@ export function ContactPage({ subject, artist }: { subject?: string; artist?: st
               <div className="card">
                 <p className="mono lime">{c.direct}</p>
                 <ul className="mails">
-                  {contacts.map(({ label, value, href }) => (
-                    <li key={label}><a href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}><span className="mono">{label}</span><b>{value}</b></a></li>
+                  {contacts.map(({ label, fr: labelFr, value, href }) => (
+                    <li key={label}><a href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}><span className="mono">{fr && labelFr ? labelFr : label}</span><b>{value}</b></a></li>
                   ))}
                 </ul>
               </div>
