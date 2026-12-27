@@ -1,7 +1,7 @@
 // node --test src/lib/json-ld.test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { albumJsonLd, artistJsonLd, jsonLdText, trackJsonLd } from "./json-ld.ts";
+import { albumJsonLd, articleJsonLd, artistJsonLd, jsonLdText, trackJsonLd } from "./json-ld.ts";
 
 const site = "https://rapgospel.org";
 const cover = (large: string) => ({ small: large, medium: large, large, cropped_image: large });
@@ -35,4 +35,12 @@ test("album: one address whatever the page, and its tracks", () => {
   assert.equal(album.url, "https://rapgospel.org/releases/ep-1");
   assert.equal(album.albumReleaseType, "https://schema.org/EPRelease");
   assert.deepEqual([album.numTracks, album.track[0].name], [1, "Ma foi"]);
+});
+
+test("article: only what is known, and its title cannot close the script tag", () => {
+  const article = { slug: "portrait", title: "</script>Portrait", excerpt: "", created_at: "2026-12-01T23:30:00+00:00", category: null, cover_url: cover("/images/default-sq1.jpg") };
+  assert.ok(!jsonLdText(articleJsonLd(site, article)).includes("<"));
+  assert.deepEqual(plain(articleJsonLd(site, article)), {
+    "@context": "https://schema.org", "@type": "Article", headline: "</script>Portrait", url: "https://rapgospel.org/articles/portrait", datePublished: "2026-12-01",
+  });
 });

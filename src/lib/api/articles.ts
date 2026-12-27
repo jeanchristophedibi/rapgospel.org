@@ -115,6 +115,14 @@ export function mapArticle(value: unknown): ArticleListItem {
   };
 }
 
+export function mapArticleDetail(payload: Record<string, unknown>): { article: ArticleDetail; related: ArticleListItem[] } {
+  const raw = (payload.article ?? payload.data ?? payload) as Record<string, unknown>;
+  return {
+    article: { ...mapArticle(raw), content: typeof raw.content === "string" ? raw.content : typeof raw.body === "string" ? raw.body : "" },
+    related: (Array.isArray(payload.related_articles) ? payload.related_articles : []).map(mapArticle),
+  };
+}
+
 export async function fetchArticles(): Promise<FetchArticlesResult> {
   const base = getApiBaseUrl();
   if (!base) return { articles: [], error: "Missing NEXT_PUBLIC_RAPGOSPEL_API_URL" };
@@ -156,16 +164,7 @@ export async function fetchArticleDetail(slug: string): Promise<FetchArticleDeta
       return { ok: false, notFound: false, error: resolveListenerErrorMessage(res.status, payload, `Error ${res.status}`) };
     }
 
-    const payload = (await res.json()) as Record<string, unknown>;
-    const raw = (payload.article ?? payload.data ?? payload) as Record<string, unknown>;
-    const article: ArticleDetail = {
-      ...mapArticle(raw),
-      content: typeof raw.content === "string" ? raw.content : typeof raw.body === "string" ? raw.body : "",
-    };
-
-    const rawRelated = Array.isArray(payload.related_articles) ? payload.related_articles : [];
-
-    return { ok: true, article, related: rawRelated.map(mapArticle) };
+    return { ok: true, ...mapArticleDetail((await res.json()) as Record<string, unknown>) };
   } catch {
     return { ok: false, notFound: false, error: "Unable to reach article endpoint." };
   }

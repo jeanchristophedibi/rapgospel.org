@@ -10,17 +10,19 @@ import { fetchArticles, type ArticleListItem } from "@/lib/api/articles";
 
 const categories = ["All", "Demo", "Workflow", "Showcase", "Use case", "Release note"];
 
-export function ArticlesPage() {
+/** `initialItems` come from the server; without them the page loads the list itself. */
+export function ArticlesPage({ initialItems }: { initialItems?: ArticleListItem[] }) {
   const { theme, locale } = usePreferences();
-  const [articles, setArticles] = useState<ArticleListItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [articles, setArticles] = useState<ArticleListItem[]>(initialItems ?? []);
+  const [loading, setLoading] = useState(!initialItems);
 
   useEffect(() => {
+    if (initialItems) return;
     fetchArticles().then(({ articles: data }) => {
       setArticles(data);
       setLoading(false);
     });
-  }, []);
+  }, [initialItems]);
   const isDark = theme === "dark";
 
   const copy = locale === "fr"
@@ -31,7 +33,7 @@ export function ArticlesPage() {
   const mutedSm = isDark ? "text-zinc-500" : "text-stone-400";
 
   const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-US", { month: "long", day: "numeric", year: "numeric" });
+    new Date(d).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }); // UTC: same day on the server and in every browser
 
   const featured = articles[0];
   const rest = articles.slice(1);

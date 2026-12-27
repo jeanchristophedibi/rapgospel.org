@@ -9,14 +9,16 @@ import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { fetchArticleDetail, type ArticleDetail, type ArticleListItem } from "@/lib/api/articles";
 
 
-export function ArticleDetailPage({ slug }: { slug: string }) {
+/** `initial` comes from the server; without it the page loads the article itself. */
+export function ArticleDetailPage({ slug, initial }: { slug: string; initial?: { article: ArticleDetail; related: ArticleListItem[] } }) {
   const { theme, locale } = usePreferences();
   const isDark = theme === "dark";
-  const [post, setPost] = useState<ArticleDetail | null>(null);
-  const [related, setRelated] = useState<ArticleListItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [post, setPost] = useState<ArticleDetail | null>(initial?.article ?? null);
+  const [related, setRelated] = useState<ArticleListItem[]>(initial?.related ?? []);
+  const [loading, setLoading] = useState(!initial);
 
   useEffect(() => {
+    if (initial) return;
     fetchArticleDetail(slug).then((result) => {
       if (result.ok) {
         setPost(result.article);
@@ -24,7 +26,7 @@ export function ArticleDetailPage({ slug }: { slug: string }) {
       }
       setLoading(false);
     });
-  }, [slug]);
+  }, [slug, initial]);
 
   const copy = locale === "fr"
     ? { back: "Demos", by: "par", readMore: "Voir aussi", readMoreSub: "D'autres demos produit qui peuvent vous aider à comprendre l'application." }
@@ -34,7 +36,7 @@ export function ArticleDetailPage({ slug }: { slug: string }) {
   const mutedSm = isDark ? "text-zinc-500" : "text-stone-400";
 
   const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-US", { month: "long", day: "numeric", year: "numeric" });
+    new Date(d).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }); // UTC: same day on the server and in every browser
 
   // Render simple markdown-like body (headers + paragraphs)
   const renderBody = (text: string) =>

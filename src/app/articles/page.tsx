@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { ArticlesPage } from "@/components/articles/articles-page";
+import { mapArticle } from "@/lib/api/articles";
+import { getPublicJson, listOf } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Articles et actualités du rap gospel",
@@ -9,6 +11,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function Page() {
-  return <ArticlesPage />;
+export default async function Page() {
+  const { data } = await getPublicJson("/articles");
+  return <ArticlesPage initialItems={data ? listOf(data).map(mapArticle) : undefined} />;
 }

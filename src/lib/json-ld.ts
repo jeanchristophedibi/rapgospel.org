@@ -67,3 +67,17 @@ export function albumJsonLd(site: string, album: Omit<Recording, "duration" | "r
     track: album.tracks.length ? album.tracks.map((track) => ({ "@type": "MusicRecording", name: track.title, url: pageOf(site, "tracks", track.slug), duration: duration(track.duration) })) : undefined,
   };
 }
+
+/** No author: the API gives a username, not whether it is a person or the team. */
+export function articleJsonLd(site: string, article: { slug: string; title: string; excerpt: string; created_at: string; category: { name: string } | null; cover_url: { large: string } }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.excerpt && !hasEmail(article.excerpt) ? article.excerpt : undefined,
+    url: pageOf(site, "articles", article.slug),
+    image: picture(site, article.cover_url.large),
+    datePublished: day(article.created_at),
+    articleSection: article.category?.name || undefined,
+  };
+}

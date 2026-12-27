@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticleDetailPage } from "@/components/articles/article-detail-page";
-import { mapArticle } from "@/lib/api/articles";
+import { JsonLd } from "@/components/system/json-ld";
+import { mapArticleDetail } from "@/lib/api/articles";
 import { getPublicJson } from "@/lib/catalog";
-import { SITE_NAME } from "@/lib/site";
+import { articleJsonLd } from "@/lib/json-ld";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-const loadArticle = (slug: string) => getPublicJson(`/articles/${encodeURIComponent(slug)}`);
+async function loadArticle(slug: string) {
+  const { status, data } = await getPublicJson(`/articles/${encodeURIComponent(slug)}`);
+  return { status, loaded: data ? mapArticleDetail(data) : undefined };
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { data } = await loadArticle((await params).slug);
-  if (!data) return { title: "Article" };
+  const { loaded } = await loadArticle((await params).slug);
+  if (!loaded) return { title: "Article" };
 
-  const article = mapArticle(data.article ?? data.data ?? data);
+  const { article } = loaded;
   const title = article.title;
   const description = article.excerpt || `${title}, à lire sur rapgospel.org.`;
   const url = `/articles/${encodeURIComponent(article.slug)}`;
@@ -30,8 +35,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const { status, loaded } = await loadArticle(slug);
   // Only a definite 404 is "not found"; an API outage keeps the page's own error state.
-  if ((await loadArticle(slug)).status === 404) notFound();
+  if (status === 404) notFound();
 
-  return <ArticleDetailPage slug={slug} />;
+  return (
+    <>
+      {loaded ? <JsonLd data={articleJsonLd(SITE_URL, loaded.article)} /> : null}
+      <ArticleDetailPage key={slug} slug={slug} initial={loaded} />
+    </>
+  );
 }
