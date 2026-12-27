@@ -28,17 +28,16 @@ async function slugs(path: string, pick: (item: Record<string, unknown>) => unkn
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const bySlug = (item: Record<string, unknown>) => item.slug;
-  const [tracks, artists, releases, playlists, articles] = await Promise.all([
+  const [tracks, artists, releases, articles] = await Promise.all([
     slugs("/tracks", bySlug),
     slugs("/artists", (a) => mapArtistListItem(a).username),
     slugs("/releases", bySlug), // albums, EPs and demos: /releases/… is their canonical address
-    slugs("/playlists?kind=playlist", bySlug),
     slugs("/articles", bySlug),
   ]);
   const under = (path: string, names: string[]) => names.map((name) => ({ url: `${SITE_URL}${path}/${encodeURIComponent(name)}` }));
   // No lastModified: the API does not say when an item last changed.
   return [
-    ...["", "/tracks", "/artists", "/albums", "/playlists", ...(articles.length ? ["/articles"] : []), "/app", "/about"].map((path) => ({ url: `${SITE_URL}${path}` })),
-    ...under("/tracks", tracks), ...under("/artists", artists), ...under("/releases", releases), ...under("/playlists", playlists), ...under("/articles", articles),
+    ...["", "/tracks", "/artists", "/albums", "/scene", "/fonctionnalites", "/verset", ...(articles.length ? ["/articles"] : []), "/app", "/espace-artiste", "/about", "/t-shirts", "/contact"].map((path) => ({ url: `${SITE_URL}${path}` })),
+    ...under("/tracks", tracks), ...under("/artists", artists), ...under("/releases", releases), ...under("/articles", articles),
   ];
 }

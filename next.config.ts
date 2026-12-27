@@ -34,6 +34,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Nouveau site : la recherche est sur l'accueil et sur chaque liste ; les playlists se font dans l'app.
+      { source: "/search", destination: "/tracks", permanent: false },
+      { source: "/playlists", destination: "https://app.rapgospel.org", permanent: false },
+      { source: "/playlists/:path*", destination: "https://app.rapgospel.org", permanent: false },
+      { source: "/contacts", destination: "/contact", permanent: false },
+      { source: "/collection", destination: "/t-shirts", permanent: false },
       // Events, tickets, the beatstore, the store and courses are switched off for now.
       { source: "/courses", destination: "/", permanent: false },
       { source: "/courses/:path*", destination: "/", permanent: false },
