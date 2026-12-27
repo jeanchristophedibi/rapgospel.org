@@ -63,7 +63,7 @@ function Answers() {
   );
 }
 
-/** Above the phone's tab bar and the player's round button, under the open player. */
+/** Phones: above the tab bar and the player's round button. Wider screens: between the home page's buttons and the open player. */
 function ConsentBanner() {
   const { locale, theme } = usePreferences();
   const c = locale === "fr" ? FR : EN;
@@ -72,7 +72,7 @@ function ConsentBanner() {
   return (
     <section
       aria-label={c.label}
-      className={`rg-consent [view-transition-name:rg-consent] fixed inset-x-3 bottom-[calc(var(--rg-tabbar-h,4rem)+var(--rg-player-offset-mobile,0rem)+env(safe-area-inset-bottom)+0.75rem)] z-30 rounded-2xl border p-4 shadow-xl shadow-black/40 md:inset-x-auto md:bottom-6 md:left-6 md:w-[24rem] ${theme === "dark" ? "border-white/15 bg-[#1d1d1d] text-white" : "border-stone-300 bg-white text-stone-950"}`}
+      className={`rg-consent [view-transition-name:rg-consent] fixed inset-x-3 bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+0.75rem)] z-30 -translate-y-[var(--rg-player-offset-mobile,0rem)] rounded-2xl border p-4 shadow-xl shadow-black/40 md:right-[26rem] md:bottom-6 md:left-auto md:w-72 md:translate-y-0 ${theme === "dark" ? "border-white/15 bg-[#1d1d1d] text-white" : "border-stone-300 bg-white text-stone-950"}`}
     >
       <p className="text-sm">{c.text} <Link href="/cookies" className="font-semibold underline underline-offset-4">{c.more}</Link></p>
       <Answers />
