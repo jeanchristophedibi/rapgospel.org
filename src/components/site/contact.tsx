@@ -1,0 +1,85 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import type { Locale } from "@/lib/preferences";
+import { Choix } from "./choix";
+import { SUJETS, fautes, type Fautes } from "./contact-regles";
+import { Bonhomme } from "./images";
+import { traducteur } from "./texte";
+
+/** La page des contacts. `ouvert` : l'envoi est branché sur le serveur. Sinon le formulaire n'est pas montré : on ne fait pas croire qu'un message est parti. */
+export function Contact({ ouvert, locale, sujet, apropos }: { ouvert: boolean; locale: Locale; sujet?: string; apropos?: string }) {
+  const t = traducteur(locale);
+  const [v, setV] = useState({ nom: "", mail: "", sujet: sujet && SUJETS.includes(sujet) ? sujet : SUJETS[0], message: apropos ? `${t("À propos de")} ${apropos} : ` : "", site: "" });
+  const [f, setF] = useState<Fautes>({});
+  const [etat, setEtat] = useState<"" | "envoi" | "fait">("");
+  const debut = useRef(0), formulaire = useRef<HTMLFormElement>(null), encore = useRef<HTMLButtonElement>(null);
+  useEffect(() => { debut.current = Date.now(); }, []);
+  useEffect(() => { if (etat === "fait") encore.current?.focus(); }, [etat]);
+  const champ = (k: "nom" | "mail" | "message") => ({
+    value: v[k],
+    onChange: (e: { target: { value: string } }) => setV((x) => ({ ...x, [k]: e.target.value })),
+    onBlur: () => setF((x) => ({ ...x, [k]: fautes(v.nom, v.mail, v.message)[k] })),
+    "aria-invalid": f[k] ? true : undefined,
+  });
+  async function envoie(e: React.FormEvent) {
+    e.preventDefault();
+    if (etat) return;
+    const g = fautes(v.nom, v.mail, v.message);
+    setF(g);
+    const premier = (["nom", "mail", "message"] as const).find((k) => g[k]);
+    if (premier) return void formulaire.current?.querySelector<HTMLElement>(`[name=${premier}]`)?.focus();
+    if (Date.now() - debut.current < 3000) return setF({ tout: "Un instant, puis réessaie." });
+    setEtat("envoi");
+    try {
+      const r = await fetch("/contact/envoyer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...v, attente: Date.now() - debut.current }) });
+      if (r.ok) return setEtat("fait");
+      setF({ tout: r.status === 429 ? "Tu as déjà envoyé trois messages. Réessaie plus tard." : r.status === 422 ? "Vérifie ce que tu as écrit, puis réessaie." : "Le message n'est pas parti. Réessaie dans un moment." });
+    } catch {
+      setF({ tout: "Le message n'est pas parti. Vérifie ta connexion, puis réessaie." });
+    }
+    setEtat("");
+  }
+  const mal = Boolean(f.nom || f.mail || f.message || f.tout);
+  return (
+    <section className={`band deux ct${etat === "fait" ? " envoye" : mal ? " erreur" : ""}`}>
+      <div>
+        {!ouvert ? (
+          <div>
+            <h2>{t("Le formulaire arrive")}</h2>
+            <p style={{ margin: "16px 0 24px", fontSize: 18 }}>{t("En attendant, écris-nous sur TikTok. On lit tous les messages.")}</p>
+            <a className="btn p" href="https://www.tiktok.com/@rapgospel.org">{t("Nous écrire sur TikTok")}</a>
+          </div>
+        ) : etat === "fait" ? (
+          <div role="status">
+            <h2>{t("Message envoyé")}</h2>
+            <p style={{ margin: "16px 0 24px", fontSize: 18 }}>{t("Merci. On te répond à l'adresse que tu as donnée.")}</p>
+            <button className="btn" type="button" ref={encore} onClick={() => { setV((x) => ({ ...x, message: "" })); setF({}); setEtat(""); debut.current = Date.now(); }}>{t("Nouveau message")}</button>
+          </div>
+        ) : (
+          <form className="form" ref={formulaire} noValidate onSubmit={envoie}>
+            <div className="f2">
+              <div><label htmlFor="c-nom">{t("Nom complet")}</label><input id="c-nom" name="nom" required maxLength={80} autoComplete="name" placeholder="Jean Dupont" aria-describedby="e-nom" {...champ("nom")} /><p className="err" id="e-nom" role="alert">{f.nom ? t(f.nom) : ""}</p></div>
+              <div><label htmlFor="c-mail">{t("Adresse e-mail")}</label><input id="c-mail" name="mail" required type="email" inputMode="email" maxLength={120} autoComplete="email" autoCapitalize="off" spellCheck={false} placeholder="toi@email.com" aria-describedby="e-mail" {...champ("mail")} /><p className="err" id="e-mail" role="alert">{f.mail ? t(f.mail) : ""}</p></div>
+            </div>
+            <div><label>{t("Sujet")}</label><Choix nom={t("Sujet")} options={SUJETS.map((s) => [s, t(s)])} valeur={v.sujet} change={(s) => setV((x) => ({ ...x, sujet: s }))} /></div>
+            <div>
+              <label htmlFor="c-msg">{t("Message")}</label>
+              <textarea id="c-msg" name="message" required rows={6} maxLength={2000} placeholder={t("Ton message…")} aria-describedby="e-msg c-cpt" {...champ("message")} />
+              <div className="sous"><p className="err" id="e-msg" role="alert">{f.message ? t(f.message) : ""}</p><span id="c-cpt">{v.message.length} / 2000</span></div>
+            </div>
+            <div className="pot" aria-hidden="true"><label htmlFor="c-site">{t("Ne remplis pas ce champ")}</label><input id="c-site" name="site" tabIndex={-1} autoComplete="off" value={v.site} onChange={(e) => setV((x) => ({ ...x, site: e.target.value }))} /></div>
+            <p className="doux" style={{ fontSize: 15 }}>{t("Tes informations servent seulement à te répondre.")} <Link href="/privacy">{t("Confidentialité")}</Link></p>
+            <div className="liens" style={{ alignItems: "center" }}><button className="btn p" type="submit" disabled={etat === "envoi"}>{t(etat === "envoi" ? "Envoi…" : "Envoyer")}</button><p className="err" role="alert">{f.tout ? t(f.tout) : ""}</p></div>
+          </form>
+        )}
+      </div>
+      <div>
+        <h2 style={{ fontSize: "clamp(22px,2.5vw,30px)", marginBottom: 18 }}>{t("Nous suivre")}</h2>
+        <ul className="mails"><li><a href="https://www.tiktok.com/@rapgospel.org"><span>TikTok</span><b>@rapgospel.org</b></a></li></ul>
+        <div className="cb" aria-hidden="true"><Bonhomme pose="montre" className="c1" /><Bonhomme pose="pouce" className="c2" /><Bonhomme pose="perdu" className="c3" /></div>
+      </div>
+    </section>
+  );
+}

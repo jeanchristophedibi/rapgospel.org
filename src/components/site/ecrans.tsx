@@ -38,3 +38,28 @@ export function EcranLien({ photo, nom }: { photo?: string; nom: string }) {
     </div>
   );
 }
+
+export function EcranCarte({ t }: { t: T }) {
+  return <div className="ec" aria-hidden="true"><div className="carte g">{t("Tes lignes préférées, sur une image.")}<span>{t("Titre et artiste")}<br />Rap Gospel</span></div></div>;
+}
+
+export function EcranReseau({ t }: { t: T }) {
+  return (
+    <div className="ec" aria-hidden="true" style={{ justifyContent: "space-between" }}>
+      <div className="bande"><b>{t("Pas de réseau")}</b><small>{t("Le son reprendra dès qu'il revient.")}</small></div>
+      <svg viewBox="0 0 300 60" fill="none" strokeWidth="4" strokeLinecap="round"><path d="M4 40C24 0 40 0 60 30S96 58 116 30 152 4 172 30 208 56 228 30 262 8 296 26" stroke="#5b6050" /><path d="M4 40C24 0 40 0 60 30S96 58 116 30" stroke="#a6f01e" /><circle cx="116" cy="30" r="7" fill="#a6f01e" /></svg>
+      <div style={{ display: "flex", justifyContent: "space-between" }}><small>1:24</small><small>2:51</small></div>
+    </div>
+  );
+}
+
+export function EcranStats({ t }: { t: T }) {
+  const pays: [string, number][] = [["Côte d'Ivoire", 92], ["France", 54], ["Cameroun", 31], ["Bénin", 18]];
+  return (
+    <div className="ec" aria-hidden="true" style={{ gap: 12 }}>
+      <b>{t("Écoutes par pays")}</b>
+      {pays.map(([p, w], i) => <div key={p}><small>{t(p)}</small><i style={{ display: "block", height: 12, marginTop: 4, borderRadius: 3, width: `${w}%`, background: i ? "#ecebdd" : "#a6f01e" }} /></div>)}
+      <small>{t("Chiffres d'exemple")}</small>
+    </div>
+  );
+}

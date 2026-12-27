@@ -1,6 +1,6 @@
 import type { Locale } from "@/lib/preferences";
 import { EN, RX } from "./en";
-import { EN_PLUS } from "./en-plus";
+import { EN_PLUS, RX_PLUS } from "./en-plus";
 
 /** Les textes sont écrits en français dans le code. En anglais, on cherche le texte exact, puis les modèles (nombres, noms). Sans traduction, le français reste. */
 export function traduit(locale: Locale, fr: string): string {
@@ -8,7 +8,7 @@ export function traduit(locale: Locale, fr: string): string {
   const cle = fr.replace(/\u00a0/g, " ").trim();
   const exact = EN_PLUS[cle] ?? EN[cle] ?? EN["@" + cle];
   if (exact !== undefined) return exact;
-  for (const [modele, vers] of RX) if (modele.test(cle)) return typeof vers === "string" ? cle.replace(modele, vers) : cle.replace(modele, vers as (...p: string[]) => string);
+  for (const [modele, vers] of [...RX, ...RX_PLUS]) if (modele.test(cle)) return typeof vers === "string" ? cle.replace(modele, vers) : cle.replace(modele, vers as (...p: string[]) => string);
   return fr;
 }
 
