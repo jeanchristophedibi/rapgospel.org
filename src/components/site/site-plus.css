@@ -5,3 +5,9 @@ html.mv .rg #fl { animation: monte .26s ease-out; }
 /* La question des cookies (components/system/google-tag.tsx) : en bas, là où elle ne couvre ni le menu ni le titre. Le nouveau site n'a ni barre du bas ni lecteur. */
 body:has(.rg) .rg-consent.rg-consent { inset-inline: .75rem; top: auto; bottom: calc(env(safe-area-inset-bottom) + .75rem); translate: none; }
 @media (min-width: 768px) { body:has(.rg) .rg-consent.rg-consent { inset-inline: auto 1.5rem; bottom: 1.5rem; width: 18rem; } }
+/* Pages légales : une colonne étroite, faite pour lire. */
+.rg .legale { display: grid; gap: 34px; max-width: 860px; }
+.rg .legale h2 { font-size: clamp(20px, 2.2vw, 26px); margin-bottom: 12px; }
+.rg .legale p, .rg .legale li { font-size: 16px; line-height: 1.7; color: var(--doux); }
+.rg .legale .intro { font-size: 18px; color: inherit; }
+.rg .legale ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }

@@ -28,3 +28,24 @@ La question des cookies passe en bas de l'écran sur le nouveau site (`site-plus
 Vérifié sur des données d'essai (29 titres, 3 artistes, 5 projets) à 1280 et 390 : pas de débordement, pas d'erreur de page, filtres des titres, thème sombre, anglais, bascule en direct.
 Pas vérifié : le vrai catalogue, les crédits (les données d'essai n'en ont pas, donc ni invités ni « Leurs invités »), Safari, un vrai téléphone.
 Restent dans `(ancien)` : extrait, carte et genre d'un titre, dossier de presse et « proposer un artiste ».
+
+## Lots 3, 4 et 5, faits le 27/12
+
+- Lot 3 : `/scene`, `/fonctionnalites`, `/verset` (lit `/verses` de l'API), `/app`, `/about`, `/espace-artiste`.
+- Lot 4 : `/t-shirts` (images dans `public/site/tee-*.jpg`) et `/contact`.
+- Lot 5 : confidentialité, conditions et cookies passent dans le nouveau site (`legale.tsx`, textes inchangés) ; `/search` renvoie vers `/tracks`, `/playlists` vers l'app ; le plan du site liste les nouvelles pages.
+
+### Le formulaire de contact
+
+Le formulaire n'apparaît que si la variable du serveur `RAPGOSPEL_CONTACT_URL` est posée. Sans elle, la page dit d'écrire sur TikTok et rien ne part.
+Avec elle, `contact/envoyer/route.ts` revérifie le message (même origine, champ caché, trois secondes, tailles, deux liens au plus, trois messages par heure et par adresse) puis le remet en JSON à cette adresse : `{nom, mail, sujet, message, origine}`.
+La limite par adresse vit dans la mémoire du processus : elle repart de zéro à chaque redémarrage et ne se partage pas entre plusieurs instances.
+
+### Ce qui reste dans `(ancien)`, avec l'ancien habillage
+
+Extrait, carte et genre d'un titre, dossier de presse, « proposer un artiste », articles, documentation de l'API, `/annonces/couper`, `/embed`, `/smart-link`, la page 500.
+« Proposer un artiste » pointe vers `/artists/recommend` : l'app n'a pas de page pour ça.
+
+### Pas vérifié
+
+Le vrai catalogue, les crédits et invités, Safari, un vrai téléphone, le fichier Android (lien repris de l'ancienne page), les adresses de l'app vers lesquelles on renvoie (`/titre/…`, `/sorties/…`, `/artistes`, `/verset`, `/inscription` existent dans le code de l'app ; pas ouvertes en vrai).

@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { chiffres, type Artiste, type Titre } from "./donnees";
 import { EcranCaler, EcranLien, EcranSuite } from "./ecrans";
-import { APP } from "./entete";
 import { Histoires } from "./histoires";
 import { Bonhomme, Photo } from "./images";
 import { Echo, Mots } from "./mots";
@@ -102,7 +101,7 @@ export function Accueil({ titres, artistes, t, locale }: { titres: Titre[]; arti
             <h3>{t("Publier")}</h3>
             <p>{t("Tes titres, tes paroles calées, tes invités, et l'histoire derrière chaque son.")}</p>
             <Link href="/espace-artiste">{t("Ouvrir mon espace")}</Link>
-            <a href={`${APP}/proposer`}>{t("Proposer un artiste")}</a>
+            <Link href="/artists/recommend">{t("Proposer un artiste")}</Link>
           </article>
           <article className="porte">
             <EcranLien photo={mur[0]?.photo} nom={mur[0]?.nom ?? "Rap Gospel"} />

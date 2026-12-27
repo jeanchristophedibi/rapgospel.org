@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalPage } from "@/components/legal/legal-page";
+import { Legale as LegalPage } from "@/components/site/legale";
 import { ConsentChoice } from "@/components/system/google-tag";
 
 export const metadata: Metadata = {

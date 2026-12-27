@@ -86,7 +86,7 @@ export function PageEspaceArtiste({ t }: { t: T }) {
       </section>
       <section className="band clair">
         <h2>{t("Commencer")}</h2>
-        <div className="liens" style={{ marginTop: 22 }}><a className="btn p" href={`${APP}/inscription`}>{t("Créer mon compte")}</a><a className="btn" href={`${APP}/proposer`}>{t("Proposer un artiste que j'aime")}</a></div>
+        <div className="liens" style={{ marginTop: 22 }}><a className="btn p" href={`${APP}/inscription`}>{t("Créer mon compte")}</a><Link className="btn" href="/artists/recommend">{t("Proposer un artiste que j'aime")}</Link></div>
       </section>
     </>
   );

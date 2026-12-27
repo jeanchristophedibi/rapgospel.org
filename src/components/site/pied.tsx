@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { APP } from "./entete";
 import { Reglages } from "./reglages";
 import type { T } from "./texte";
 
@@ -15,7 +14,7 @@ export function Pied({ t }: { t: T }) {
     <footer className="nuit">
       <div className="band pied">
         {col("Découvrir", [["/artists", "Artistes"], ["/tracks", "Titres"], ["/albums", "Albums et EP"], ["/scene", "La scène en chiffres"], ["/verset", "Verset du jour"]])}
-        {col("Artistes", [["/espace-artiste", "Espace artiste"], ["/fonctionnalites", "Fonctionnalités"], [`${APP}/proposer`, "Proposer un artiste"]])}
+        {col("Artistes", [["/espace-artiste", "Espace artiste"], ["/fonctionnalites", "Fonctionnalités"], ["/artists/recommend", "Proposer un artiste"]])}
         {col("Rap Gospel", [["/app", "L'app"], ["/about", "À propos"], ["/t-shirts", "T-shirts"], ["/contact", "Contacts"], ["https://www.tiktok.com/@rapgospel.org", "TikTok"]])}
         <div className="promo tk">
           <div className="g">{t("Pour écouter, c'est dans l'app")}</div>
