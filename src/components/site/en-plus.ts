@@ -1,9 +1,8 @@
-/** Textes ajoutés depuis la maquette. Clé : le français exact. */
+/** Suite du dictionnaire. Clé : le français exact. */
 export const EN_PLUS: Record<string, string> = {
   "Page introuvable": "Page not found",
   "Cette adresse ne mène nulle part. Le titre ou l'artiste a peut-être changé de nom.": "This address leads nowhere. The song or the artist may have been renamed.",
   "Retour à l'accueil": "Back to the home page",
-  "Passer le site en anglais": "Switch the site to English",
   "Passer le site en français": "Switch the site to French",
   "Thème clair": "Light theme",
   "Thème sombre": "Dark theme",
@@ -32,10 +31,15 @@ export const EN_PLUS: Record<string, string> = {
   "porté, vu de face": "worn, seen from the front",
   "porté, vu de dos": "worn, seen from the back",
   "Sur TikTok :": "On TikTok:",
+  "Tous ses titres": "All songs",
+  "Tous leurs titres": "All songs",
+  "Pas encore d'album ni d'EP : tous ses titres sont sortis seuls.": "No album or EP yet: every song came out as a single.",
+  "Pas encore d'album ni d'EP : tous leurs titres sont sortis seuls.": "No album or EP yet: every song came out as a single.",
 };
 
 /** Modèles ajoutés (nombres), essayés après ceux de la maquette. */
 export const RX_PLUS: [RegExp, string][] = [
+  [/^(\d+) titres sont chantés à plusieurs\.$/, "$1 songs feature a guest."],
   [/^1 titre$/, "1 song"],
   [/^(\d+) titres$/, "$1 songs"],
   [/^1 titre, (.+)$/, "1 song, $1"],

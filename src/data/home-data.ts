@@ -16,17 +16,6 @@ export type UserRef = {
   avatar_url: Cover;
 };
 
-export type Post = {
-  id: EntityId;
-  slug: string;
-  title: string;
-  excerpt: string;
-  created_at: string;
-  cover_url: Cover;
-  category?: { name: string };
-  author: UserRef;
-};
-
 export type Event = {
   id: EntityId;
   slug: string;
@@ -96,4 +85,3 @@ export type Track = {
   duration?: number | null;
   release_title?: string;
 };
-

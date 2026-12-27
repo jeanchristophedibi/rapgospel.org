@@ -8,7 +8,7 @@ export function normalizeTrackPlaybackMode(value: unknown): TrackPlaybackMode {
   return value === "redirect" ? "redirect" : "stream";
 }
 
-export function mapExternalTrackLink(value: unknown): ExternalTrackLink | null {
+function mapExternalTrackLink(value: unknown): ExternalTrackLink | null {
   const item = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
   const url = typeof item.url === "string" ? item.url.trim() : "";
 
@@ -54,7 +54,7 @@ function hasValidExternalUrl(url: string) {
   return candidate?.protocol === "https:" || candidate?.protocol === "http:";
 }
 
-export function getTrackPrimaryExternalLink(track: Pick<Track, "source" | "redirect_url" | "external_links"> | null | undefined) {
+function getTrackPrimaryExternalLink(track: Pick<Track, "source" | "redirect_url" | "external_links"> | null | undefined) {
   if (!track || !isExternalTrack(track)) {
     return null;
   }
@@ -85,7 +85,7 @@ export function getTrackPrimaryExternalLink(track: Pick<Track, "source" | "redir
   } satisfies ExternalTrackLink;
 }
 
-export function getTrackRedirectUrl(track: Pick<Track, "source" | "redirect_url" | "external_links"> | null | undefined) {
+function getTrackRedirectUrl(track: Pick<Track, "source" | "redirect_url" | "external_links"> | null | undefined) {
   return getTrackPrimaryExternalLink(track)?.url ?? null;
 }
 
@@ -240,14 +240,6 @@ export function getTrackSourceLabel(track: Pick<Track, "source"> & Partial<Pick<
   }
 
   return "Rap Gospel";
-}
-
-export function getTrackActionLabel(track: Pick<Track, "source"> & Partial<Pick<Track, "redirect_url" | "external_links">>, locale: string) {
-  if (track.source === "external") {
-    return getTrackRedirectCtaLabel({ source: track.source, redirect_url: track.redirect_url ?? "", external_links: track.external_links ?? [] }, locale);
-  }
-
-  return locale === "fr" ? "Lire" : "Play";
 }
 
 export function getTrackRedirectCtaLabel(track: Pick<Track, "source" | "redirect_url" | "external_links">, locale: string) {

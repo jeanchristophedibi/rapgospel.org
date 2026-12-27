@@ -2,7 +2,7 @@
 export const AUTH_COOKIE_NAME = "rg_auth";
 export const BACKEND_AUTH_COOKIE_NAME = "rg_api_token";
 
-export type ArtistProfile = {
+type ArtistProfile = {
   status: string;
   is_artist: boolean;
   is_beatmaker: boolean;
@@ -37,7 +37,7 @@ type RawSessionUser = {
   artist_profile?: RawArtistProfile;
 };
 
-export function normalizeArtistProfile(profile: RawArtistProfile): ArtistProfile | null {
+function normalizeArtistProfile(profile: RawArtistProfile): ArtistProfile | null {
   if (!profile || typeof profile !== "object") {
     return null;
   }
@@ -65,4 +65,3 @@ export function normalizeSessionUser(user: RawSessionUser): SessionUser {
     artist_profile: normalizeArtistProfile(user.artist_profile),
   };
 }
-

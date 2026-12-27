@@ -19,12 +19,6 @@ type RecommendationFormState = {
   consent: boolean;
 };
 
-type RecommendationSuccess = {
-  id: number;
-  status: string;
-  created_at: string;
-};
-
 const INITIAL_FORM: RecommendationFormState = {
   recommenderName: "",
   recommenderEmail: "",
@@ -54,7 +48,6 @@ export function ArtistRecommendationForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof RecommendationFormState, string>>>({});
-  const [successPayload, setSuccessPayload] = useState<RecommendationSuccess | null>(null);
 
   const copy = locale === "fr"
     ? {
@@ -161,7 +154,6 @@ export function ArtistRecommendationForm() {
       const payload = (await response.json().catch(() => null)) as
         | {
             message?: string;
-            recommendation?: RecommendationSuccess;
             errors?: Record<string, string[]>;
           }
         | null;
@@ -198,7 +190,6 @@ export function ArtistRecommendationForm() {
         return;
       }
 
-      setSuccessPayload(payload?.recommendation ?? null);
       setSubmitted(true);
     } catch {
       setSubmitError(copy.genericError);
@@ -239,7 +230,7 @@ export function ArtistRecommendationForm() {
                   <h2 className="disp" style={{ fontSize: "clamp(32px, 5vw, 56px)" }}>{copy.success}</h2>
                   <p style={{ marginTop: 16, color: "var(--mute)" }}>{copy.successBody}</p>
                   <div className="cta">
-                    <button type="button" className="pill pill-lime" onClick={() => { setSubmitted(false); setForm(INITIAL_FORM); setSuccessPayload(null); }}>{copy.reset}</button>
+                    <button type="button" className="pill pill-lime" onClick={() => { setSubmitted(false); setForm(INITIAL_FORM); }}>{copy.reset}</button>
                     <Link href="/artists" className="pill pill-out">{copy.browse}</Link>
                   </div>
                 </div>

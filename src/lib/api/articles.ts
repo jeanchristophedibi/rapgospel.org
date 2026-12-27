@@ -3,9 +3,9 @@ import { getApiBaseUrl, listenerFetch, resolveListenerErrorMessage } from "@/lib
 const DEFAULT_COVER = "/images/default-sq1.jpg";
 const PUBLIC_API_BASE_URL = process.env.NEXT_PUBLIC_RAPGOSPEL_API_URL?.replace(/\/+$/, "") ?? "";
 
-export type ArticleCategory = { name: string };
+type ArticleCategory = { name: string };
 
-export type ArticleAuthor = {
+type ArticleAuthor = {
   username: string;
   avatar_url: { small: string; medium: string; large: string };
 };

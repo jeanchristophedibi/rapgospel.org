@@ -7,11 +7,7 @@ function getApiBaseUrl() {
   return process.env.NEXT_PUBLIC_RAPGOSPEL_API_URL?.replace(/\/+$/, "") ?? null;
 }
 
-function getAuthHeaders() {
-  return { Accept: "application/json" };
-}
-
-export type PlayerBootstrap = {
+type PlayerBootstrap = {
   source: "playlist" | "tracks";
   playlist: PlaylistListItem | null;
   tracks: TrackListItem[];
@@ -43,72 +39,6 @@ export async function fetchPlayerBootstrap() {
     tracks: Array.isArray(record.tracks) ? record.tracks.map(mapTrackListItem) as TrackListItem[] : [],
     current_track: record.current_track ? mapTrackListItem(record.current_track) : null,
   } satisfies PlayerBootstrap;
-}
-
-export async function toggleArtistFollow(username: string, follow: boolean) {
-  const apiBaseUrl = getApiBaseUrl();
-  if (!apiBaseUrl) {
-    throw new Error("Missing NEXT_PUBLIC_RAPGOSPEL_API_URL configuration.");
-  }
-
-  const response = await authedFetch(`${apiBaseUrl}/artists/${username}/follow`, {
-    method: follow ? "POST" : "DELETE",
-    headers: getAuthHeaders(),
-  });
-  const payload = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(resolveListenerErrorMessage(response.status, payload, `Unable to update follow (${response.status}).`));
-  }
-
-  return {
-    following: Boolean((payload as Record<string, unknown>).following),
-    followers_count: Number((payload as Record<string, unknown>).followers_count ?? 0),
-  };
-}
-
-export async function toggleTrackSave(slug: string, save: boolean) {
-  const apiBaseUrl = getApiBaseUrl();
-  if (!apiBaseUrl) {
-    throw new Error("Missing NEXT_PUBLIC_RAPGOSPEL_API_URL configuration.");
-  }
-
-  const response = await authedFetch(`${apiBaseUrl}/tracks/${slug}/save`, {
-    method: save ? "POST" : "DELETE",
-    headers: getAuthHeaders(),
-  });
-  const payload = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(resolveListenerErrorMessage(response.status, payload, `Unable to update save (${response.status}).`));
-  }
-
-  return {
-    saved: Boolean((payload as Record<string, unknown>).saved),
-    saves_count: Number((payload as Record<string, unknown>).saves_count ?? 0),
-  };
-}
-
-export async function togglePlaylistSave(slug: string, save: boolean) {
-  const apiBaseUrl = getApiBaseUrl();
-  if (!apiBaseUrl) {
-    throw new Error("Missing NEXT_PUBLIC_RAPGOSPEL_API_URL configuration.");
-  }
-
-  const response = await authedFetch(`${apiBaseUrl}/playlists/${slug}/save`, {
-    method: save ? "POST" : "DELETE",
-    headers: getAuthHeaders(),
-  });
-  const payload = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(resolveListenerErrorMessage(response.status, payload, `Unable to update playlist save (${response.status}).`));
-  }
-
-  return {
-    saved: Boolean((payload as Record<string, unknown>).saved),
-    saves_count: Number((payload as Record<string, unknown>).saves_count ?? 0),
-  };
 }
 
 export async function sendTrackListen(slug: string, source: string) {

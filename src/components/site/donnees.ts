@@ -12,12 +12,12 @@ const image = (v: unknown) => {
   return texte(o.medium) || texte(o.large) || texte(o.small);
 };
 
-export function versArtiste(v: unknown): Artiste {
+function versArtiste(v: unknown): Artiste {
   const a = (v && typeof v === "object" ? v : {}) as Json;
   return { id: texte(a.username), nom: texte(a.full_name) || texte(a.username), ville: texte(a.city), pays: texte(a.country), photo: image(a.avatar_url), bio: texte(a.bio), titres: Number(a.tracks_count) || 0 };
 }
 
-export function versTitre(v: unknown): Titre {
+function versTitre(v: unknown): Titre {
   const t = (v && typeof v === "object" ? v : {}) as Json;
   const a = versArtiste(t.user);
   const liens = Array.isArray(t.external_links) ? (t.external_links as Json[]) : [];
@@ -81,7 +81,7 @@ export function chiffres(titres: Titre[], artistes: Artiste[]) {
 }
 
 export type Sortie = { slug: string; titre: string; genre: string; date: string; artiste: string; nom: string; photo: string; nombre: number };
-export function versSortie(v: unknown): Sortie {
+function versSortie(v: unknown): Sortie {
   const s = (v && typeof v === "object" ? v : {}) as Json;
   const a = versArtiste(s.user);
   return { slug: texte(s.slug), titre: texte(s.title), genre: texte(s.kind) || "album", date: texte(s.release_date) || texte(s.created_at).slice(0, 10), artiste: a.id, nom: a.nom, photo: a.photo, nombre: Number(s.tracks_count) || 0 };

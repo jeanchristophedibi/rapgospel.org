@@ -41,8 +41,6 @@ function resolveMediaUrl(value: unknown) {
   }
 }
 
-export type ArtistFilter = "all" | "rising" | "established";
-
 export type ArtistListItem = Artist & {
   city: string;
   country: string;
@@ -50,7 +48,7 @@ export type ArtistListItem = Artist & {
   bio: string;
 };
 
-export type ArtistPlatformLink = {
+type ArtistPlatformLink = {
   platform: string;
   label: string;
   url: string;
@@ -70,9 +68,9 @@ export type ArtistDetailItem = ArtistListItem & {
 };
 
 /** Someone of the group. */
-export type ArtistMember = { name: string; role: string };
+type ArtistMember = { name: string; role: string };
 
-export type ArtistSmartLink = { title: string; url: string; cover_url: string; upcoming: boolean };
+type ArtistSmartLink = { title: string; url: string; cover_url: string; upcoming: boolean };
 
 /** A published smart link of the artist. Only web addresses are kept: the value becomes a link. */
 function mapSmartLink(value: unknown): ArtistSmartLink | null {
@@ -209,10 +207,6 @@ function mapPlatformLink(value: unknown): ArtistPlatformLink | null {
     url,
     is_featured: Boolean(item.is_featured),
   };
-}
-
-export function getPublicArtistsApiBaseUrl() {
-  return PUBLIC_API_BASE_URL || null;
 }
 
 export function mapArtistListItem(value: unknown): ArtistListItem {
