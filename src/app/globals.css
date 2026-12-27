@@ -118,6 +118,22 @@ body {
 
 /* Room at the end of the page: the cookie question (components/system/google-tag.tsx) never hides the last links. */
 body:has(.rg-consent)::after { content: ""; display: block; height: 11rem; }
+/* Phones: above the tab bar and the player's round button. Wider screens: left of the open player. */
+.rg-consent {
+  inset-inline: 0.75rem;
+  bottom: calc(var(--rg-tabbar-h, 4rem) + env(safe-area-inset-bottom) + 0.75rem);
+  translate: 0 calc(-1 * var(--rg-player-offset-mobile, 0rem));
+}
+@media (min-width: 768px) {
+  .rg-consent { inset-inline: auto 26rem; bottom: 1.5rem; width: 18rem; translate: none; }
+}
+/* Home page: its first buttons stay free. Short phones: over the title. Around 1024: left of the player's round button only. */
+@media (max-width: 767px) and (max-height: 799px) {
+  .rg-consent-home { top: calc(4.5rem + env(safe-area-inset-top)); bottom: auto; translate: none; }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .rg-consent-home { right: 6.5rem; }
+}
 
 .rg-range {
   -webkit-appearance: none;

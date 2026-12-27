@@ -19,7 +19,7 @@ gtag('js', new Date());`;
 
 const FR = {
   label: "Cookies de Google",
-  text: "Acceptes-tu les cookies de Google Ads ? Google utilise alors les données de ta visite pour nous dire si nos publicités marchent.",
+  text: "Google Ads peut-il poser des cookies et utiliser les données de ta visite pour mesurer nos pubs ?",
   more: "En savoir plus",
   refuse: "Refuser",
   accept: "Accepter",
@@ -27,7 +27,7 @@ const FR = {
 };
 const EN: typeof FR = {
   label: "Google cookies",
-  text: "Do you accept Google Ads cookies? Google then uses the data of your visit to tell us whether our ads work.",
+  text: "May Google Ads set cookies and use the data of your visit to measure our ads?",
   more: "Learn more",
   refuse: "Refuse",
   accept: "Accept",
@@ -63,16 +63,17 @@ function Answers() {
   );
 }
 
-/** Phones: above the tab bar and the player's round button. Wider screens: between the home page's buttons and the open player. */
+/** Its place on each screen size is in globals.css (.rg-consent, .rg-consent-home). */
 function ConsentBanner() {
   const { locale, theme } = usePreferences();
   const c = locale === "fr" ? FR : EN;
+  const home = usePathname() === "/";
   if (useConsent() !== "none") return null;
 
   return (
     <section
       aria-label={c.label}
-      className={`rg-consent [view-transition-name:rg-consent] fixed inset-x-3 bottom-[calc(var(--rg-tabbar-h,4rem)+env(safe-area-inset-bottom)+0.75rem)] z-30 -translate-y-[var(--rg-player-offset-mobile,0rem)] rounded-2xl border p-4 shadow-xl shadow-black/40 md:right-[26rem] md:bottom-6 md:left-auto md:w-72 md:translate-y-0 ${theme === "dark" ? "border-white/15 bg-[#1d1d1d] text-white" : "border-stone-300 bg-white text-stone-950"}`}
+      className={`rg-consent ${home ? "rg-consent-home" : ""} [view-transition-name:rg-consent] fixed z-30 rounded-2xl border p-3 shadow-xl shadow-black/40 md:p-4 ${theme === "dark" ? "border-white/15 bg-[#1d1d1d] text-white" : "border-stone-300 bg-white text-stone-950"}`}
     >
       <p className="text-sm">{c.text} <Link href="/cookies" className="font-semibold underline underline-offset-4">{c.more}</Link></p>
       <Answers />
