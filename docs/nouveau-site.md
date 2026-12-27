@@ -60,3 +60,7 @@ En attendant, `donnees.ts` lit chaque titre (huit à la fois, 800 au plus) et ga
 
 Fonctions, types, textes anglais, styles et animations que plus rien n'appelle, et les deux scripts qui fabriquaient les styles et le dictionnaire depuis la maquette. Comparé avant et après : 26 pages, à 1280 (clair, français) et 390 (sombre, anglais).
 Gardés exprès : `public/sw.js` (chargé par son adresse), `scripts/perf` (décrits dans `docs/performance.md`), les tests, `docs/maquette`.
+
+## Le menu du téléphone
+
+Sous 1001 px, les liens de l'en-tête laissent la place à un bouton qui ouvre un menu plein écran (`<dialog>` dans `entete.tsx`, styles dans `site-plus.css`) : les cinq pages principales en grand, six autres dessous, puis « Ouvrir l'app », la langue et le thème. Sous 351 px, « Ouvrir l'app » n'est plus que dans le menu.

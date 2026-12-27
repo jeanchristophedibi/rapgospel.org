@@ -14,6 +14,8 @@ export const EN_PLUS: Record<string, string> = {
   "Télécharger pour Android": "Download for Android",
   "La page des contacts": "The contact page",
   "Modèle": "Model",
+  "Ouvrir le menu": "Open the menu",
+  "Fermer le menu": "Close the menu",
   "Dernière mise à jour": "Last updated",
   "Sur": "On",
   "Ne remplis pas ce champ": "Leave this field empty",
