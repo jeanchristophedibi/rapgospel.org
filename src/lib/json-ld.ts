@@ -7,6 +7,8 @@ export const jsonLdText = (data: object) => JSON.stringify(data).replace(/</g, "
 
 export const hasEmail = (text: string) => /\S@\S+\.\S/.test(text);
 
+const GENRE = "Rap gospel";
+
 /** The full address of a picture; none for the site's default one, which says nothing of the work. */
 const picture = (site: string, url: string) => (URL.canParse(url, site) && !url.includes("/default-sq1.") ? new URL(url, site).toString() : undefined);
 
@@ -30,6 +32,7 @@ export function trackJsonLd(site: string, track: Recording, releaseDate: unknown
     "@context": "https://schema.org",
     "@type": "MusicRecording",
     name: track.title,
+    genre: GENRE,
     url: pageOf(site, "tracks", track.slug),
     image: picture(site, track.cover_url.large),
     duration: duration(track.duration),
@@ -39,12 +42,14 @@ export function trackJsonLd(site: string, track: Recording, releaseDate: unknown
   };
 }
 
-export function artistJsonLd(site: string, artist: { username: string; full_name?: string; avatar_url: { large: string }; platform_links: { url: string }[] }) {
+export function artistJsonLd(site: string, artist: { username: string; full_name?: string; bio: string; avatar_url: { large: string }; platform_links: { url: string }[] }) {
   const links = artist.platform_links.map((link) => link.url).filter((url) => /^https?:\/\//.test(url));
   return {
     "@context": "https://schema.org",
     "@type": "MusicGroup",
     name: artist.full_name && !hasEmail(artist.full_name) ? artist.full_name : artist.username,
+    genre: GENRE,
+    description: artist.bio && !hasEmail(artist.bio) ? artist.bio.slice(0, 200) : undefined,
     url: pageOf(site, "artists", artist.username),
     image: picture(site, artist.avatar_url.large),
     sameAs: links.length ? links : undefined,
