@@ -25,6 +25,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   ];
   return (
     <div className="rg">
+      {/* Avant le premier affichage : sinon la page se montre, disparaît, puis revient en s'animant. Voir mouvement.tsx. */}
+      <script dangerouslySetInnerHTML={{ __html: `matchMedia("(prefers-reduced-motion:reduce)").matches||document.documentElement.classList.add("mv")` }} />
       <Entete liens={liens} suite={suite} textes={{ ouvrir: t("Ouvrir l'app"), menu: t("Ouvrir le menu"), fermer: t("Fermer le menu") }} />
       <main id="vue" tabIndex={-1} style={{ outline: 0 }}>{children}</main>
       <Pied t={t} />

@@ -49,3 +49,4 @@ body:has(.rg) .rg-consent.rg-consent { inset-inline: .75rem; top: auto; bottom: 
 }
 /* Très petit écran : « Ouvrir l'app » reste dans le menu, le logo garde sa place. */
 @media (max-width: 350px) { .rg header.h > .btn { display: none; } .rg header.h > .bm { margin-left: auto; } }
+html.dark .rg .perso { --fond: #15170f; }

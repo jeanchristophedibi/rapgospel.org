@@ -62,3 +62,9 @@ Gardés exprès : `public/sw.js` (chargé par son adresse), `scripts/perf` (déc
 ## Le menu du téléphone
 
 Sous 1001 px, les liens de l'en-tête laissent la place à un bouton qui ouvre un menu plein écran (`<dialog>` dans `entete.tsx`, styles dans `site-plus.css`) : les cinq pages principales en grand, six autres dessous, puis « Ouvrir l'app », la langue et le thème. Sous 351 px, « Ouvrir l'app » n'est plus que dans le menu.
+
+## Le chargement et la scène de l'accueil (vidéo d'iPhone du 27/12)
+
+- La classe `mv` est posée par une ligne de script dans `(site)/layout.tsx`, avant le premier affichage. Avant, elle arrivait avec le code : la page se montrait, disparaissait, puis revenait en s'animant. À la première visite, ce qui est déjà à l'écran n'est plus caché puis rejoué.
+- Après les chiffres, « Ton rap gospel, tu l'écoutes où ? » monte par-dessus la scène restée en place. Avant, un disque effaçait tout et laissait un écran vide.
+- `faits.tsx` : sans invité crédité, le nombre d'albums et EP remplace « 0 titres avec un invité ».

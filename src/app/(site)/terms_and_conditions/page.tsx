@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import { langue } from "@/components/site/langue";
 import { Legale as LegalPage } from "@/components/site/legale";
 
-export const metadata: Metadata = {
-  title: "Conditions d’utilisation",
-  description: "Les règles d’utilisation de rapgospel.org, pour les auditeurs et les artistes.",
-  alternates: { canonical: "/terms_and_conditions" },
-};
+// L'onglet suit la langue du visiteur.
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await langue();
+  return {
+    title: locale === "en" ? textes.en.title : "Conditions d’utilisation",
+    description: "Les règles d’utilisation de rapgospel.org, pour les auditeurs et les artistes.",
+    alternates: { canonical: "/terms_and_conditions" },
+  };
+}
 
 export const dynamic = "force-dynamic";
 

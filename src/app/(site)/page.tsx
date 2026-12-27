@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Accueil } from "@/components/site/accueil";
-import { tousLesArtistes, tousLesTitres } from "@/components/site/donnees";
+import { tousLesArtistes, tousLesTitres, toutesLesSorties } from "@/components/site/donnees";
 import { langue } from "@/components/site/langue";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -17,11 +17,11 @@ const DONNEES = JSON.stringify({
 });
 
 export default async function Page() {
-  const [{ t, locale }, titres, artistes] = await Promise.all([langue(), tousLesTitres(), tousLesArtistes()]);
+  const [{ t, locale }, titres, artistes, sorties] = await Promise.all([langue(), tousLesTitres(), tousLesArtistes(), toutesLesSorties()]);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: DONNEES }} />
-      <Accueil titres={titres} artistes={artistes} t={t} locale={locale} />
+      <Accueil titres={titres} artistes={artistes} projets={sorties.filter((s) => s.genre !== "single").length} t={t} locale={locale} />
     </>
   );
 }
