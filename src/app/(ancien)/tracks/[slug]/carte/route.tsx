@@ -54,7 +54,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const side = wide ? 470 : format === "story" ? 860 : 560;
   const base = wide ? 84 : format === "story" ? 128 : 104;
   const art = picture
-    ? <img src={picture} width={side} height={side} style={{ borderRadius: 28, objectFit: "cover" }} alt="" />
+    ? <img src={picture} width={side} height={side} style={{ borderRadius: 8, objectFit: "cover" }} alt="" />
     : null; // no usable cover: the title alone carries the card, bigger
   const room = wide ? (picture ? width - 2 * 64 - side - 56 : 620) : width - 140; // beside the cover, or the card without its margins
   const size = fitTitle(title, picture ? base : base * 1.35, room, 3);
