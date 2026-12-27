@@ -1,4 +1,5 @@
 import { LegalPage } from "@/components/legal/legal-page";
+import { ConsentChoice } from "@/components/system/google-tag";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,17 @@ const sections = [
       "You can control or delete cookies through your browser settings. Disabling essential cookies may prevent parts of the platform from working correctly. For analytics and preference cookies, you can opt out at any time from your account settings.",
   },
   {
+    heading: "Google Ads Cookies",
+    content: [
+      "We use Google Ads to measure whether our ads work: visits to the site, and what people do after coming from one of our ads.",
+      "Google Ads cookies are refused until you accept them. If you accept, Google may store cookies on this site whose names start with _gcl_ (such as _gcl_au and _gcl_aw), kept for up to 90 days, and use its own cookies on its own sites.",
+      "If you refuse, or do not answer, Google still receives a signal without cookies when you open the site: the address of the page (with the identifier of the ad click, if you came from an ad), your browser type, the time, and the fact that cookies are refused.",
+      "Whatever you answer, this tag is set to refuse the use of your personal data for advertising, and personalised advertising.",
+      "Your answer is kept on this device only. You can change it here at any time: refusing also deletes the _gcl_ cookies of this site.",
+    ],
+    action: <ConsentChoice />,
+  },
+  {
     heading: "Third-Party Cookies",
     content:
       "Some features — such as embedded players or payment flows — may use cookies set by third-party services. We do not control these cookies and recommend reading the privacy policies of those services.",
@@ -38,7 +50,7 @@ export default function Page() {
   return (
     <LegalPage
       title="Cookie Policy"
-      lastUpdated="March 1, 2026"
+      lastUpdated="December 27, 2026"
       intro="This page explains how rapgospel.org uses cookies and similar technologies, and the choices you have over how they are used."
       sections={sections}
     />

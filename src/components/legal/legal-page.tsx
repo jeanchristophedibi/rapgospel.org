@@ -1,11 +1,12 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { NavbarSection } from "@/components/sections/navbar-section";
 import { FooterSection } from "@/components/sections/footer-section";
 import { usePreferences } from "@/components/ui/preferences-provider";
 
-type Section = { heading: string; content: string | string[] };
+type Section = { heading: string; content: string | string[]; /** Shown under the text. */ action?: ReactNode };
 
 type Props = {
   title: string;
@@ -71,6 +72,7 @@ export function LegalPage({ title, lastUpdated, intro, sections }: Props) {
                 ) : (
                   <p className={`mt-3 text-sm leading-7 ${muted}`}>{section.content}</p>
                 )}
+                {section.action}
               </div>
             ))}
           </div>

@@ -46,7 +46,7 @@ const sections = [
   {
     heading: "6. Cookies",
     content:
-      "We use cookies and similar tracking technologies to maintain sessions, remember preferences, and analyse platform usage. For full details, please read our Cookie Policy. We also use Google Ads to measure visits to the site and the results of our ads: Google receives the address of the pages where its tag loads and, when you come from one of our ads, the identifier of that click, and it may use cookies to do so. We have set this tag to refuse personalised advertising.",
+      "We use cookies and similar tracking technologies to maintain sessions, remember preferences, and analyse platform usage. For full details, please read our Cookie Policy. We also use Google Ads to measure visits to the site and the results of our ads: Google receives the address of the pages where its tag loads and, when you come from one of our ads, the identifier of that click. It uses cookies for this only if you accept them, and you can change your answer on the Cookie Policy page; without them, it still receives that signal. We have set this tag to refuse personalised advertising.",
   },
   {
     heading: "7. Security",

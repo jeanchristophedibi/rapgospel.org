@@ -116,6 +116,9 @@ body {
   }
 }
 
+/* Room at the end of the page: the cookie question (components/system/google-tag.tsx) never hides the last links. */
+body:has(.rg-consent)::after { content: ""; display: block; height: 11rem; }
+
 .rg-range {
   -webkit-appearance: none;
   appearance: none;
@@ -851,9 +854,9 @@ a:active {
 @keyframes rg-page-out { to { opacity: 0; transform: translateY(var(--rg-shift)); } }
 @keyframes rg-page-in { from { opacity: 0; transform: translateY(var(--rg-shift)); } }
 /* The bars and the player stay still and above the pages. */
-::view-transition-group(rg-nav), ::view-transition-group(rg-tabs), ::view-transition-group(rg-queue), ::view-transition-group(rg-player), ::view-transition-group(rg-puck) { animation: none; z-index: 2; }
-::view-transition-old(rg-nav), ::view-transition-old(rg-tabs), ::view-transition-old(rg-queue), ::view-transition-old(rg-player), ::view-transition-old(rg-puck) { display: none; }
-::view-transition-new(rg-nav), ::view-transition-new(rg-tabs), ::view-transition-new(rg-queue), ::view-transition-new(rg-player), ::view-transition-new(rg-puck) { animation: none; }
+::view-transition-group(rg-nav), ::view-transition-group(rg-tabs), ::view-transition-group(rg-queue), ::view-transition-group(rg-player), ::view-transition-group(rg-puck), ::view-transition-group(rg-consent) { animation: none; z-index: 2; }
+::view-transition-old(rg-nav), ::view-transition-old(rg-tabs), ::view-transition-old(rg-queue), ::view-transition-old(rg-player), ::view-transition-old(rg-puck), ::view-transition-old(rg-consent) { display: none; }
+::view-transition-new(rg-nav), ::view-transition-new(rg-tabs), ::view-transition-new(rg-queue), ::view-transition-new(rg-player), ::view-transition-new(rg-puck), ::view-transition-new(rg-consent) { animation: none; }
 ::view-transition-group(rg-loader) { z-index: 3; }
 /* Above the new page, which is painted last and would cover it. */
 ::view-transition-group(.rg-morph) { z-index: 1; animation-duration: 450ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
