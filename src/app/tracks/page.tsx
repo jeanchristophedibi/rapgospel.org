@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { TracksPage } from "@/components/tracks/tracks-page";
 import { getPublicJson, listOf } from "@/lib/catalog";
 import { mapPlaylistListItem } from "@/lib/api/playlists";
 import { mapTrackListItem, normalizeTrackTag, trackTagQuery } from "@/lib/api/tracks";
+
+export const metadata: Metadata = {
+  title: "Titres de rap gospel",
+  description: "Écoute les titres de rap gospel et de rap chrétien : les nouveautés, les plus populaires, et chaque style, du gospel trap au worship rap.",
+  alternates: { canonical: "/tracks" },
+};
 
 export default async function Page({
   searchParams,

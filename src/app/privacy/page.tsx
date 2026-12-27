@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/legal-page";
+
+export const metadata: Metadata = {
+  title: "Confidentialité",
+  description: "Les données que Rap Gospel recueille, ce que nous en faisons et tes droits.",
+  alternates: { canonical: "/privacy" },
+};
 
 export const dynamic = "force-dynamic";
 

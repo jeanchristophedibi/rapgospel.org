@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/legal-page";
+
+export const metadata: Metadata = {
+  title: "Conditions d’utilisation",
+  description: "Les règles d’utilisation de rapgospel.org, pour les auditeurs et les artistes.",
+  alternates: { canonical: "/terms_and_conditions" },
+};
 
 export const dynamic = "force-dynamic";
 

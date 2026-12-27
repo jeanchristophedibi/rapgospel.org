@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/legal-page";
 import { ConsentChoice } from "@/components/system/google-tag";
+
+export const metadata: Metadata = {
+  title: "Cookies",
+  description: "Les cookies utilisés sur rapgospel.org, ceux de Google Ads, et comment changer ton choix.",
+  alternates: { canonical: "/cookies" },
+};
 
 export const dynamic = "force-dynamic";
 

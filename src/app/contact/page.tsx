@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import { ContactPage } from "@/components/contact/contact-page";
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description: "Une question, un partenariat, besoin d’aide en tant qu’artiste ? Écris à l’équipe de Rap Gospel.",
+  alternates: { canonical: "/contact" },
+};
 
 export const dynamic = "force-dynamic";
 
