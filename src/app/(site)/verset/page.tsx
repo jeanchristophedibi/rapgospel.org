@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { APP } from "@/components/site/entete";
+import { WEB_APP as APP } from "@/lib/site";
 import { langue } from "@/components/site/langue";
 import { jour } from "@/components/site/texte";
 import { Verset } from "@/components/site/verset";

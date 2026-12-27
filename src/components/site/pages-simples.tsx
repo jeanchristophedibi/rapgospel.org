@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Titre } from "./donnees";
 import { EcranCarte, EcranReseau, EcranSuite } from "./ecrans";
-import { APP } from "./entete";
+import { WEB_APP as APP } from "@/lib/site";
 import { Grille, Vitrine } from "./grille";
 import { Tete } from "./tete";
 import type { T } from "./texte";

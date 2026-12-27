@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { Locale } from "@/lib/preferences";
 import type { Artiste, Lien, Sortie, Titre } from "./donnees";
-import { APP } from "./entete";
+import { WEB_APP as APP } from "@/lib/site";
 import { Disque, Photo } from "./images";
 import { Ligne } from "./ligne";
 import { Echo, Mots } from "./mots";

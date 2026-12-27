@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { WEB_APP as APP } from "@/lib/site";
 import { Reglages } from "./reglages";
-
-export const APP = "https://app.rapgospel.org";
 
 /** L'en-tête noir du nouveau site. Les libellés arrivent déjà traduits du serveur. */
 export function Entete({ liens, ouvrir }: { liens: { href: string; nom: string; aussi?: string[] }[]; ouvrir: string }) {

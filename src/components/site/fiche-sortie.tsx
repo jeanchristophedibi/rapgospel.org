@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/lib/preferences";
 import { CarteSortie } from "./fiche-artiste";
 import type { Sortie, Titre } from "./donnees";
-import { APP } from "./entete";
+import { WEB_APP as APP } from "@/lib/site";
 import { Photo } from "./images";
 import { Echo, Mots } from "./mots";
 import { duree, jour, minutes, type T } from "./texte";
