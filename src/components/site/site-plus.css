@@ -11,3 +11,39 @@ body:has(.rg) .rg-consent.rg-consent { inset-inline: .75rem; top: auto; bottom: 
 .rg .legale p, .rg .legale li { font-size: 16px; line-height: 1.7; color: var(--doux); }
 .rg .legale .intro { font-size: 18px; color: inherit; }
 .rg .legale ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+/* Le menu du téléphone et de la tablette : un bouton dans l'en-tête, puis les pages en grand sur tout l'écran. */
+.rg .bm { display: none; }
+.rg .mm { display: none; }
+@media (max-width: 1000px) {
+  .rg #menu { display: none; }
+  .rg header.h > .btn { margin-left: auto; }
+  .rg header.h { gap: 8px 10px; }
+  .rg .bm { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1.5px solid var(--trait); border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+  .rg .bm i, .rg .bm i::after { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
+  .rg .bm i { translate: 0 -3px; }
+  .rg .bm i::after { content: ""; translate: 0 6px; }
+  .rg .bm.x i { translate: none; rotate: 45deg; }
+  .rg .bm.x i::after { translate: none; rotate: 90deg; }
+  html:has(.rg .mm[open]) { overflow: hidden; }
+  .rg .mm[open] { display: flex; }
+  .rg .mm { flex-direction: column; position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0 20px calc(env(safe-area-inset-bottom) + 20px); border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--noir); color: var(--blanc); }
+  .rg .mm::backdrop { background: none; }
+  .rg .mh { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin-inline: -20px; padding: 10px 20px; background: inherit; border-bottom: 1px solid var(--trait); }
+  .rg .mm nav { display: block; margin: 0; overflow: visible; }
+  .rg .mm ul { list-style: none; margin: 0; padding: 0; }
+  .rg .mm nav a, .rg .mm nav a[aria-current] { display: block; border-radius: 0; background: none; color: inherit; }
+  .rg .mm ul.g { padding-block: clamp(10px, 2.4svh, 26px); }
+  .rg .mm nav ul.g a { padding: clamp(6px, 1.1svh, 12px) 0; font-family: inherit; font-weight: inherit; font-size: clamp(27px, min(8.6vw, 5.4svh), 52px); line-height: 1.1; }
+  .rg .mm nav ul.g a[aria-current] { color: var(--lime); }
+  .rg .mm .ms { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; padding-block: 10px; border-top: 1px solid var(--trait); }
+  .rg .mm nav .ms a { padding: 12px 0; font-size: 16px; color: var(--doux); }
+  .rg .mm nav .ms a[aria-current] { color: var(--blanc); text-decoration: underline; text-underline-offset: 5px; }
+  .rg .mb { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 14px; }
+  .rg .mb .btn { flex: 1; text-align: center; justify-content: center; }
+  .rg .mb .reg { margin: 0; }
+  html.mv .rg .mm[open] { animation: menu .32s cubic-bezier(.2, .7, .2, 1); }
+  html.mv .rg .mm[open] ul.g li { animation: monte .5s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 45ms + 60ms) backwards; }
+  @keyframes menu { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+}
+/* Très petit écran : « Ouvrir l'app » reste dans le menu, le logo garde sa place. */
+@media (max-width: 350px) { .rg header.h > .btn { display: none; } .rg header.h > .bm { margin-left: auto; } }

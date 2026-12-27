@@ -9,7 +9,7 @@ Branche `nouveau-site`, partie de `origin/main` `7213d18`. Consigne : `taches/si
 ## Comment c'est rangé
 - `src/app/(site)/` : les nouvelles pages, dans la coquille `.rg` (en-tête, pied de page, mouvements).
 - `src/app/(ancien)/` : les pages d'avant, avec leurs anciens fournisseurs (connexion, lecteur). On les vide lot après lot.
-- `src/components/site/` : composants du nouveau site. `site.css` vient de la maquette, rangé sous `.rg` par `scripts/maquette-vers-css.mjs`.
+- `src/components/site/` : composants du nouveau site. `site.css` (styles venus de la maquette, tous sous `.rg`) et `en.ts` (dictionnaire anglais) se modifient maintenant à la main : les scripts qui les fabriquaient depuis la maquette sont retirés.
 - Textes : écrits en français dans le code, traduits par `src/components/site/en.ts` (dictionnaire de la maquette).
 - Thème : classe `dark` sur `<html>` (déjà en place), témoins `rg-theme` et `rg-lang`.
 
@@ -55,3 +55,12 @@ Le vrai catalogue, les crédits et invités, Safari, un vrai téléphone, le fic
 `/tracks` renvoie `credits: []` dans la liste ; les crédits ne sont remplis que sur `/tracks/{slug}`. Sans rien faire, « titres avec un invité », « Leurs invités », « Qui chante avec qui » et la recherche par invité seraient vides en ligne.
 En attendant, `donnees.ts` lit chaque titre (huit à la fois, 800 au plus) et garde le résultat un quart d'heure. Vérifié sur des données d'essai avec trois crédits.
 À demander côté API : les crédits acceptés dans la liste `/tracks`. Ce jour-là, `creditsParTitre` ne lit plus rien tout seul et peut être retiré.
+
+## Code mort, retiré le 27/12
+
+Fonctions, types, textes anglais, styles et animations que plus rien n'appelle, et les deux scripts qui fabriquaient les styles et le dictionnaire depuis la maquette. Comparé avant et après : 26 pages, à 1280 (clair, français) et 390 (sombre, anglais).
+Gardés exprès : `public/sw.js` (chargé par son adresse), `scripts/perf` (décrits dans `docs/performance.md`), les tests, `docs/maquette`.
+
+## Le menu du téléphone
+
+Sous 1001 px, les liens de l'en-tête laissent la place à un bouton qui ouvre un menu plein écran (`<dialog>` dans `entete.tsx`, styles dans `site-plus.css`) : les cinq pages principales en grand, six autres dessous, puis « Ouvrir l'app », la langue et le thème. Sous 351 px, « Ouvrir l'app » n'est plus que dans le menu.

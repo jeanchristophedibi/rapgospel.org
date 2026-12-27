@@ -29,7 +29,7 @@ function getListenerKey() {
   return process.env.RAPGOSPEL_API_KEY?.trim() || process.env.LISTENER_KEY?.trim() || null;
 }
 
-export function getApiBaseUrlCandidates() {
+function getApiBaseUrlCandidates() {
   const candidates = [
     process.env.RAPGOSPEL_API_URL?.trim(),
     process.env.NEXT_PUBLIC_RAPGOSPEL_API_URL?.trim(),
@@ -64,7 +64,7 @@ function withListenerHeaders(headers?: HeadersInit) {
   return nextHeaders;
 }
 
-export function getListenerErrorMessage(status: number, fallbackMessage?: string) {
+function getListenerErrorMessage(status: number, fallbackMessage?: string) {
   if (isServerErrorStatus(status) && !isDebugModeEnabled()) {
     return getMaintenanceMessage("fr");
   }

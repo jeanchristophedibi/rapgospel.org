@@ -8,14 +8,6 @@ const defaultCurrency: CurrencyCode = "USD";
 const storageKey = "rg-currency";
 const cookieKey = "rg_currency";
 
-const currencyLabels: Record<CurrencyCode, string> = {
-  USD: "USD",
-  EUR: "EUR",
-  GBP: "GBP",
-  XOF: "XOF",
-  XAF: "XAF",
-};
-
 export function normalizeCurrency(value: string | null | undefined): CurrencyCode {
   if (!value) {
     return defaultCurrency;
@@ -26,10 +18,6 @@ export function normalizeCurrency(value: string | null | undefined): CurrencyCod
   return supportedCurrencies.includes(upper as CurrencyCode)
     ? (upper as CurrencyCode)
     : defaultCurrency;
-}
-
-export function getCurrencyLabel(currency: string | null | undefined) {
-  return currencyLabels[normalizeCurrency(currency)];
 }
 
 export function readCurrencyFromLocation() {
@@ -57,4 +45,3 @@ export function persistCurrency(currency: string) {
   keep(storageKey, normalized);
   document.cookie = `${cookieKey}=${normalized}; path=/; max-age=31536000; samesite=lax`;
 }
-

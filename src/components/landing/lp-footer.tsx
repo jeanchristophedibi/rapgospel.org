@@ -3,11 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePreferences } from "@/components/ui/preferences-provider";
-import { homeCopy } from "./copy";
+
+const TEXTES = {
+  fr: { footer: "Pied de page", app: "L’app", about: "À propos", privacy: "Confidentialité", terms: "Conditions" },
+  en: { footer: "Footer", app: "The app", about: "About", privacy: "Privacy", terms: "Terms" },
+};
 
 export function LpFooter() {
   const { locale, setLocale } = usePreferences();
-  const c = homeCopy(locale);
+  const c = TEXTES[locale];
   return (
     <footer>
       <div className="wrap">

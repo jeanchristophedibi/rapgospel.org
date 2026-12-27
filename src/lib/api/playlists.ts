@@ -45,7 +45,7 @@ function resolveMediaUrl(value: unknown) {
   }
 }
 
-export type PlaylistKind = "all" | "playlist" | "album" | "ep" | "demo";
+type PlaylistKind = "all" | "playlist" | "album" | "ep" | "demo";
 
 export type PlaylistListItem = Playlist & {
   kind: Exclude<PlaylistKind, "all">;
@@ -144,10 +144,6 @@ function normalizeKind(value: unknown): Exclude<PlaylistKind, "all"> {
   }
 
   return "playlist";
-}
-
-export function getPublicPlaylistsApiBaseUrl() {
-  return PUBLIC_API_BASE_URL || null;
 }
 
 export function mapPlaylistListItem(value: unknown): PlaylistListItem {

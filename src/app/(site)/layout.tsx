@@ -15,9 +15,17 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     { href: "/scene", nom: t("La scène") },
     { href: "/fonctionnalites", nom: t("Fonctionnalités") },
   ];
+  const suite = [
+    { href: "/verset", nom: t("Verset du jour") },
+    { href: "/espace-artiste", nom: t("Espace artiste") },
+    { href: "/app", nom: t("L'app") },
+    { href: "/t-shirts", nom: t("T-shirts") },
+    { href: "/about", nom: t("À propos") },
+    { href: "/contact", nom: t("Contacts") },
+  ];
   return (
     <div className="rg">
-      <Entete liens={liens} ouvrir={t("Ouvrir l'app")} />
+      <Entete liens={liens} suite={suite} textes={{ ouvrir: t("Ouvrir l'app"), menu: t("Ouvrir le menu"), fermer: t("Fermer le menu") }} />
       <main id="vue" tabIndex={-1} style={{ outline: 0 }}>{children}</main>
       <Pied t={t} />
       <Mouvement />
