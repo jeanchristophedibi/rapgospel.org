@@ -46,7 +46,7 @@ const sections = [
   {
     heading: "6. Cookies",
     content:
-      "We use cookies and similar tracking technologies to maintain sessions, remember preferences, and analyse platform usage. For full details, please read our Cookie Policy.",
+      "We use cookies and similar tracking technologies to maintain sessions, remember preferences, and analyse platform usage. For full details, please read our Cookie Policy. We also use Google Ads to measure visits to the site and the results of our ads: Google receives the address of the pages where its tag loads and, when you come from one of our ads, the identifier of that click, and it may use cookies to do so. We have set this tag to refuse personalised advertising.",
   },
   {
     heading: "7. Security",
@@ -64,7 +64,7 @@ export default function Page() {
   return (
     <LegalPage
       title="Privacy Policy"
-      lastUpdated="December 25, 2026"
+      lastUpdated="December 27, 2026"
       intro="Your privacy matters to us. This policy explains what data we collect, how we use it, and the choices you have regarding your personal information on rapgospel.org."
       sections={sections}
     />
