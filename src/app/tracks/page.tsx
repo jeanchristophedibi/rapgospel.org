@@ -5,8 +5,8 @@ import { mapPlaylistListItem } from "@/lib/api/playlists";
 import { mapTrackListItem, normalizeTrackTag, trackTagQuery } from "@/lib/api/tracks";
 
 export const metadata: Metadata = {
-  title: "Titres de rap gospel",
-  description: "Écoute les titres de rap gospel et de rap chrétien : les nouveautés, les plus populaires, et chaque style, du gospel trap au worship rap.",
+  title: "Titres de rap gospel à écouter",
+  description: "Écoute les derniers titres de rap gospel et de rap chrétien : sons ivoiriens et africains, nouveautés et classiques, en un seul endroit.",
   alternates: { canonical: "/tracks" },
 };
 

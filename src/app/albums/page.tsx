@@ -4,8 +4,8 @@ import { mapPlaylistListItem } from "@/lib/api/playlists";
 import { getPublicJson, listOf } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "Albums de rap gospel",
-  description: "Les albums de rap gospel et de rap chrétien, à écouter titre par titre.",
+  title: "Albums et EP de rap gospel",
+  description: "Les albums, EP et projets des artistes de rap gospel, à écouter en entier sur Rap Gospel.",
   alternates: { canonical: "/albums" },
 };
 

@@ -5,7 +5,7 @@ import { getPublicJson, listOf } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Artistes de rap gospel",
-  description: "Découvre les artistes de rap gospel et de rap chrétien, ivoiriens et africains : leurs titres, leurs projets et leurs liens.",
+  description: "Découvre les rappeurs gospel de Côte d’Ivoire et d’Afrique francophone : leurs titres, leurs projets et leur histoire.",
   alternates: { canonical: "/artists" },
 };
 

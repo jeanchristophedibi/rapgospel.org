@@ -5,7 +5,7 @@ import { getPublicJson, listOf } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Playlists de rap gospel",
-  description: "Des playlists de rap gospel et de rap chrétien, à lancer d’un geste.",
+  description: "Des playlists de rap gospel et de rap chrétien pour chaque moment : louange, motivation, nouveautés.",
   alternates: { canonical: "/playlists" },
 };
 

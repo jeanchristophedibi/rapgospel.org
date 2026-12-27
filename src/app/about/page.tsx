@@ -3,7 +3,7 @@ import { AboutPage } from "@/components/about/about-page";
 
 export const metadata: Metadata = {
   title: "À propos",
-  description: "Rap Gospel est une plateforme indépendante pensée pour les artistes et les communautés du rap gospel.",
+  description: "Rap Gospel, la plateforme du rap qui porte la foi : née à Abidjan pour donner une place aux artistes de rap gospel.",
   alternates: { canonical: "/about" },
 };
 
