@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArtistDetailPage } from "@/components/artists/artist-detail-page";
+import { JsonLd } from "@/components/system/json-ld";
 import { mapArtistDetail, mapArtistListItem } from "@/lib/api/artists";
 import { getPublicJson, listOf } from "@/lib/catalog";
+import { artistJsonLd } from "@/lib/json-ld";
+import { SITE_URL } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params;
@@ -28,13 +31,17 @@ export default async function Page({ params }: { params: Promise<{ username: str
   const [artist, others] = await Promise.all([getPublicJson(`/artists/${encodeURIComponent(username)}`), getPublicJson("/artists?per_page=12")]);
   // Only a definite 404 is "not found"; an API outage keeps the page's own error state.
   if (artist.status === 404) notFound();
+  const initialArtist = artist.data ? mapArtistDetail(artist.data) : undefined;
 
   return (
-    <ArtistDetailPage
-      key={username}
-      username={username}
-      initialArtist={artist.data ? mapArtistDetail(artist.data) : undefined}
-      initialRelated={others.data ? listOf(others.data).map(mapArtistListItem) : undefined}
-    />
+    <>
+      {initialArtist ? <JsonLd data={artistJsonLd(SITE_URL, initialArtist)} /> : null}
+      <ArtistDetailPage
+        key={username}
+        username={username}
+        initialArtist={initialArtist}
+        initialRelated={others.data ? listOf(others.data).map(mapArtistListItem) : undefined}
+      />
+    </>
   );
 }
