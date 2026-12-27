@@ -2,11 +2,12 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { chiffres, type Artiste, type Titre } from "./donnees";
 import { EcranCaler, EcranLien, EcranSuite } from "./ecrans";
+import { Faits } from "./faits";
 import { Histoires } from "./histoires";
 import { Bonhomme, Photo } from "./images";
 import { Echo, Mots } from "./mots";
 import { Recherche, type AChercher } from "./recherche";
-import { duree, jour, minutes, type T } from "./texte";
+import { jour, minutes, type T } from "./texte";
 import type { Locale } from "@/lib/preferences";
 
 /** Cadrage des portraits du mur, artiste par artiste (le visage reste dans la bande en biais). */
@@ -19,7 +20,7 @@ const HISTOIRES: [string, string, string, string][] = [
 ];
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 
-export function Accueil({ titres, artistes, t, locale }: { titres: Titre[]; artistes: Artiste[]; t: T; locale: Locale }) {
+export function Accueil({ titres, artistes, projets, t, locale }: { titres: Titre[]; artistes: Artiste[]; projets: number; t: T; locale: Locale }) {
   const c = chiffres(titres, artistes);
   const parId = Object.fromEntries(artistes.map((a) => [a.id, a]));
   const mur = artistes.filter((a) => a.photo).slice(0, 8);
@@ -40,12 +41,7 @@ export function Accueil({ titres, artistes, t, locale }: { titres: Titre[]; arti
         </div>
         <div className="scn">
           <div className="pin">
-            <div className="faits">
-              <div><b>{c.titres}</b>{t("titres répertoriés")}</div>
-              <div><b>{c.artistes}</b>{t("artistes et groupes")}</div>
-              <div><b>{c.avecInvite}</b>{t("titres avec un invité")}</div>
-              <div><b className="d">{duree(c.secondes)}</b>{t("de musique, durées connues")}</div>
-            </div>
+            <Faits c={c} projets={projets} t={t} />
             <div className="pc" aria-hidden="true">{(["pointe", "montre", "danse", "pouce"] as const).map((p) => <Bonhomme key={p} pose={p} />)}</div>
             <div className="mur">
               {mur.map((a, i) => (

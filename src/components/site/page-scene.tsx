@@ -1,16 +1,17 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/preferences";
 import { chiffres, type Artiste, type Titre } from "./donnees";
+import { Faits } from "./faits";
 import { Photo } from "./images";
 import { Ligne } from "./ligne";
 import { Tete } from "./tete";
-import { duree, jour, type T } from "./texte";
+import { jour, type T } from "./texte";
 
 const MOIS = { fr: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"], en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] };
 const grand = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 /** La scène en chiffres : tout est calculé sur les titres lus dans le catalogue, au jour de la visite. */
-export function PageScene({ titres, artistes, t, locale }: { titres: Titre[]; artistes: Artiste[]; t: T; locale: Locale }) {
+export function PageScene({ titres, artistes, projets, t, locale }: { titres: Titre[]; artistes: Artiste[]; projets: number; t: T; locale: Locale }) {
   const c = chiffres(titres, artistes);
   const parArtiste = artistes.map((a) => ({ a, n: titres.filter((x) => x.artiste === a.id).length })).filter((x) => x.n).sort((x, y) => y.n - x.n).slice(0, 20);
   const maxA = Math.max(1, ...parArtiste.map((x) => x.n)), maxAn = Math.max(1, ...c.parAn.map(([, n]) => n));
@@ -26,12 +27,7 @@ export function PageScene({ titres, artistes, t, locale }: { titres: Titre[]; ar
   return (
     <>
       <Tete titre={t("La scène en chiffres")} echo={t("Scène")} phrase={`${t("Ce que disent les titres répertoriés, au")} ${jour(locale, new Date().toISOString().slice(0, 10))}.`}>
-        <div className="faits">
-          <div><b>{c.titres}</b>{t("titres répertoriés")}</div>
-          <div><b>{c.artistes}</b>{t("artistes et groupes")}</div>
-          <div><b>{c.avecInvite}</b>{t("titres avec un invité")}</div>
-          <div><b className="d">{duree(c.secondes)}</b>{t("de musique, durées connues")}</div>
-        </div>
+        <Faits c={c} projets={projets} t={t} />
       </Tete>
       <section className="band deux">
         <div>

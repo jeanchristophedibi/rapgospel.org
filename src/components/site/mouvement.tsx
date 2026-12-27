@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 /** Compte de zéro jusqu'au chiffre affiché. */
@@ -17,11 +17,17 @@ function compte(b: Element) {
 
 /**
  * Prépare les entrées de la page affichée : blocs qui montent en arrivant à l'écran, barres qui poussent, chiffres qui comptent.
+ * À la première visite, ce qui est déjà à l'écran quand le code arrive n'est pas caché pour être rejoué : seul le titre et les portraits
+ * s'animent, dès le premier affichage (la classe `mv` est posée par la page elle-même).
  * Rien ne bouge si l'appareil demande moins d'animations : la classe `mv` n'est alors pas posée et tout s'affiche directement.
  */
 export function Mouvement() {
   const chemin = usePathname();
-  useEffect(() => {
+  const premiere = useRef(true);
+  useLayoutEffect(() => {
+    const arrive = premiere.current;
+    premiere.current = false;
+    const vu = (e: Element) => arrive && e.getBoundingClientRect().top < innerHeight;
     const s = document.documentElement, vue = document.getElementById("vue");
     const bouge = !matchMedia("(prefers-reduced-motion:reduce)").matches && "IntersectionObserver" in window;
     s.classList.toggle("mv", bouge);
@@ -36,7 +42,7 @@ export function Mouvement() {
       if (o.target.matches(".faits b")) compte(o.target);
     }), { rootMargin: "0px 0px -6% 0px" });
     const bandes = [...vue.querySelectorAll<HTMLElement>(".band")], tete = bandes.shift();
-    if (tete) {
+    if (tete && !arrive) {
       tete.dataset.t = "";
       [...tete.children].forEach((c, i) => (c as HTMLElement).style.setProperty("--i", String(i)));
       tete.querySelectorAll<HTMLElement>(".ft>div:last-child>*").forEach((c, i) => c.style.setProperty("--i", String(i + 1)));
@@ -48,6 +54,7 @@ export function Mouvement() {
         const grille = k > 1 && k < 13 && /grid|flex/.test(getComputedStyle(c).display) && !c.matches(".hist,.an,.l,.t,.mois,.fl,.liens,.filtres,.pro,.alh,table,a,p,h2,h3");
         (grille ? [...c.children] : [c]).forEach((x, j) => {
           const e = x as HTMLElement;
+          if (vu(e)) return;
           e.dataset.r = "";
           e.style.setProperty("--d", `${grille ? Math.min(j, 5) * 75 : b.matches(".deux") ? i * 110 : 0}ms`);
           oeil.observe(e);
@@ -59,7 +66,7 @@ export function Mouvement() {
       x.style.setProperty("--i", String([...x.parentElement.parentElement.children].indexOf(x.parentElement)));
     });
     const scene = CSS.supports("animation-timeline:view()");
-    vue.querySelectorAll(".faits b").forEach((b) => { if (!(scene && b.closest(".scn"))) oeil.observe(b); });
+    vue.querySelectorAll(".faits b").forEach((b) => { if (!vu(b) && !(scene && b.closest(".scn"))) oeil.observe(b); });
     return () => { oeil.disconnect(); removeEventListener("resize", hauteur); };
   }, [chemin]);
   return null;
