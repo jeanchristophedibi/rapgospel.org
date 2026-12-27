@@ -10,7 +10,7 @@ const contacts = [
   { label: "General enquiries", value: "hello@rapgospel.org", href: "mailto:hello@rapgospel.org" },
   { label: "Artist support", value: "artists@rapgospel.org", href: "mailto:artists@rapgospel.org" },
   { label: "Instagram", value: "@rapgospel", href: "https://www.instagram.com/rapgospel" },
-  { label: "TikTok", value: "@rapgospel", href: "https://www.tiktok.com/@rapgospel" },
+  { label: "TikTok", value: "@rapgospel.org", href: "https://www.tiktok.com/@rapgospel.org" },
 ];
 
 const subjects = ["General", "Artist support", "Events", "Press", "Other"];
