@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { getPublicJson, listOf, type Json } from "@/lib/catalog";
+import { mapArtistListItem } from "@/lib/api/artists";
 import { mapTrackCredits } from "@/lib/api/track-credits";
 
 /** Ce que le nouveau site lit dans le catalogue public. Toujours la photo de l'artiste, jamais la pochette d'une plateforme. */
@@ -14,7 +15,9 @@ const image = (v: unknown) => {
 
 export function versArtiste(v: unknown): Artiste {
   const a = (v && typeof v === "object" ? v : {}) as Json;
-  return { id: texte(a.username), nom: texte(a.full_name) || texte(a.username), ville: texte(a.city), pays: texte(a.country), photo: image(a.avatar_url), bio: texte(a.bio), titres: Number(a.tracks_count) || 0 };
+  const nom = texte(a.full_name) || texte(a.username);
+  // Un artiste sans compte n'a pas de nom d'utilisateur : même adresse que dans le plan du site.
+  return { id: nom && mapArtistListItem(a).username, nom, ville: texte(a.city), pays: texte(a.country), photo: image(a.avatar_url), bio: texte(a.bio), titres: Number(a.tracks_count) || 0 };
 }
 
 export function versTitre(v: unknown): Titre {
