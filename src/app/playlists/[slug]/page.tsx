@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PlaylistDetailPage } from "@/components/playlists/playlist-detail-page";
 import { mapArtistDetail } from "@/lib/api/artists";
 import { mapPlaylistDetail } from "@/lib/api/playlists";
 import { getPublicJson } from "@/lib/catalog";
+import { collectionMetadata } from "@/lib/collection-metadata";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  return collectionMetadata("playlists", (await params).slug);
+}
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
