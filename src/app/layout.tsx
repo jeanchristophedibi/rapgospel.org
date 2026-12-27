@@ -1,20 +1,9 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Archivo, Geist_Mono, Inter } from "next/font/google";
-import { AuthProvider } from "@/components/auth/auth-provider";
-import { InAppNotificationProvider } from "@/components/notifications/in-app-notification-provider";
-import { PlayerProvider } from "@/components/player/player-provider";
 import { PreferencesProvider } from "@/components/ui/preferences-provider";
-import { RouteTransitionFeedback } from "@/components/ui/route-transition-feedback";
-import { AppChoice } from "@/components/system/app-choice";
 import { GoogleTag } from "@/components/system/google-tag";
-import { MobileTabBar } from "@/components/system/mobile-tab-bar";
-import { OfflineSupport } from "@/components/system/offline-support";
-import { RoutePrefetcher } from "@/components/system/route-prefetcher";
 import { VisitBeacon } from "@/components/system/visit-beacon";
-import { AUTH_COOKIE_NAME, BACKEND_AUTH_COOKIE_NAME } from "@/lib/auth-constants";
-import { readSessionToken } from "@/lib/session";
-import { ScrollRevealProvider } from "@/components/ui/scroll-reveal-provider";
 import { getPreferenceDefaults, normalizeLocale, normalizeTheme } from "@/lib/preferences";
 import "./globals.css";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -50,8 +39,6 @@ export default async function RootLayout({
     locale: normalizeLocale(cookieStore.get("rg-lang")?.value, fallback.locale),
     theme: normalizeTheme(cookieStore.get("rg-theme")?.value, fallback.theme),
   };
-  const initialUser = readSessionToken(cookieStore.get(AUTH_COOKIE_NAME)?.value);
-  const initialHasBackendToken = Boolean(cookieStore.get(BACKEND_AUTH_COOKIE_NAME)?.value);
 
   return (
     <html
@@ -70,22 +57,9 @@ export default async function RootLayout({
           defaultTheme={defaults.theme}
           defaultCurrency={defaults.currency}
         >
-          <ScrollRevealProvider>
-            <AuthProvider initialUser={initialUser} initialHasBackendToken={initialHasBackendToken}>
-              <InAppNotificationProvider>
-                <PlayerProvider>
-                  <RouteTransitionFeedback />
-                  <RoutePrefetcher />
-                  <VisitBeacon />
-                  <GoogleTag />
-                  <OfflineSupport />
-                  <MobileTabBar />
-                  <AppChoice />
-                  {children}
-                </PlayerProvider>
-              </InAppNotificationProvider>
-            </AuthProvider>
-          </ScrollRevealProvider>
+          <VisitBeacon />
+          <GoogleTag />
+          {children}
         </PreferencesProvider>
       </body>
     </html>

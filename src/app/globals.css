@@ -790,7 +790,7 @@ a:active {
 
 /* Site-wide brand pass for the inner pages (the home page styles itself under .lp).
    Unlayered on purpose so it wins over the per-page Tailwind utilities. */
-:where(h1, h2):not(.lp *) { font-family: var(--font-archivo), "Arial Black", sans-serif; font-style: italic; font-weight: 900; font-stretch: 112%; font-variation-settings: "wdth" 112; text-transform: uppercase; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+:where(h1, h2):not(.lp *, .rg *) { font-family: var(--font-archivo), "Arial Black", sans-serif; font-style: italic; font-weight: 900; font-stretch: 112%; font-variation-settings: "wdth" 112; text-transform: uppercase; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 
 
 /* Titres d'affiche : taille fluide. La police est étirée à 112 %, un mot de 9 lettres ne tient pas

@@ -1,0 +1,2 @@
+/* Ce que le vrai site ajoute à la maquette. */
+.rg { min-height: 100vh; background: var(--noir); color: var(--blanc); }
