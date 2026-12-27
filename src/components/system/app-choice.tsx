@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePreferences } from "@/components/ui/preferences-provider";
+import { WEB_APP } from "@/lib/site";
 
-const WEB_APP = "https://app.rapgospel.org";
 
 const FR = {
   title: "Où veux-tu continuer\u00a0?",
@@ -58,8 +58,7 @@ export function AppChoice() {
     return () => window.removeEventListener("click", ask, true);
   }, []);
 
-  // shortcut: the Android app has no artist space yet, so its phones get the web app too; remove once the published APK has one.
-  const opensWebApp = choice.system === "iphone" || (choice.system === "android" && choice.app === "/espace");
+  const opensWebApp = choice.system === "iphone";
   const close = () => dialog.current?.close();
   const option = "flex min-h-16 flex-col justify-center rounded-2xl px-5 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500";
 

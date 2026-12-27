@@ -5,8 +5,8 @@ import { Archivo, Geist_Mono, Inter } from "next/font/google";
 import { getLandingData } from "@/data/landing-data";
 import { NavbarSection } from "@/components/sections/navbar-section";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
-import { authHref } from "@/lib/auth-links";
 import { serverLocale } from "@/lib/server-locale";
+import { WEB_APP } from "@/lib/site";
 import { homeCopy } from "./copy";
 import { LpFooter } from "./lp-footer";
 import { Motion } from "./motion";
@@ -118,8 +118,8 @@ export async function LandingPage() {
           <div className="wrap">
             <h2 className="disp rise">{c.sceneTitle[0]} <span className="lime">{c.sceneTitle[1]}</span></h2>
             <div className="roles">
-              <div className="role hi rise"><span className="mono">{c.rappers}</span><div><h3 className="disp">{c.rappersTitle}</h3><p>{c.rappersText}</p><Link className="role-link" href="/dashboard" data-app="/espace">{c.rappersLink}</Link></div></div>
-              <div className="role rise"><span className="mono lime">{c.listeners}</span><div><h3 className="disp">{c.listenersTitle}</h3><p>{c.listenersText}</p><Link className="role-link" href={authHref("sign_up", "/")} data-app="/inscription">{c.listenersLink}</Link></div></div>
+              <div className="role hi rise"><span className="mono">{c.rappers}</span><div><h3 className="disp">{c.rappersTitle}</h3><p>{c.rappersText}</p><a className="role-link" href={`${WEB_APP}/espace`} target="_blank" rel="noopener">{c.rappersLink}</a></div></div>
+              <div className="role rise"><span className="mono lime">{c.listeners}</span><div><h3 className="disp">{c.listenersTitle}</h3><p>{c.listenersText}</p><a className="role-link" href={`${WEB_APP}/inscription`} target="_blank" rel="noopener">{c.listenersLink}</a></div></div>
               <div className="role rise"><span className="mono lime">{c.labels}</span><div><h3 className="disp">{c.labelsTitle}</h3><p>{c.labelsText}</p><Link className="role-link" href="/contact">{c.labelsLink}</Link></div></div>
             </div>
             <ul className="names" aria-label={c.artists}>
@@ -170,10 +170,10 @@ export async function LandingPage() {
           <span className="echo" aria-hidden="true">{c.endEcho}</span>
           <div className="wrap">
             <h2 className="disp rise">{c.endTitle[0]} <span className="lime">{c.endTitle[1]}</span></h2>
-            <p className="url mono">dashboard.rapgospel.org</p>
+            <p className="url mono">app.rapgospel.org</p>
             <div className="cta">
-              <Link className="pill pill-lime" href="/dashboard" data-app="/espace">{c.artistSpace}</Link>
-              <Link className="pill pill-out" href={authHref("sign_up", "/")} data-app="/inscription">{c.listenerAccount}</Link>
+              <a className="pill pill-lime" href={`${WEB_APP}/espace`} target="_blank" rel="noopener">{c.artistSpace}</a>
+              <a className="pill pill-out" href={`${WEB_APP}/inscription`} target="_blank" rel="noopener">{c.listenerAccount}</a>
             </div>
             <ul className="feat">
               {c.features.map(([title, text]) => <li key={title} className="rise"><b>{title}</b><span>{text}</span></li>)}

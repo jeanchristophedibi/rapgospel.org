@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePreferences } from "@/components/ui/preferences-provider";
 import type { Theme } from "@/lib/preferences";
+import { WEB_APP } from "@/lib/site";
 
 function SunIcon() {
   return (
@@ -40,7 +41,7 @@ function FooterSectionView({ variant }: { variant: Theme }) {
         copyright: "Abidjan",
         columns: [
           { heading: "Écouter", links: [{ label: "Titres", href: "/tracks" }, { label: "Artistes", href: "/artists" }, { label: "Playlists", href: "/playlists" }, { label: "Recherche", href: "/search" }] },
-          { heading: "Artistes", links: [{ label: "Sorties", href: "/releases" }, { label: "Proposer un artiste", href: "/artists/recommend" }, { label: "Espace artiste", href: "/dashboard" }] },
+          { heading: "Artistes", links: [{ label: "Sorties", href: "/releases" }, { label: "Proposer un artiste", href: "/artists/recommend" }, { label: "Espace artiste", href: `${WEB_APP}/espace` }] },
           { heading: "Infos", links: [{ label: "Contact", href: "/contact" }, { label: "Confidentialité", href: "/privacy" }, { label: "Conditions", href: "/terms_and_conditions" }, { label: "Cookies", href: "/cookies" }] },
         ],
       }
@@ -50,7 +51,7 @@ function FooterSectionView({ variant }: { variant: Theme }) {
         copyright: "Abidjan",
         columns: [
           { heading: "Listen", links: [{ label: "Tracks", href: "/tracks" }, { label: "Artists", href: "/artists" }, { label: "Playlists", href: "/playlists" }, { label: "Search", href: "/search" }] },
-          { heading: "Artists", links: [{ label: "Releases", href: "/releases" }, { label: "Suggest an artist", href: "/artists/recommend" }, { label: "Artist space", href: "/dashboard" }] },
+          { heading: "Artists", links: [{ label: "Releases", href: "/releases" }, { label: "Suggest an artist", href: "/artists/recommend" }, { label: "Artist space", href: `${WEB_APP}/espace` }] },
           { heading: "Info", links: [{ label: "Contact", href: "/contact" }, { label: "Privacy", href: "/privacy" }, { label: "Terms", href: "/terms_and_conditions" }, { label: "Cookies", href: "/cookies" }] },
         ],
       };
@@ -76,7 +77,7 @@ function FooterSectionView({ variant }: { variant: Theme }) {
               <p className={`font-mono text-xs uppercase tracking-[0.14em] ${muted}`}>{col.heading}</p>
               <ul className="mt-3 space-y-1">
                 {col.links.map(({ label, href }) => (
-                  <li key={label}><Link href={href} className={linkClass}>{label}</Link></li>
+                  <li key={label}><Link href={href} className={linkClass} {...(href.startsWith(WEB_APP) ? { target: "_blank", rel: "noopener" } : {})}>{label}</Link></li>
                 ))}
               </ul>
             </div>

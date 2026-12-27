@@ -3,9 +3,9 @@
 import { NavbarSection } from "@/components/sections/navbar-section";
 import { LpFooter } from "@/components/landing/lp-footer";
 import { usePreferences } from "@/components/ui/preferences-provider";
+import { WEB_APP } from "@/lib/site";
 import "@/components/landing/landing.css";
 
-const WEB_APP = "https://app.rapgospel.org";
 // The signed APK, a GitHub release of this repository. A new version: publish its release, then change this address.
 const ANDROID_APK = "https://github.com/jeanchristophedibi/rapgospel.org/releases/download/app-0.1.1/rapgospel-0.1.1.apk";
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { NavbarSection } from "@/components/sections/navbar-section";
 import { LpFooter } from "@/components/landing/lp-footer";
 import { usePreferences } from "@/components/ui/preferences-provider";
+import { WEB_APP } from "@/lib/site";
 import "@/components/landing/landing.css";
 
 const FR = {
@@ -63,7 +64,7 @@ export function AboutPage() {
               <h1 className="disp">{c.title}</h1>
               <p className="lead">{c.lead}</p>
               <div className="cta">
-                <Link className="pill pill-lime" href="/users/sign_up" data-app="/inscription">{c.start}</Link>
+                <a className="pill pill-lime" href={`${WEB_APP}/inscription`} target="_blank" rel="noopener">{c.start}</a>
                 <Link className="pill pill-out" href="/tracks" data-app="/titres">{c.explore}</Link>
               </div>
             </div>
@@ -92,7 +93,7 @@ export function AboutPage() {
             <div className="wrap">
               <h2 className="disp" style={{ fontSize: "clamp(34px, 7vw, 96px)" }}>{c.join}</h2>
               <p className="url">{c.joinSub}</p>
-              <div className="cta"><Link className="pill pill-lime" href="/users/sign_up" data-app="/inscription">{c.create}</Link></div>
+              <div className="cta"><a className="pill pill-lime" href={`${WEB_APP}/inscription`} target="_blank" rel="noopener">{c.create}</a></div>
             </div>
           </section>
         </main>
