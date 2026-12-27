@@ -30,7 +30,10 @@ const nextConfig: NextConfig = {
   },
   output: "standalone",
   async rewrites() {
-    return RELAYED.map((source) => ({ source, destination: `${API_ORIGIN}${source}` }));
+    return [
+      ...RELAYED.map((source) => ({ source, destination: `${API_ORIGIN}${source}` })),
+      { source: "/apple-touch-icon:end(-precomposed)?.png", destination: "/apple-icon.png" }, // iPhones ask for these by themselves, whatever the page says
+    ];
   },
   async redirects() {
     return [
