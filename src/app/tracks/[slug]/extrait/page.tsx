@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { SnippetPage } from "@/components/tracks/snippet-page";
 import { toSnippet } from "@/lib/api/snippet";
 import { getPublicJson } from "@/lib/catalog";
+import { SITE_NAME } from "@/lib/site";
 
 // The API counts each read as one opening of the snippet: `getPublicJson` reads it once for the metadata and the page.
 const load = async (slug: string) => {
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description,
     alternates: { canonical: `/tracks/${slug}` }, // search engines keep the title's page, not its snippet
-    openGraph: { title, description, type: "music.song", url: `/tracks/${slug}/extrait`, images: snippet.cover ? [snippet.cover] : undefined },
+    openGraph: { siteName: SITE_NAME, locale: "fr_FR", title, description, type: "music.song", url: `/tracks/${slug}/extrait`, images: snippet.cover ? [snippet.cover] : undefined },
     twitter: { card: snippet.cover ? "summary_large_image" : "summary", title, description },
   };
 }

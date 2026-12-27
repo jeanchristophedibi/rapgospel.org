@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { mapPlaylistDetail } from "@/lib/api/playlists";
 import { getPublicJson } from "@/lib/catalog";
 import { hasEmail } from "@/lib/json-ld";
+import { SITE_NAME } from "@/lib/site";
 
 const KINDS = { album: "l’album", ep: "l’EP", demo: "la démo", playlist: "la playlist" };
 
@@ -26,7 +27,7 @@ export async function collectionMetadata(endpoint: "releases" | "albums" | "play
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, type: isPlaylist ? "music.playlist" : "music.album", url, images: image ? [image] : undefined },
+    openGraph: { siteName: SITE_NAME, locale: "fr_FR", title, description, type: isPlaylist ? "music.playlist" : "music.album", url, images: image ? [image] : undefined },
     twitter: { card: image ? "summary_large_image" : "summary", title, description },
   };
 }

@@ -6,7 +6,7 @@ import { mapArtistDetail } from "@/lib/api/artists";
 import { mapTrackDetailItem, mapTrackListItem } from "@/lib/api/tracks";
 import { getPublicJson } from "@/lib/catalog";
 import { trackJsonLd } from "@/lib/json-ld";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 async function loadTrack(slug: string) {
   const { status, data } = await getPublicJson(`/tracks/${encodeURIComponent(slug)}`);
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description,
     alternates: { canonical: `/tracks/${slug}` },
-    openGraph: { title, description, type: "music.song", url: `/tracks/${slug}`, images: image ? [image] : undefined },
+    openGraph: { siteName: SITE_NAME, locale: "fr_FR", title, description, type: "music.song", url: `/tracks/${slug}`, images: image ? [image] : undefined },
     twitter: { card: image ? "summary_large_image" : "summary", title, description },
   };
 }

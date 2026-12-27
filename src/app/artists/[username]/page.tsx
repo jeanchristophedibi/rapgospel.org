@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/system/json-ld";
 import { mapArtistDetail, mapArtistListItem } from "@/lib/api/artists";
 import { getPublicJson, listOf } from "@/lib/catalog";
 import { artistJsonLd } from "@/lib/json-ld";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params;
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
     title: name,
     description,
     alternates: { canonical: `/artists/${username}` },
-    openGraph: { title: name, description, type: "profile", url: `/artists/${username}`, images: image ? [image] : undefined },
+    openGraph: { siteName: SITE_NAME, locale: "fr_FR", title: name, description, type: "profile", url: `/artists/${username}`, images: image ? [image] : undefined },
     twitter: { card: image ? "summary_large_image" : "summary", title: name, description },
   };
 }

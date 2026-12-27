@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PressKit, readPressKit } from "@/components/artists/press-kit";
 import { getPublicJson } from "@/lib/catalog";
+import { SITE_NAME } from "@/lib/site";
 
 // The artist's press kit: their public profile, laid out to be printed or saved as a PDF from the browser.
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
     description,
     alternates: { canonical: `/artists/${username}/presse` },
     robots: kit.indexable ? undefined : { index: false, follow: false },
-    openGraph: { title, description, type: "profile", url: `/artists/${username}/presse`, images: kit.photo ? [kit.photo] : undefined },
+    openGraph: { siteName: SITE_NAME, locale: "fr_FR", title, description, type: "profile", url: `/artists/${username}/presse`, images: kit.photo ? [kit.photo] : undefined },
     twitter: { card: kit.photo ? "summary_large_image" : "summary", title, description },
   };
 }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArticleDetailPage } from "@/components/articles/article-detail-page";
 import { mapArticle } from "@/lib/api/articles";
 import { getPublicJson } from "@/lib/catalog";
+import { SITE_NAME } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, type: "article", url, images: image ? [image] : undefined },
+    openGraph: { siteName: SITE_NAME, locale: "fr_FR", title, description, type: "article", url, images: image ? [image] : undefined },
     twitter: { card: image ? "summary_large_image" : "summary", title, description },
   };
 }
