@@ -27,9 +27,9 @@ const sections = [
     heading: "Google Ads Cookies",
     content: [
       "We use Google Ads to measure whether our ads work: visits to the site, and what people do after coming from one of our ads.",
-      "Google Ads cookies are refused until you accept them. If you accept, Google may store cookies on this site whose names start with _gcl_ (such as _gcl_au and _gcl_aw), kept for up to 90 days, and use its own cookies on its own sites.",
+      "Google Ads cookies are refused until you accept them. If you accept, Google may store cookies on this site whose names start with _gcl_ (such as _gcl_au and _gcl_aw), kept for up to 90 days, use its own cookies on its own sites, and use the data of your visit to measure our ads, for example to link a sign-up to the ad that brought you here.",
       "If you refuse, or do not answer, Google still receives a signal without cookies when you open the site: the address of the page (with the identifier of the ad click, if you came from an ad), your browser type, the time, and the fact that cookies are refused.",
-      "Whatever you answer, this tag is set to refuse the use of your personal data for advertising, and personalised advertising.",
+      "If you refuse, or do not answer, this tag is set to refuse the use of your data for advertising. Whatever you answer, it is set to refuse personalised advertising.",
       "Your answer is kept on this device only. You can change it here at any time: refusing also deletes the _gcl_ cookies of this site.",
     ],
     action: <ConsentChoice />,

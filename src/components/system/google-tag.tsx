@@ -7,19 +7,19 @@ import { usePreferences } from "@/components/ui/preferences-provider";
 import { answerConsent, CONSENT_KEY, useConsent } from "@/lib/consent";
 
 // Runs before gtm.js, which reads these commands in order: a consent default sent later would be ignored.
-// Cookies wait for the visitor's yes. Personal data (e-mail, phone…) for ads and personalised ads stay refused whatever the answer.
+// Cookies, and the use of the visit's data to measure our ads, wait for the visitor's yes: without ad_user_data Google sets no cookie. Personalised ads stay refused whatever the answer.
 const SETUP = `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 (function(){
-  var cookies = 'denied';
-  try { if (localStorage.getItem('${CONSENT_KEY}') === 'granted') cookies = 'granted'; } catch (e) {}
-  gtag('consent', 'default', { ad_storage: cookies, analytics_storage: cookies, ad_user_data: 'denied', ad_personalization: 'denied' });
+  var answer = 'denied';
+  try { if (localStorage.getItem('${CONSENT_KEY}') === 'granted') answer = 'granted'; } catch (e) {}
+  gtag('consent', 'default', { ad_storage: answer, analytics_storage: answer, ad_user_data: answer, ad_personalization: 'denied' });
 })();
 gtag('js', new Date());`;
 
 const FR = {
   label: "Cookies de Google",
-  text: "Acceptes-tu les cookies de Google Ads ? Ils nous aident à savoir si nos publicités marchent.",
+  text: "Acceptes-tu les cookies de Google Ads ? Google utilise alors les données de ta visite pour nous dire si nos publicités marchent.",
   more: "En savoir plus",
   refuse: "Refuser",
   accept: "Accepter",
@@ -27,7 +27,7 @@ const FR = {
 };
 const EN: typeof FR = {
   label: "Google cookies",
-  text: "Do you accept Google Ads cookies? They help us know whether our ads work.",
+  text: "Do you accept Google Ads cookies? Google then uses the data of your visit to tell us whether our ads work.",
   more: "Learn more",
   refuse: "Refuse",
   accept: "Accept",

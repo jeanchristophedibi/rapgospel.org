@@ -46,7 +46,7 @@ export function answerConsent(answer: Consent) {
     keepsNothing = true;
     try { localStorage.removeItem(CONSENT_KEY); } catch { /* storage closed: no earlier yes to remove */ }
   }
-  window.gtag?.("consent", "update", { ad_storage: answer, analytics_storage: answer });
+  window.gtag?.("consent", "update", { ad_storage: answer, analytics_storage: answer, ad_user_data: answer });
   if (answer === "denied") dropGoogleCookies();
   listeners.forEach((listener) => listener());
 }
