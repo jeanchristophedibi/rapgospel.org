@@ -48,7 +48,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const cover = (track.cover_url ?? {}) as Json;
   const profile = text(user.username) ? (await getPublicJson(`/artists/${encodeURIComponent(String(user.username))}`)).data : null;
   const link = shortLink(cardLink({ slug, title: text(track.title) ?? slug }, Array.isArray(profile?.smart_links) ? profile.smart_links : [], SITE_URL));
-  const [{ black, medium, logo }, picture] = await Promise.all([files, coverOf(text(cover.large) ?? text(cover.medium))]);
+  const coverUrl = text(cover.large) ?? text(cover.medium);
+  const [{ black, medium, logo }, picture] = await Promise.all([files, coverOf(coverUrl)]);
 
   const wide = format === "wide";
   const side = wide ? 470 : format === "story" ? 860 : 560;
@@ -82,7 +83,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     },
   );
   // Public picture of a public track: a day in the CDN, a week stale; the dashboard adds ?v= when the title or cover changes.
-  image.headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
+  // A cover that did not come in time is asked again at once: the card without it is not kept.
+  image.headers.set("Cache-Control", coverUrl && !picture ? "no-store" : "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
   image.headers.set("Access-Control-Allow-Origin", "*"); // the dashboard fetches it to share the file itself
   if (query.get("download")) image.headers.set("Content-Disposition", `attachment; filename="${slug.replace(/[^a-z0-9-]/gi, "")}-${label}.png"`);
   return image;
