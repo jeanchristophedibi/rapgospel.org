@@ -148,6 +148,7 @@
   .form label { display: block; margin-bottom: 8px; color: var(--mute); }
   .form input, .form select, .form textarea { width: 100%; min-height: 52px; border-radius: 14px; border: 1px solid #4a4a4a; background: var(--ink); color: var(--paper); font: 500 16px var(--font); padding: 12px 16px; }
   .form textarea { resize: vertical; min-height: 140px; }
+  .form [id] { scroll-margin-top: 130px; } /* an error leads to its field: the bar and the label stay above, its words clear the cookie banner */
   .form input:focus, .form select:focus, .form textarea:focus { border-color: var(--lime); outline: none; }
   .form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   @media (max-width: 520px) { .form .row { grid-template-columns: 1fr; } }

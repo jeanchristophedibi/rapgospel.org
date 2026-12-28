@@ -54,7 +54,9 @@ export function ArtistRecommendationForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof RecommendationFormState, string>>>({});
-  const sending = useRef(false), done = useRef<HTMLDivElement>(null);
+  const sending = useRef(false), done = useRef<HTMLDivElement>(null), failed = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { if (submitError) failed.current?.scrollIntoView({ block: "nearest" }); }, [submitError]);
 
   useEffect(() => { // the page gets shorter: without this, the confirmation stays above the screen
     if (!submitted) return;
@@ -89,6 +91,9 @@ export function ArtistRecommendationForm() {
         browse: "Retour aux artistes",
         genericError: "Impossible d'envoyer la recommandation pour le moment.",
         trap: "Ne remplis pas ce champ",
+        here: "Cet artiste est déjà sur Rap Gospel.",
+        already: "Quelqu’un a déjà proposé cet artiste. L’équipe a la proposition, il n’y a rien à refaire.",
+        wrongLink: "Colle une adresse complète, par exemple https://open.spotify.com/…",
       }
     : {
         back: "Back to artists",
@@ -116,6 +121,9 @@ export function ArtistRecommendationForm() {
         browse: "Back to artists",
         genericError: "Unable to send the recommendation right now.",
         trap: "Leave this field empty",
+        here: "This artist is already on Rap Gospel.",
+        already: "Someone already suggested this artist. The team has the suggestion, there is nothing more to do.",
+        wrongLink: "Paste a full address, for example https://open.spotify.com/…",
       };
 
   function updateField<Key extends keyof RecommendationFormState>(key: Key, value: RecommendationFormState[Key]) {
@@ -181,7 +189,8 @@ export function ArtistRecommendationForm() {
           const nextErrors: Partial<Record<keyof RecommendationFormState, string>> = {};
 
           if (payload.errors.artist_name?.[0]) {
-            nextErrors.artistName = payload.errors.artist_name[0];
+            const said = payload.errors.artist_name[0]; // the API writes these two in English only
+            nextErrors.artistName = /already exists/.test(said) ? copy.here : /already been recommended/.test(said) ? copy.already : said;
           }
           if (payload.errors.recommender_name?.[0]) {
             nextErrors.recommenderName = payload.errors.recommender_name[0];
@@ -189,9 +198,8 @@ export function ArtistRecommendationForm() {
           if (payload.errors.recommender_email?.[0]) {
             nextErrors.recommenderEmail = payload.errors.recommender_email[0];
           }
-          const linkError = Object.keys(payload.errors).find((key) => key.endsWith("_url") || key === "impact_notes");
-          if (linkError) {
-            nextErrors.artistLink = payload.errors[linkError][0];
+          if (Object.keys(payload.errors).some((key) => key.endsWith("_url") || key === "impact_notes")) {
+            nextErrors.artistLink = copy.wrongLink;
           }
           if (payload.errors.standout_track?.[0]) {
             nextErrors.standoutTrack = payload.errors.standout_track[0];
@@ -206,7 +214,7 @@ export function ArtistRecommendationForm() {
           setFieldErrors(nextErrors);
           const wrong = document.getElementById(FIELD_IDS.find(([key]) => nextErrors[key])?.[1] ?? "");
           wrong?.focus({ preventScroll: true });
-          wrong?.scrollIntoView({ block: "center" });
+          wrong?.scrollIntoView({ block: "start" });
           if (!wrong) setSubmitError(payload.message || copy.genericError);
         } else {
           setSubmitError(payload?.message || copy.genericError);
@@ -293,7 +301,7 @@ export function ArtistRecommendationForm() {
                     </div>
                   </div>
 
-                  {submitError ? <div className="card alert" role="alert">{submitError}</div> : null}
+                  {submitError ? <div className="card alert" role="alert" ref={failed} style={{ scrollMarginBlock: "100px 240px" /* the bar on top, the cookie banner below */ }}>{submitError}</div> : null}
                   <button type="submit" className="pill pill-lime" disabled={isSubmitting} style={{ width: "100%" }}>{isSubmitting ? copy.submitLoading : copy.submit}</button>
                 </form>
               )}

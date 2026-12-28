@@ -16,13 +16,14 @@ export function Contact({ ouvert, locale, sujet, apropos }: { ouvert: boolean; l
   const [v, setV] = useState({ nom: "", mail: "", sujet: sujet && SUJETS.includes(sujet) ? sujet : SUJETS[0], message: apropos ? `${t("À propos de")} ${apropos} : ` : "", site: "" });
   const [f, setF] = useState<Fautes>({});
   const [etat, setEtat] = useState<"" | "envoi" | "fait">("");
-  const debut = useRef(0), part = useRef(false), formulaire = useRef<HTMLFormElement>(null), fait = useRef<HTMLDivElement>(null);
+  const debut = useRef(0), part = useRef(false), formulaire = useRef<HTMLFormElement>(null), fait = useRef<HTMLDivElement>(null), rate = useRef<HTMLParagraphElement>(null);
   useEffect(() => { debut.current = Date.now(); }, []);
   useEffect(() => { // la page raccourcit : sans cela, la confirmation reste au-dessus de l'écran
     if (etat !== "fait") return;
     fait.current?.focus({ preventScroll: true }); // le lecteur d'écran la lit
     fait.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [etat]);
+  useEffect(() => { if (f.tout) rate.current?.scrollIntoView({ block: "nearest" }); }, [f.tout]);
   const champ = (k: "nom" | "mail" | "message") => ({
     value: v[k],
     onChange: (e: { target: { value: string } }) => {
@@ -84,7 +85,7 @@ export function Contact({ ouvert, locale, sujet, apropos }: { ouvert: boolean; l
             </div>
             <div className="pot" aria-hidden="true"><label htmlFor="c-site">{t("Ne remplis pas ce champ")}</label><input id="c-site" name="site" tabIndex={-1} autoComplete="off" value={v.site} onChange={(e) => setV((x) => ({ ...x, site: e.target.value }))} /></div>
             <p className="doux" style={{ fontSize: 15 }}>{t("Tes informations servent seulement à te répondre.")} <Link href="/privacy">{t("Confidentialité")}</Link></p>
-            <div className="liens" style={{ alignItems: "center" }}><button className="btn p" type="submit" disabled={etat === "envoi"}>{t(etat === "envoi" ? "Envoi…" : "Envoyer")}</button><p className="err" role="alert">{f.tout ? t(f.tout) : ""}{f.tout && f.tout !== ATTENDS && <> {t("Ou écris-nous à")} <a href="mailto:hello@rapgospel.org" style={{ textDecoration: "underline" }}>hello@rapgospel.org</a>.</>}</p></div>
+            <div className="liens" style={{ alignItems: "center" }}><button className="btn p" type="submit" disabled={etat === "envoi"}>{t(etat === "envoi" ? "Envoi…" : "Envoyer")}</button><p className="err" role="alert" ref={rate} style={{ scrollMarginBlock: "100px 240px" /* la barre du haut, le bandeau des cookies en bas */ }}>{f.tout ? t(f.tout) : ""}{f.tout && f.tout !== ATTENDS && <> {t("Ou écris-nous à")} <a href="mailto:hello@rapgospel.org" style={{ textDecoration: "underline" }}>hello@rapgospel.org</a>.</>}</p></div>
           </form>
         )}
       </div>
