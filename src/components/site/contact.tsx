@@ -48,8 +48,8 @@ export function Contact({ ouvert, locale, sujet, apropos }: { ouvert: boolean; l
         {!ouvert ? (
           <div>
             <h2>{t("Le formulaire arrive")}</h2>
-            <p style={{ margin: "16px 0 24px", fontSize: 18 }}>{t("En attendant, écris-nous sur TikTok. On lit tous les messages.")}</p>
-            <a className="btn p" href="https://www.tiktok.com/@rapgospel.org">{t("Nous écrire sur TikTok")}</a>
+            <p style={{ margin: "16px 0 24px", fontSize: 18 }}>{t("En attendant, écris-nous par e-mail ou sur TikTok. On lit tous les messages.")}</p>
+            <div className="liens"><a className="btn p" href="mailto:hello@rapgospel.org">{t("Nous écrire par e-mail")}</a><a className="btn" href="https://www.tiktok.com/@rapgospel.org">{t("Nous écrire sur TikTok")}</a></div>
           </div>
         ) : etat === "fait" ? (
           <div role="status">
@@ -77,7 +77,7 @@ export function Contact({ ouvert, locale, sujet, apropos }: { ouvert: boolean; l
       </div>
       <div>
         <h2 style={{ fontSize: "clamp(22px,2.5vw,30px)", marginBottom: 18 }}>{t("Nous suivre")}</h2>
-        <ul className="mails"><li><a href="https://www.tiktok.com/@rapgospel.org"><span>TikTok</span><b>@rapgospel.org</b></a></li></ul>
+        <ul className="mails"><li><a href="mailto:hello@rapgospel.org"><span>{t("E-mail")}</span><b>hello@rapgospel.org</b></a></li><li><a href="https://www.tiktok.com/@rapgospel.org"><span>TikTok</span><b>@rapgospel.org</b></a></li></ul>
         <div className="cb" aria-hidden="true"><Bonhomme pose="montre" className="c1" /><Bonhomme pose="pouce" className="c2" /><Bonhomme pose="perdu" className="c3" /></div>
       </div>
     </section>
