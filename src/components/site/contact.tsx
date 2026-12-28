@@ -16,13 +16,21 @@ export function Contact({ ouvert, locale, sujet, apropos }: { ouvert: boolean; l
   const [v, setV] = useState({ nom: "", mail: "", sujet: sujet && SUJETS.includes(sujet) ? sujet : SUJETS[0], message: apropos ? `${t("À propos de")} ${apropos} : ` : "", site: "" });
   const [f, setF] = useState<Fautes>({});
   const [etat, setEtat] = useState<"" | "envoi" | "fait">("");
-  const debut = useRef(0), part = useRef(false), formulaire = useRef<HTMLFormElement>(null), encore = useRef<HTMLButtonElement>(null);
+  const debut = useRef(0), part = useRef(false), formulaire = useRef<HTMLFormElement>(null), fait = useRef<HTMLDivElement>(null);
   useEffect(() => { debut.current = Date.now(); }, []);
-  useEffect(() => { if (etat === "fait") encore.current?.focus(); }, [etat]);
+  useEffect(() => { // la page raccourcit : sans cela, la confirmation reste au-dessus de l'écran
+    if (etat !== "fait") return;
+    fait.current?.focus({ preventScroll: true }); // le lecteur d'écran la lit
+    fait.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [etat]);
   const champ = (k: "nom" | "mail" | "message") => ({
     value: v[k],
-    onChange: (e: { target: { value: string } }) => setV((x) => ({ ...x, [k]: e.target.value })),
-    onBlur: () => setF((x) => ({ ...x, [k]: fautes(v.nom, v.mail, v.message)[k] })),
+    onChange: (e: { target: { value: string } }) => {
+      const suite = { ...v, [k]: e.target.value }, reste = fautes(suite.nom, suite.mail, suite.message)[k];
+      setV((x) => ({ ...x, [k]: e.target.value }));
+      setF((x) => (x[k] && x[k] !== reste ? { ...x, [k]: undefined } : x)); // une erreur corrigée part tout de suite ; une nouvelle attend la sortie du champ
+    },
+    onBlur: (e: { target: { value: string } }) => { const suite = { ...v, [k]: e.target.value }; setF((x) => ({ ...x, [k]: fautes(suite.nom, suite.mail, suite.message)[k] })); },
     "aria-invalid": f[k] ? true : undefined,
   });
   async function envoie(e: React.FormEvent) {
@@ -57,10 +65,10 @@ export function Contact({ ouvert, locale, sujet, apropos }: { ouvert: boolean; l
             <div className="liens"><a className="btn p" href="mailto:hello@rapgospel.org">{t("Nous écrire par e-mail")}</a><a className="btn" href="https://www.tiktok.com/@rapgospel.org">{t("Nous écrire sur TikTok")}</a></div>
           </div>
         ) : etat === "fait" ? (
-          <div role="status">
+          <div role="status" ref={fait} tabIndex={-1} style={{ outline: "none", scrollMarginTop: 100 }}>
             <h2>{t("Message envoyé")}</h2>
             <p style={{ margin: "16px 0 24px", fontSize: 18 }}>{t("Merci. On te répond à l'adresse que tu as donnée.")}</p>
-            <button className="btn" type="button" ref={encore} onClick={() => { setV((x) => ({ ...x, message: "" })); setF({}); setEtat(""); debut.current = Date.now(); }}>{t("Nouveau message")}</button>
+            <button className="btn" type="button" onClick={() => { setV((x) => ({ ...x, message: "" })); setF({}); setEtat(""); debut.current = Date.now(); }}>{t("Nouveau message")}</button>
           </div>
         ) : (
           <form className="form" ref={formulaire} noValidate onSubmit={envoie}>
