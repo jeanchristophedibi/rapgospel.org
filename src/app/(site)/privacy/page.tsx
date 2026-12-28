@@ -73,7 +73,7 @@ const textes = {
       {
         heading: "8. Contact",
         content:
-          "Pour toute question sur la confidentialité ou pour exercer tes droits, contacte-nous à privacy@rapgospel.org ou depuis notre page Contacts.",
+          "Pour toute question sur la confidentialité ou pour exercer tes droits, contacte-nous à hello@rapgospel.org ou depuis notre page Contacts.",
       },
     ],
   },
@@ -135,7 +135,7 @@ const textes = {
       {
         heading: "8. Contact",
         content:
-          "For any privacy-related questions or to exercise your rights, please contact us at privacy@rapgospel.org or through our Contact page.",
+          "For any privacy-related questions or to exercise your rights, please contact us at hello@rapgospel.org or through our Contact page.",
       },
     ],
   },
