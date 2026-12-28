@@ -157,7 +157,7 @@ export function ArtistRecommendationForm() {
 
     sending.current = true;
     try {
-      const response = await listenerFetch(`${apiBaseUrl}/api/v1/artist-recommendations`, {
+      const response = await listenerFetch(`${apiBaseUrl}/artist-recommendations`, {
         method: "POST",
         headers: {
           Accept: "application/json",
