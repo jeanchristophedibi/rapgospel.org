@@ -76,7 +76,7 @@ export function Contact({ ouvert, locale, sujet, apropos }: { ouvert: boolean; l
         )}
       </div>
       <div>
-        <h2 style={{ fontSize: "clamp(22px,2.5vw,30px)", marginBottom: 18 }}>{t("Nous suivre")}</h2>
+        <h2 style={{ fontSize: "clamp(22px,2.5vw,30px)", marginBottom: 18 }}>{t("Nous joindre")}</h2>
         <ul className="mails"><li><a href="mailto:hello@rapgospel.org"><span>{t("E-mail")}</span><b>hello@rapgospel.org</b></a></li><li><a href="https://www.tiktok.com/@rapgospel.org"><span>TikTok</span><b>@rapgospel.org</b></a></li></ul>
         <div className="cb" aria-hidden="true"><Bonhomme pose="montre" className="c1" /><Bonhomme pose="pouce" className="c2" /><Bonhomme pose="perdu" className="c3" /></div>
       </div>

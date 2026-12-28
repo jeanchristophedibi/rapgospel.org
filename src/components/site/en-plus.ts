@@ -24,6 +24,7 @@ export const EN_PLUS: Record<string, string> = {
   "En attendant, écris-nous par e-mail ou sur TikTok. On lit tous les messages.": "In the meantime, write to us by email or on TikTok. We read every message.",
   "Nous écrire par e-mail": "Write to us by email",
   "E-mail": "Email",
+  "Nous joindre": "Reach us",
   "Nous écrire sur TikTok": "Write to us on TikTok",
   "Vérifie ce que tu as écrit, puis réessaie.": "Check what you wrote, then try again.",
   "Le message n'est pas parti. Réessaie dans un moment.": "The message was not sent. Try again in a moment.",
