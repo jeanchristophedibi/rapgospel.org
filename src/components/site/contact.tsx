@@ -8,13 +8,15 @@ import { SUJETS, fautes, type Fautes } from "./contact-regles";
 import { Bonhomme } from "./images";
 import { traducteur } from "./texte";
 
+const ATTENDS = "Un instant, puis réessaie.";
+
 /** La page des contacts. `ouvert` : l'envoi est branché sur le serveur. Sinon le formulaire n'est pas montré : on ne fait pas croire qu'un message est parti. */
 export function Contact({ ouvert, locale, sujet, apropos }: { ouvert: boolean; locale: Locale; sujet?: string; apropos?: string }) {
   const t = traducteur(locale);
   const [v, setV] = useState({ nom: "", mail: "", sujet: sujet && SUJETS.includes(sujet) ? sujet : SUJETS[0], message: apropos ? `${t("À propos de")} ${apropos} : ` : "", site: "" });
   const [f, setF] = useState<Fautes>({});
   const [etat, setEtat] = useState<"" | "envoi" | "fait">("");
-  const debut = useRef(0), formulaire = useRef<HTMLFormElement>(null), encore = useRef<HTMLButtonElement>(null);
+  const debut = useRef(0), part = useRef(false), formulaire = useRef<HTMLFormElement>(null), encore = useRef<HTMLButtonElement>(null);
   useEffect(() => { debut.current = Date.now(); }, []);
   useEffect(() => { if (etat === "fait") encore.current?.focus(); }, [etat]);
   const champ = (k: "nom" | "mail" | "message") => ({
@@ -25,12 +27,13 @@ export function Contact({ ouvert, locale, sujet, apropos }: { ouvert: boolean; l
   });
   async function envoie(e: React.FormEvent) {
     e.preventDefault();
-    if (etat) return;
+    if (part.current) return; // deux appuis très rapides arrivent avant que « etat » ait changé
     const g = fautes(v.nom, v.mail, v.message);
     setF(g);
     const premier = (["nom", "mail", "message"] as const).find((k) => g[k]);
     if (premier) return void formulaire.current?.querySelector<HTMLElement>(`[name=${premier}]`)?.focus();
-    if (Date.now() - debut.current < 3000) return setF({ tout: "Un instant, puis réessaie." });
+    if (Date.now() - debut.current < 3000) return setF({ tout: ATTENDS });
+    part.current = true;
     setEtat("envoi");
     try {
       const r = await fetch("/contact/envoyer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...v, attente: Date.now() - debut.current }) });
@@ -38,6 +41,8 @@ export function Contact({ ouvert, locale, sujet, apropos }: { ouvert: boolean; l
       setF({ tout: r.status === 429 ? "Tu as déjà envoyé trois messages. Réessaie plus tard." : r.status === 422 ? "Vérifie ce que tu as écrit, puis réessaie." : "Le message n'est pas parti. Réessaie dans un moment." });
     } catch {
       setF({ tout: "Le message n'est pas parti. Vérifie ta connexion, puis réessaie." });
+    } finally {
+      part.current = false;
     }
     setEtat("");
   }
@@ -67,11 +72,11 @@ export function Contact({ ouvert, locale, sujet, apropos }: { ouvert: boolean; l
             <div>
               <label htmlFor="c-msg">{t("Message")}</label>
               <textarea id="c-msg" name="message" required rows={6} maxLength={2000} placeholder={t("Ton message…")} aria-describedby="e-msg c-cpt" {...champ("message")} />
-              <div className="sous"><p className="err" id="e-msg" role="alert">{f.message ? t(f.message) : ""}</p><span id="c-cpt">{v.message.length} / 2000</span></div>
+              <div className="sous"><p className="err" id="e-msg" role="alert">{f.message ? t(f.message) : ""}</p><span id="c-cpt" style={{ flexShrink: 0 }}>{v.message.length} / 2000</span></div>
             </div>
             <div className="pot" aria-hidden="true"><label htmlFor="c-site">{t("Ne remplis pas ce champ")}</label><input id="c-site" name="site" tabIndex={-1} autoComplete="off" value={v.site} onChange={(e) => setV((x) => ({ ...x, site: e.target.value }))} /></div>
             <p className="doux" style={{ fontSize: 15 }}>{t("Tes informations servent seulement à te répondre.")} <Link href="/privacy">{t("Confidentialité")}</Link></p>
-            <div className="liens" style={{ alignItems: "center" }}><button className="btn p" type="submit" disabled={etat === "envoi"}>{t(etat === "envoi" ? "Envoi…" : "Envoyer")}</button><p className="err" role="alert">{f.tout ? t(f.tout) : ""}</p></div>
+            <div className="liens" style={{ alignItems: "center" }}><button className="btn p" type="submit" disabled={etat === "envoi"}>{t(etat === "envoi" ? "Envoi…" : "Envoyer")}</button><p className="err" role="alert">{f.tout ? t(f.tout) : ""}{f.tout && f.tout !== ATTENDS && <> {t("Ou écris-nous à")} <a href="mailto:hello@rapgospel.org" style={{ textDecoration: "underline" }}>hello@rapgospel.org</a>.</>}</p></div>
           </form>
         )}
       </div>
