@@ -187,7 +187,7 @@ export const EN: Record<string, string> = {
  "Télécharge le fichier, puis ouvre-le.": "Download the file, then open it.",
  "Si ton téléphone le demande, autorise l'installation depuis ton navigateur.": "If your phone asks, allow installs from your browser.",
  "Touche « Installer ».": "Tap “Install”.",
- "Android 7 ou plus récent, 51 Mo. Sans passer par le Play Store.": "Android 7 or later, 51 MB. No Play Store needed.",
+ "Android 7 ou plus récent, 52 Mo. Sans passer par le Play Store.": "Android 7 or later, 52 MB. No Play Store needed.",
  "Sur iPhone et iPad": "On iPhone and iPad",
  "Ouvre app.rapgospel.org dans Safari.": "Open app.rapgospel.org in Safari.",
  "Touche le bouton Partager. S'il n'est pas visible, touche d'abord « ••• ».": "Tap the Share button. If you don't see it, tap “•••” first.",

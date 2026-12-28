@@ -8,7 +8,7 @@ import type { T } from "./texte";
 import { Va } from "./va";
 
 /** Le fichier d'installation Android (le même que sur l'ancienne page /app). */
-const ANDROID = "https://github.com/jeanchristophedibi/rapgospel.org/releases/download/app-0.1.1/rapgospel-0.1.1.apk";
+const ANDROID = "https://github.com/jeanchristophedibi/rapgospel.org/releases/download/app-0.2.0/rapgospel-0.2.0.apk";
 const TIKTOK = "https://www.tiktok.com/@rapgospel.org";
 
 /** L'app : ce qu'elle fait, puis comment l'installer. Le téléphone du visiteur passe en premier. */
@@ -17,7 +17,7 @@ export function PageApp({ titres, iphone, t }: { titres: Titre[]; iphone: boolea
     <div key="a">
       <h2>{t("Sur Android")}</h2>
       <ol className="pas"><li>{t("Télécharge le fichier, puis ouvre-le.")}</li><li>{t("Si ton téléphone le demande, autorise l'installation depuis ton navigateur.")}</li><li>{t("Touche « Installer ».")}</li></ol>
-      <p className="doux">{t("Android 7 ou plus récent, 51 Mo. Sans passer par le Play Store.")}</p>
+      <p className="doux">{t("Android 7 ou plus récent, 52 Mo. Sans passer par le Play Store.")}</p>
       <p style={{ marginTop: 20 }}><a className="btn p" href={ANDROID}>{t("Télécharger pour Android")}</a></p>
     </div>
   );
