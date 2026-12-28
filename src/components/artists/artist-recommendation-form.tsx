@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { LpFooter } from "@/components/landing/lp-footer";
 import { NavbarSection } from "@/components/sections/navbar-section";
@@ -17,6 +17,8 @@ type RecommendationFormState = {
   standoutTrack: string;
   recommendationReason: string;
   consent: boolean;
+  /** Hidden from people: only a robot fills it, and the API then keeps nothing. */
+  site: string;
 };
 
 const INITIAL_FORM: RecommendationFormState = {
@@ -28,16 +30,20 @@ const INITIAL_FORM: RecommendationFormState = {
   standoutTrack: "",
   recommendationReason: "",
   consent: false,
+  site: "",
 };
 
+/** Where each error goes, in the order of the form. */
+const FIELD_IDS: [keyof RecommendationFormState, string][] = [["recommenderName", "r-name"], ["recommenderEmail", "r-email"], ["artistName", "a-name"], ["artistLink", "a-link"], ["standoutTrack", "e-track"], ["recommendationReason", "e-reason"], ["consent", "e-consent"]];
+
+const PLATFORMS: [RegExp, string][] = [[/(^|\.)spotify\.com$/, "spotify"], [/(^|\.)(youtube\.com|youtu\.be)$/, "youtube"], [/(^|\.)instagram\.com$/, "instagram"], [/(^|\.)deezer\.com$/, "deezer"]];
 /** One link is asked; the API keeps one field per platform, so the link goes where its site says. */
 function platformFields(link: string): Record<string, string> {
   const url = link.trim();
   if (!url) return {};
-  if (/spotify\.com/i.test(url)) return { artist_spotify_url: url };
-  if (/youtube\.com|youtu\.be/i.test(url)) return { artist_youtube_url: url };
-  if (/instagram\.com/i.test(url)) return { artist_instagram_url: url };
-  if (/deezer\.com/i.test(url)) return { artist_deezer_url: url };
+  const host = URL.canParse(url) ? new URL(url).hostname : "";
+  const [, platform] = PLATFORMS.find(([rule]) => rule.test(host)) ?? [];
+  if (platform) return { [`artist_${platform}_url`]: url };
   return { impact_notes: `Lien : ${url}` };
 }
 
@@ -48,6 +54,13 @@ export function ArtistRecommendationForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof RecommendationFormState, string>>>({});
+  const sending = useRef(false), done = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { // the page gets shorter: without this, the confirmation stays above the screen
+    if (!submitted) return;
+    done.current?.focus({ preventScroll: true }); // read by screen readers
+    done.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [submitted]);
 
   const copy = locale === "fr"
     ? {
@@ -75,6 +88,7 @@ export function ArtistRecommendationForm() {
         reset: "Recommander un autre artiste",
         browse: "Retour aux artistes",
         genericError: "Impossible d'envoyer la recommandation pour le moment.",
+        trap: "Ne remplis pas ce champ",
       }
     : {
         back: "Back to artists",
@@ -101,6 +115,7 @@ export function ArtistRecommendationForm() {
         reset: "Recommend another artist",
         browse: "Back to artists",
         genericError: "Unable to send the recommendation right now.",
+        trap: "Leave this field empty",
       };
 
   function updateField<Key extends keyof RecommendationFormState>(key: Key, value: RecommendationFormState[Key]) {
@@ -120,6 +135,7 @@ export function ArtistRecommendationForm() {
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (sending.current) return; // two very quick taps come before the button is disabled
     setIsSubmitting(true);
     setSubmitError("");
     setFieldErrors({});
@@ -131,6 +147,7 @@ export function ArtistRecommendationForm() {
       return;
     }
 
+    sending.current = true;
     try {
       const response = await listenerFetch(`${apiBaseUrl}/api/v1/artist-recommendations`, {
         method: "POST",
@@ -147,6 +164,7 @@ export function ArtistRecommendationForm() {
           standout_track: form.standoutTrack,
           recommendation_reason: form.recommendationReason,
           consent: form.consent,
+          site: form.site,
           ...platformFields(form.artistLink),
         }),
       });
@@ -171,6 +189,10 @@ export function ArtistRecommendationForm() {
           if (payload.errors.recommender_email?.[0]) {
             nextErrors.recommenderEmail = payload.errors.recommender_email[0];
           }
+          const linkError = Object.keys(payload.errors).find((key) => key.endsWith("_url") || key === "impact_notes");
+          if (linkError) {
+            nextErrors.artistLink = payload.errors[linkError][0];
+          }
           if (payload.errors.standout_track?.[0]) {
             nextErrors.standoutTrack = payload.errors.standout_track[0];
           }
@@ -182,7 +204,10 @@ export function ArtistRecommendationForm() {
           }
 
           setFieldErrors(nextErrors);
-          setSubmitError(payload.message || payload.errors.artist_name?.[0] || copy.genericError);
+          const wrong = document.getElementById(FIELD_IDS.find(([key]) => nextErrors[key])?.[1] ?? "");
+          wrong?.focus({ preventScroll: true });
+          wrong?.scrollIntoView({ block: "center" });
+          if (!wrong) setSubmitError(payload.message || copy.genericError);
         } else {
           setSubmitError(payload?.message || copy.genericError);
         }
@@ -194,6 +219,7 @@ export function ArtistRecommendationForm() {
     } catch {
       setSubmitError(copy.genericError);
     } finally {
+      sending.current = false;
       setIsSubmitting(false);
     }
   }
@@ -226,7 +252,7 @@ export function ArtistRecommendationForm() {
           <section className="sec">
             <div className="wrap stack">
               {submitted ? (
-                <div className="card done" role="status">
+                <div className="card done" role="status" ref={done} tabIndex={-1} style={{ outline: "none", scrollMarginTop: 100 }}>
                   <h2 className="disp" style={{ fontSize: "clamp(32px, 5vw, 56px)" }}>{copy.success}</h2>
                   <p style={{ marginTop: 16, color: "var(--mute)" }}>{copy.successBody}</p>
                   <div className="cta">
@@ -237,14 +263,14 @@ export function ArtistRecommendationForm() {
               ) : (
                 <form onSubmit={handleSubmit} className="stack">
                   <p className="mono" style={{ color: "var(--dim)" }}>{copy.requiredHint}</p>
-                  {submitError ? <div className="card alert" role="alert">{submitError}</div> : null}
+                  <div aria-hidden="true" style={{ position: "absolute", left: -9999, width: 1, height: 1, overflow: "hidden" }}><label htmlFor="r-site">{copy.trap}</label><input id="r-site" name="site" tabIndex={-1} autoComplete="off" value={form.site} onChange={(e) => updateField("site", e.target.value)} /></div>
 
                   <div className="card">
                     <p className="mono lime">{copy.you}</p>
                     <div className="form">
                       <div className="row">
-                        {field("r-name", copy.name, <input id="r-name" required autoComplete="name" value={form.recommenderName} onChange={(e) => updateField("recommenderName", e.target.value)} />, true, fieldErrors.recommenderName)}
-                        {field("r-email", copy.email, <input id="r-email" required type="email" autoComplete="email" value={form.recommenderEmail} onChange={(e) => updateField("recommenderEmail", e.target.value)} />, true, fieldErrors.recommenderEmail)}
+                        {field("r-name", copy.name, <input id="r-name" required maxLength={255} autoComplete="name" value={form.recommenderName} onChange={(e) => updateField("recommenderName", e.target.value)} />, true, fieldErrors.recommenderName)}
+                        {field("r-email", copy.email, <input id="r-email" required maxLength={255} type="email" autoComplete="email" value={form.recommenderEmail} onChange={(e) => updateField("recommenderEmail", e.target.value)} />, true, fieldErrors.recommenderEmail)}
                       </div>
                     </div>
                   </div>
@@ -253,20 +279,21 @@ export function ArtistRecommendationForm() {
                     <p className="mono lime">{copy.artist}</p>
                     <div className="form">
                       <div className="row">
-                        {field("a-name", copy.artistName, <input id="a-name" required value={form.artistName} onChange={(e) => updateField("artistName", e.target.value)} />, true, fieldErrors.artistName)}
-                        {field("a-city", copy.city, <input id="a-city" value={form.artistCity} onChange={(e) => updateField("artistCity", e.target.value)} />)}
+                        {field("a-name", copy.artistName, <input id="a-name" required maxLength={255} value={form.artistName} onChange={(e) => updateField("artistName", e.target.value)} />, true, fieldErrors.artistName)}
+                        {field("a-city", copy.city, <input id="a-city" maxLength={255} value={form.artistCity} onChange={(e) => updateField("artistCity", e.target.value)} />)}
                       </div>
-                      {field("a-link", copy.link, <input id="a-link" type="url" inputMode="url" value={form.artistLink} onChange={(e) => updateField("artistLink", e.target.value)} placeholder={copy.linkHint} />)}
-                      {field("e-track", copy.standoutTrack, <input id="e-track" required value={form.standoutTrack} onChange={(e) => updateField("standoutTrack", e.target.value)} />, true, fieldErrors.standoutTrack)}
-                      {field("e-reason", copy.reason, <textarea id="e-reason" required rows={4} value={form.recommendationReason} onChange={(e) => updateField("recommendationReason", e.target.value)} placeholder={copy.reasonPlaceholder} />, true, fieldErrors.recommendationReason)}
+                      {field("a-link", copy.link, <input id="a-link" type="url" maxLength={2048} inputMode="url" value={form.artistLink} onChange={(e) => updateField("artistLink", e.target.value)} placeholder={copy.linkHint} />, false, fieldErrors.artistLink)}
+                      {field("e-track", copy.standoutTrack, <input id="e-track" required maxLength={255} value={form.standoutTrack} onChange={(e) => updateField("standoutTrack", e.target.value)} />, true, fieldErrors.standoutTrack)}
+                      {field("e-reason", copy.reason, <textarea id="e-reason" required maxLength={3000} rows={4} value={form.recommendationReason} onChange={(e) => updateField("recommendationReason", e.target.value)} placeholder={copy.reasonPlaceholder} />, true, fieldErrors.recommendationReason)}
                       <label className="check">
-                        <input required type="checkbox" checked={form.consent} onChange={(e) => updateField("consent", e.target.checked)} />
+                        <input id="e-consent" required type="checkbox" checked={form.consent} onChange={(e) => updateField("consent", e.target.checked)} />
                         <span>{copy.consent}</span>
                       </label>
                       {fieldErrors.consent ? <p className="err" role="alert">{fieldErrors.consent}</p> : null}
                     </div>
                   </div>
 
+                  {submitError ? <div className="card alert" role="alert">{submitError}</div> : null}
                   <button type="submit" className="pill pill-lime" disabled={isSubmitting} style={{ width: "100%" }}>{isSubmitting ? copy.submitLoading : copy.submit}</button>
                 </form>
               )}

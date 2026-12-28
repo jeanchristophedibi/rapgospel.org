@@ -2,7 +2,7 @@
 
 .rg{color-scheme:light;--noir:#f7f6ee;--gris:#e8e7da;--trait:#d5d4c4;--doux:#575b4c;--blanc:#14150f;--encre:#fbfbf5;--creme:#ecebdd;--lime:#a6f01e;--titre:italic 900 1em/1 var(--font-archivo),"Arial Black",sans-serif}
 .rg .nuit,html.dark .rg,.rg .ec{--noir:#0c0d0a;--gris:#191b15;--trait:#33372c;--doux:#b9bdae;--blanc:#f7f7f0;--encre:#14150f;background:var(--noir);color:var(--blanc);color-scheme:dark}
-.rg *{box-sizing:border-box;min-width:0}.rg{scroll-padding-top:84px}
+.rg *{box-sizing:border-box;min-width:0}.rg [id]{scroll-margin-top:var(--hh,66px)}
 .rg{margin:0;background:var(--noir);color:var(--blanc);font:16px/1.6 var(--font-inter),system-ui,sans-serif;overflow-x:clip}
 .rg h1,.rg h2,.rg h3,.rg .g{font:var(--titre);font-stretch:125%;margin:0;text-wrap:balance;overflow-wrap:break-word;letter-spacing:-.01em}
 .rg h1{font-size:clamp(36px,6.4vw,84px)}.rg h2{font-size:clamp(27px,3.8vw,48px)}.rg h3{font-size:19px;line-height:1.15}
