@@ -48,7 +48,7 @@ const textes = {
       {
         heading: "4. Durée de conservation des données",
         content:
-          "Nous conservons tes données personnelles aussi longtemps que ton compte est actif ou que cela est nécessaire pour fournir les services. Tu peux demander la suppression de ton compte et des données associées à tout moment en nous contactant.",
+          "Nous conservons tes données personnelles aussi longtemps que ton compte est actif ou que cela est nécessaire pour fournir les services. Tu peux supprimer ton compte à tout moment depuis l'app : Paramètres, puis «\u00a0Supprimer mon compte\u00a0». Notre équipe en garde une copie 30 jours, puis elle est effacée pour de bon. Si c'est une erreur, écris avant à hello@rapgospel.org. Si tu n'arrives plus à te connecter, écris-nous à la même adresse pour supprimer ton compte. Tes écoutes restent comptées, sans ton nom. Si tu es artiste, tu choisis si ta page et ta musique restent en ligne ; tes articles déjà publiés restent, sans ton nom d'auteur.",
       },
       {
         heading: "5. Tes droits",
@@ -110,7 +110,7 @@ const textes = {
       {
         heading: "4. Data Retention",
         content:
-          "We retain your personal data for as long as your account is active or as needed to provide services. You may request deletion of your account and associated data at any time by contacting us.",
+          "We retain your personal data for as long as your account is active or as needed to provide services. You can delete your account at any time from the app: Settings, then \"Delete my account\". Our team keeps a copy for 30 days, then it is erased for good. If it's a mistake, write to hello@rapgospel.org before then. If you can no longer sign in, write to us at the same address to have it deleted. Your plays stay counted, without your name. If you are an artist, you choose whether your page and your music stay online; your published articles stay, without your name as the author.",
       },
       {
         heading: "5. Your Rights",
