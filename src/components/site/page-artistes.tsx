@@ -28,7 +28,7 @@ export function PageArtistes({ artistes, invites, locale }: { artistes: Artiste[
         <ul className="faces">
           {vus.map((a) => (
             <li key={a.id}>
-              <Link className="face" href={`/artists/${a.id}`}><div><Photo src={a.photo} nom={a.nom} /></div><h3>{a.nom}</h3><p>{a.ville ? `${a.ville}, ` : ""}{t(`${a.titres} titre${a.titres > 1 ? "s" : ""}`)}</p></Link>
+              <Link className="face" href={`/artists/${a.id}`}><div><Photo src={a.photo} nom={a.nom} sizes="(max-width: 520px) 60vw, 370px" /></div><h3>{a.nom}</h3><p>{a.ville ? `${a.ville}, ` : ""}{t(`${a.titres} titre${a.titres > 1 ? "s" : ""}`)}</p></Link>
             </li>
           ))}
         </ul>

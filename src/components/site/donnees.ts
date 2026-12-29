@@ -46,6 +46,9 @@ async function tout(chemin: string): Promise<unknown[]> {
 export const tousLesTitres = async () => (await tout("/tracks")).map(versTitre).filter((t) => t.slug).sort((a, b) => b.date.localeCompare(a.date));
 export const tousLesArtistes = async () => (await tout("/artists")).map(versArtiste).filter((a) => a.id);
 
+/** Les artistes de la bande de l'accueil : l'API les mélange, dans le même ordre pour tous, et en change chaque heure. */
+export const artistesDuMur = async () => listOf((await getPublicJson("/artists?sort=shuffle&per_page=12")).data).map(versArtiste).filter((a) => a.id && a.photo).slice(0, 8);
+
 /** Les chiffres de la scène, calculés sur les titres lus. */
 export function chiffres(titres: Titre[], artistes: Artiste[]) {
   const parAn: Record<string, number> = {};

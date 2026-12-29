@@ -1,3 +1,4 @@
+import { lightPhoto } from "@/lib/image-hosts";
 import { Disque } from "./images";
 import type { Titre } from "./donnees";
 import type { T } from "./texte";
@@ -32,7 +33,7 @@ export function EcranLien({ photo, nom }: { photo?: string; nom: string }) {
   return (
     <div className="ec" aria-hidden="true" style={{ alignItems: "center", textAlign: "center", gap: 10 }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {photo ? <img src={photo} alt="" style={{ width: 84, height: 84, borderRadius: "50%", objectFit: "cover" }} /> : null}
+      {photo ? <img {...lightPhoto(photo)} alt="" style={{ width: 84, height: 84, borderRadius: "50%", objectFit: "cover" }} /> : null}
       <b>{nom}</b>
       {["Spotify", "YouTube", "Apple Music"].map((x) => <span key={x} style={{ width: "100%", maxWidth: 230, border: "1.5px solid #5b6050", borderRadius: 22, padding: 7, fontWeight: 600 }}>{x}</span>)}
     </div>

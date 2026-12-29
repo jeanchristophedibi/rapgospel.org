@@ -1,9 +1,10 @@
 import type { CSSProperties } from "react";
+import { lightPhoto } from "@/lib/image-hosts";
 
-/** La photo d'un artiste, ou son initiale s'il n'en a pas. */
-export function Photo({ src, nom, style }: { src?: string; nom: string; style?: CSSProperties }) {
+/** La photo d'un artiste, ou son initiale s'il n'en a pas. `sizes` : la largeur qu'elle prend, sauf pour les petites rondes. */
+export function Photo({ src, nom, sizes, style }: { src?: string; nom: string; sizes?: string; style?: CSSProperties }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return src ? <img src={src} alt="" loading="lazy" style={style} /> : <span className="rien g" aria-hidden="true">{(nom || "?")[0]}</span>;
+  return src ? <img {...lightPhoto(src, sizes)} alt="" loading="lazy" style={style} /> : <span className="rien g" aria-hidden="true">{(nom || "?")[0]}</span>;
 }
 
 /** Le vinyle rond des listes, avec la photo de l'artiste au centre. */

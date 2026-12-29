@@ -8,6 +8,7 @@ import { Bonhomme, Photo } from "./images";
 import { Echo, Mots } from "./mots";
 import { Recherche, type AChercher } from "./recherche";
 import { jour, minutes, type T } from "./texte";
+import { lightPhoto } from "@/lib/image-hosts";
 import type { Locale } from "@/lib/preferences";
 
 /** Cadrage des portraits du mur, artiste par artiste (le visage reste dans la bande en biais). */
@@ -20,10 +21,10 @@ const HISTOIRES: [string, string, string, string][] = [
 ];
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 
-export function Accueil({ titres, artistes, projets, t, locale }: { titres: Titre[]; artistes: Artiste[]; projets: number; t: T; locale: Locale }) {
+export function Accueil({ titres, artistes, melange, projets, t, locale }: { titres: Titre[]; artistes: Artiste[]; melange: Artiste[]; projets: number; t: T; locale: Locale }) {
   const c = chiffres(titres, artistes);
   const parId = Object.fromEntries(artistes.map((a) => [a.id, a]));
-  const mur = artistes.filter((a) => a.photo).slice(0, 8);
+  const mur = melange.length ? melange : artistes.filter((a) => a.photo).slice(0, 8); // sans réponse au mélange, les plus récents
   const duos = titres.filter((x) => x.invites.length).slice(0, 5);
   const max = Math.max(1, ...c.parAn.map(([, n]) => n));
   const histoires = HISTOIRES.filter(([id]) => parId[id]?.photo);
@@ -47,7 +48,7 @@ export function Accueil({ titres, artistes, projets, t, locale }: { titres: Titr
               {mur.map((a, i) => (
                 <Link key={a.id} href={`/artists/${a.id}`} style={v({ "--i": i })}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={a.photo} alt="" style={v({ "--o": CADRE[a.id] || "50% 30%" })} />
+                  <img {...lightPhoto(a.photo, "(max-width: 760px) 38vw, min(37vw, 500px)")} alt="" style={v({ "--o": CADRE[a.id] || "50% 30%" })} />
                   <span className="g">{a.nom}</span>
                 </Link>
               ))}
@@ -111,9 +112,9 @@ export function Accueil({ titres, artistes, projets, t, locale }: { titres: Titr
       <section className="band clair centre">
         <h2>{t("En ce moment")}</h2>
         <div className="cartes">
-          {titres.slice(0, 6).map((x) => (
+          {titres.slice(0, 6).map((x, i) => (
             <Link key={x.slug} className="act" href={`/tracks/${x.slug}`}>
-              <div><Photo src={x.photo} nom={x.nom} /></div>
+              <div><Photo src={x.photo} nom={x.nom} sizes={i ? "(max-width: 900px) 50vw, 400px" : "(max-width: 560px) 100vw, (max-width: 900px) 50vw, 820px"} /></div>
               <div>
                 <small>{x.sortie || "Single"}</small>
                 <h3>{x.titre}</h3>
@@ -134,7 +135,7 @@ export function Accueil({ titres, artistes, projets, t, locale }: { titres: Titr
             {histoires.map(([id, cadre, titre, mots]) => (
               <article key={id} className="bloc" style={v({ "--f": "#ecebdd", "--c": "#14150f", "--o": cadre })}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={parId[id].photo} alt={parId[id].nom} />
+                <img {...lightPhoto(parId[id].photo, "(max-width: 700px) 100vw, 620px")} alt={parId[id].nom} />
                 <div>
                   <h3>{t(titre)}</h3>
                   <p><Mots k="lu" texte={`«\u00a0${mots}\u00a0»`} /></p>

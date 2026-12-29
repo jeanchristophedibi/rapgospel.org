@@ -51,7 +51,7 @@ export function FicheArtiste({ a, titres, sorties, invite, membres, liens, t, lo
               {liens.map((l) => <a key={l.url} className="btn" href={l.url}>{l.nom}</a>)}
             </div>
           </div>
-          <div className="pb" style={{ "--o": "50% 22%" } as CSSProperties}><Photo src={a.photo} nom={a.nom} /></div>
+          <div className="pb" style={{ "--o": "50% 22%" } as CSSProperties}><Photo src={a.photo} nom={a.nom} sizes="(max-width: 760px) 100vw, 600px" /></div>
         </div>
       </section>
       {bio.length ? (

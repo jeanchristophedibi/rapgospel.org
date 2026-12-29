@@ -11,3 +11,15 @@ export function canOptimizeImage(src: unknown): boolean {
     return false;
   }
 }
+
+const OURS = /^https:\/\/rapgospel\.org\/(media|images\/artists)\//;
+const copy = (src: string, width: number) => `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`;
+/**
+ * What an <img> needs to show an artist's photo at its real size: ours are kept as the artist sent them, up to several MB, and Next makes lighter copies.
+ * `sizes`: the width the photo takes. Without it, a small round one. A photo from elsewhere (Spotify, YouTube) stays as it is.
+ */
+export function lightPhoto(src: string, sizes?: string): { sizes?: string; srcSet?: string; src: string } {
+  if (!OURS.test(src)) return { src };
+  if (!sizes) return { src: copy(src, 256) };
+  return { sizes, srcSet: [384, 640, 1080].map((w) => `${copy(src, w)} ${w}w`).join(", "), src: copy(src, 640) };
+}

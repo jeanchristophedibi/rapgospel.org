@@ -31,7 +31,7 @@ export function FicheSortie({ s, titres, autres, t, locale }: { s: Sortie; titre
         <Echo mot={s.titre} />
         <p className="fil"><Link href="/albums">{t("Albums et EP")}</Link>, <Link href={`/artists/${s.artiste}`}>{s.nom}</Link></p>
         <div className="ft">
-          <div className="vin"><span className="disc"><Photo src={s.photo} nom={s.nom} /></span><div className="av"><Photo src={s.photo} nom={s.nom} /></div></div>
+          <div className="vin"><span className="disc"><Photo src={s.photo} nom={s.nom} /></span><div className="av"><Photo src={s.photo} nom={s.nom} sizes="(max-width: 760px) 80vw, 450px" /></div></div>
           <div>
             <h1 style={{ fontSize: `clamp(30px,${s.titre.length > 12 ? "4.6vw,58px" : "6vw,80px"})` }}><Mots texte={s.titre} /></h1>
             <dl style={{ margin: "26px 0" }}>

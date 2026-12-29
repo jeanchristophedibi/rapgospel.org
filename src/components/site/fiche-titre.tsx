@@ -16,7 +16,7 @@ export function FicheTitre({ x, mot, youtube, spotify, sortie, piste, suite, t, 
         <Echo mot={x.nom} />
         <p className="fil"><Link href="/tracks">{t("Titres")}</Link>, <Link href={`/artists/${x.artiste}`}>{x.nom}</Link></p>
         <div className="ft">
-          <div className="vin"><Disque src={x.photo} nom={x.nom} /><div className="av"><Photo src={x.photo} nom={x.nom} /></div></div>
+          <div className="vin"><Disque src={x.photo} nom={x.nom} /><div className="av"><Photo src={x.photo} nom={x.nom} sizes="(max-width: 760px) 80vw, 450px" /></div></div>
           <div>
             <h1 style={{ fontSize: `clamp(28px,${long ? "4vw,50px" : "6vw,80px"})` }}><Mots texte={x.titre} /></h1>
             <p style={{ fontSize: 20, marginTop: 14 }}>
