@@ -55,7 +55,6 @@ export default async function RootLayout({
         <PreferencesProvider
           defaultLocale={defaults.locale}
           defaultTheme={defaults.theme}
-          defaultCurrency={defaults.currency}
         >
           <VisitBeacon />
           <GoogleTag />

@@ -61,7 +61,7 @@ export function artistJsonLd(site: string, artist: { username: string; full_name
 
 const RELEASE_TYPES: Record<string, string | undefined> = { album: "https://schema.org/AlbumRelease", ep: "https://schema.org/EPRelease" };
 
-export function albumJsonLd(site: string, album: Omit<Recording, "duration" | "release_title"> & { kind: string; release_date?: string; tracks: Recording[] }) {
+export function albumJsonLd(site: string, album: Omit<Recording, "duration" | "release_title"> & { kind: string; release_date?: string; tracks: Pick<Recording, "slug" | "title" | "duration">[] }) {
   return {
     "@context": "https://schema.org",
     "@type": "MusicAlbum",

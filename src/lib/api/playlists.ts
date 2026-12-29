@@ -1,63 +1,8 @@
-import type { Cover, EntityId, Playlist, Track, UserRef } from "@/data/home-data";
-import {
-  mapExternalTrackLinks,
-  normalizeTrackPlaybackMode,
-  normalizeTrackSource,
-} from "@/lib/track-playback";
+import type { Cover, UserRef } from "@/data/home-data";
 
 const DEFAULT_COVER = "/images/default-sq1.jpg";
-const PUBLIC_API_BASE_URL = process.env.NEXT_PUBLIC_RAPGOSPEL_API_URL?.replace(/\/+$/, "") ?? "";
 
-function resolveMediaUrl(value: unknown) {
-  if (typeof value !== "string") {
-    return "";
-  }
-
-  const trimmed = value.trim();
-  if (!trimmed) {
-    return "";
-  }
-
-  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("data:") || trimmed.startsWith("blob:")) {
-    return trimmed;
-  }
-
-  if (!PUBLIC_API_BASE_URL) {
-    return trimmed;
-  }
-
-  const origin = (() => {
-    try {
-      return new URL(PUBLIC_API_BASE_URL).origin;
-    } catch {
-      return "";
-    }
-  })();
-
-  if (!origin) {
-    return trimmed;
-  }
-
-  try {
-    return new URL(trimmed, `${origin}/`).toString();
-  } catch {
-    return trimmed;
-  }
-}
-
-type PlaylistKind = "all" | "playlist" | "album" | "ep" | "demo";
-
-export type PlaylistListItem = Playlist & {
-  kind: Exclude<PlaylistKind, "all">;
-  summary: string;
-  description: string;
-  saves_count: number;
-  release_date?: string;
-};
-
-export type PlaylistDetailItem = PlaylistListItem & {
-  tracks: Track[];
-};
+type PlaylistKind = "playlist" | "album" | "ep" | "demo";
 
 function normalizeCover(value: unknown): Cover {
   if (typeof value === "string" && value) {
@@ -65,7 +10,6 @@ function normalizeCover(value: unknown): Cover {
       small: value,
       medium: value,
       large: value,
-      cropped_image: value,
     };
   }
 
@@ -74,13 +18,11 @@ function normalizeCover(value: unknown): Cover {
     const small = typeof cover.small === "string" && cover.small ? cover.small : DEFAULT_COVER;
     const medium = typeof cover.medium === "string" && cover.medium ? cover.medium : small;
     const large = typeof cover.large === "string" && cover.large ? cover.large : medium;
-    const cropped = typeof cover.cropped_image === "string" && cover.cropped_image ? cover.cropped_image : medium;
 
     return {
       small,
       medium,
       large,
-      cropped_image: cropped,
     };
   }
 
@@ -88,7 +30,6 @@ function normalizeCover(value: unknown): Cover {
     small: DEFAULT_COVER,
     medium: DEFAULT_COVER,
     large: DEFAULT_COVER,
-    cropped_image: DEFAULT_COVER,
   };
 }
 
@@ -114,7 +55,6 @@ function normalizeUser(value: unknown): UserRef {
       username,
       full_name: fullName,
       name: fullName,
-      avatar_url: normalizeCover(user.avatar_url),
     };
   }
 
@@ -122,23 +62,10 @@ function normalizeUser(value: unknown): UserRef {
     username: "rapgospel",
     full_name: "RapGospel",
     name: "RapGospel",
-    avatar_url: normalizeCover(null),
   };
 }
 
-function normalizeId(value: unknown, fallbackKey: string): EntityId {
-  if (typeof value === "number" && Number.isFinite(value)) {
-    return value;
-  }
-
-  if (typeof value === "string" && value) {
-    return value;
-  }
-
-  return fallbackKey;
-}
-
-function normalizeKind(value: unknown): Exclude<PlaylistKind, "all"> {
+function normalizeKind(value: unknown): PlaylistKind {
   if (value === "album" || value === "ep" || value === "demo") {
     return value;
   }
@@ -146,51 +73,28 @@ function normalizeKind(value: unknown): Exclude<PlaylistKind, "all"> {
   return "playlist";
 }
 
-export function mapPlaylistListItem(value: unknown): PlaylistListItem {
+function mapTrack(value: unknown) {
   const item = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
-  const slug = typeof item.slug === "string" ? item.slug : String(item.id ?? "");
 
   return {
-    id: normalizeId(item.id, slug),
-    slug,
+    slug: typeof item.slug === "string" ? item.slug : String(item.id ?? ""),
+    title: typeof item.title === "string" ? item.title : "Untitled track",
+    duration: typeof item.duration === "number" ? item.duration : null,
+  };
+}
+
+export function mapPlaylistDetail(payload: Record<string, unknown>) {
+  const value = payload.playlist ?? payload.data ?? payload;
+  const item = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
+
+  return {
+    slug: typeof item.slug === "string" ? item.slug : String(item.id ?? ""),
     title: typeof item.title === "string" ? item.title : "Untitled playlist",
-    tracks_count: Number(item.tracks_count ?? 0),
     cover_url: normalizeCover(item.cover_url),
     user: normalizeUser(item.user),
     kind: normalizeKind(item.kind),
-    summary: typeof item.summary === "string" ? item.summary : typeof item.description === "string" ? item.description : "",
     description: typeof item.description === "string" ? item.description : typeof item.summary === "string" ? item.summary : "",
-    saves_count: Number(item.saves_count ?? 0),
     release_date: typeof item.release_date === "string" ? item.release_date : undefined,
-  };
-}
-
-function mapTrack(value: unknown): Track {
-  const item = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
-  const slug = typeof item.slug === "string" ? item.slug : String(item.id ?? "");
-
-  return {
-    id: normalizeId(item.id, slug),
-    slug,
-    title: typeof item.title === "string" ? item.title : "Untitled track",
-    cover_url: normalizeCover(item.cover_url),
-    user: normalizeUser(item.user),
-    audio_url: resolveMediaUrl(item.audio_url),
-    source: normalizeTrackSource(item.source),
-    playback_mode: normalizeTrackPlaybackMode(item.playback_mode),
-    redirect_url: typeof item.redirect_url === "string" ? item.redirect_url : "",
-    external_links: mapExternalTrackLinks(item.external_links),
-    duration: typeof item.duration === "number" ? item.duration : null,
-    release_title: typeof item.release_title === "string" ? item.release_title : undefined,
-  };
-}
-
-export function mapPlaylistDetail(payload: Record<string, unknown>): PlaylistDetailItem {
-  const playlist = mapPlaylistListItem(payload.playlist ?? payload.data ?? payload);
-  const tracks = Array.isArray(payload.tracks) ? payload.tracks.map(mapTrack) : [];
-
-  return {
-    ...playlist,
-    tracks,
+    tracks: Array.isArray(payload.tracks) ? payload.tracks.map(mapTrack) : [],
   };
 }

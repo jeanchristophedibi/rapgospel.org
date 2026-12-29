@@ -340,33 +340,6 @@ body:has(.rg-consent)::after { content: ""; display: block; height: 11rem; }
   touch-action: pan-y;
 }
 
-html.rg-reveal-ready [data-rg-reveal] {
-  opacity: 0;
-  transform: translate3d(0, 28px, 0) scale(0.985);
-  filter: blur(10px);
-  transition:
-    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 700ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--rg-reveal-delay, 0ms);
-  will-change: opacity, transform, filter;
-}
-
-html.rg-reveal-ready [data-rg-reveal].is-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  filter: blur(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html.rg-reveal-ready [data-rg-reveal] {
-    opacity: 1;
-    transform: none;
-    filter: none;
-    transition: none;
-  }
-}
-
 @keyframes rg-card-rise {
   0% {
     opacity: 0;
@@ -568,14 +541,14 @@ a:active {
 .bg-brand-500, .bg-brand-600, .bg-brand-700, .hover\:bg-brand-700:hover { color: #141414; }
 .text-brand-500, .text-brand-600 { color: var(--brand-text); }
 
-/* Site-wide brand pass for the inner pages (the home page styles itself under .lp).
+/* Site-wide brand pass for the inner pages (landing.css styles its own pages under .lp).
    Unlayered on purpose so it wins over the per-page Tailwind utilities. */
 :where(h1, h2):not(.lp *, .rg *) { font-family: var(--font-archivo), "Arial Black", sans-serif; font-style: italic; font-weight: 900; font-stretch: 112%; font-variation-settings: "wdth" 112; text-transform: uppercase; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 
 /* Titres d'affiche : taille fluide. La police est étirée à 112 %, un mot de 9 lettres ne tient pas
    sur un téléphone à 60 px fixes (il se coupait en pleine lettre). Chaque classe plafonne à l'ancienne taille. */
 .rg-title-md { font-size: clamp(2rem, 10.5vw, 4.5rem); line-height: 0.9; }
-.dark :is(.bg-black, .bg-zinc-950, .bg-stone-950, .bg-neutral-950):not(.lp *) { background-color: #141414; }
+.dark :is(.bg-black, .bg-zinc-950, .bg-stone-950):not(.lp *) { background-color: #141414; }
 .dark :is(a, button).bg-white:not(.lp *) { background-color: #A4EE22; color: #141414; }
 .dark :is(a, button).bg-white:not(.lp *):hover { background-color: #B8F44A; }
 
@@ -617,10 +590,6 @@ a:active {
   .press-kit a { color: inherit; }
   html:has(.press-kit), body:has(.press-kit) { background: #fff; }
 }
-
-/* The line being sung comes in: a short fade and slide, on top of the growing (components/tracks/synced-lyrics.tsx). */
-
-/* Artist and playlist cards rise as they scroll into view. */
 
 /* Between pages (app/template.tsx): the old page leaves fast, the new one rises in; a "back" link plays it the other way.
    The artist photo or cover clicked grows into the one of its page. */

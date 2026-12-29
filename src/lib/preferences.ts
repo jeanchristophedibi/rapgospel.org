@@ -1,5 +1,3 @@
-import { normalizeCurrency, type CurrencyCode } from "@/lib/currency";
-
 export type Locale = "en" | "fr";
 export type Theme = "dark" | "light";
 
@@ -23,13 +21,6 @@ export function getPreferenceDefaults() {
     process.env.DEFAULT_THEME ?? process.env.NEXT_PUBLIC_DEFAULT_THEME,
     defaultTheme,
   );
-  const currency = normalizeCurrency(
-    process.env.DEFAULT_CURRENCY ?? process.env.NEXT_PUBLIC_DEFAULT_CURRENCY,
-  );
 
-  return { locale, theme, currency } satisfies {
-    locale: Locale;
-    theme: Theme;
-    currency: CurrencyCode;
-  };
+  return { locale, theme };
 }

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { albumJsonLd, articleJsonLd, artistJsonLd, jsonLdText, trackJsonLd } from "./json-ld.ts";
 
 const site = "https://rapgospel.org";
-const cover = (large: string) => ({ small: large, medium: large, large, cropped_image: large });
+const cover = (large: string) => ({ small: large, medium: large, large });
 const user = { username: "lynn", full_name: "Lynn", name: "Lynn", avatar_url: cover("/images/default-sq1.jpg") };
 const track = { slug: "ma foi", title: "Ma foi", user, duration: 215, cover_url: cover("/media/a.jpg") };
 const plain = (data: object) => JSON.parse(jsonLdText(data));

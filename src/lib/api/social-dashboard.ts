@@ -1,18 +1,10 @@
 import { authedFetch } from "@/lib/authed-fetch";
-import { mapPlaylistListItem, type PlaylistListItem } from "@/lib/api/playlists";
-import { mapTrackListItem, type TrackListItem } from "@/lib/api/tracks";
+import { mapTrackListItem } from "@/lib/api/tracks";
 import { listenerFetch, resolveListenerErrorMessage } from "@/lib/api-base-url";
 
 function getApiBaseUrl() {
   return process.env.NEXT_PUBLIC_RAPGOSPEL_API_URL?.replace(/\/+$/, "") ?? null;
 }
-
-type PlayerBootstrap = {
-  source: "playlist" | "tracks";
-  playlist: PlaylistListItem | null;
-  tracks: TrackListItem[];
-  current_track: TrackListItem | null;
-};
 
 export async function fetchPlayerBootstrap() {
   const apiBaseUrl = getApiBaseUrl();
@@ -34,11 +26,9 @@ export async function fetchPlayerBootstrap() {
   const record = payload as Record<string, unknown>;
 
   return {
-    source: record.source === "playlist" ? "playlist" : "tracks",
-    playlist: record.playlist ? mapPlaylistListItem(record.playlist) : null,
-    tracks: Array.isArray(record.tracks) ? record.tracks.map(mapTrackListItem) as TrackListItem[] : [],
+    tracks: Array.isArray(record.tracks) ? record.tracks.map(mapTrackListItem) : [],
     current_track: record.current_track ? mapTrackListItem(record.current_track) : null,
-  } satisfies PlayerBootstrap;
+  };
 }
 
 export async function sendTrackListen(slug: string, source: string) {

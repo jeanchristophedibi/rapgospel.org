@@ -1,11 +1,7 @@
-import type { ExternalTrackLink, Track, TrackPlaybackMode, TrackSource } from "@/data/home-data";
+import type { ExternalTrackLink, Track, TrackSource } from "@/data/home-data";
 
 export function normalizeTrackSource(value: unknown): TrackSource {
   return value === "external" ? "external" : "hosted";
-}
-
-export function normalizeTrackPlaybackMode(value: unknown): TrackPlaybackMode {
-  return value === "redirect" ? "redirect" : "stream";
 }
 
 function mapExternalTrackLink(value: unknown): ExternalTrackLink | null {

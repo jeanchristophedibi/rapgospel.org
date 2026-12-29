@@ -10,14 +10,6 @@ import {
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
-import {
-  normalizeCurrency,
-  persistCurrency,
-  readCurrencyFromLocation,
-  readStoredCurrency,
-  supportedCurrencies,
-  type CurrencyCode,
-} from "@/lib/currency";
 import { normalizeLocale, normalizeTheme, type Locale, type Theme } from "@/lib/preferences";
 import { keep, readKept } from "@/lib/kept";
 
@@ -26,9 +18,6 @@ type PreferencesContextValue = {
   setLocale: (locale: Locale) => void;
   theme: Theme;
   setTheme: (theme: Theme) => void;
-  currency: CurrencyCode;
-  setCurrency: (currency: CurrencyCode) => void;
-  supportedCurrencies: readonly CurrencyCode[];
 };
 
 // The server reads these to render the right language and theme at once, instead of French and dark first.
@@ -45,32 +34,22 @@ export function PreferencesProvider({
   children,
   defaultLocale,
   defaultTheme,
-  defaultCurrency,
 }: {
   children: ReactNode;
   defaultLocale: Locale;
   defaultTheme: Theme;
-  defaultCurrency: CurrencyCode;
 }) {
   const [locale, setLocale] = useState<Locale>(defaultLocale);
   const [theme, setTheme] = useState<Theme>(defaultTheme);
-  const [currency, setCurrency] = useState<CurrencyCode>(defaultCurrency);
 
   useEffect(() => {
     // The cookie wins: the dashboard may have changed the language since this browser last came here.
     const storedLocale = document.cookie.match(/(?:^|; )rg-lang=(\w+)/)?.[1] ?? readKept("rg-lang");
     const storedTheme = readKept("rg-theme");
-    const currencyFromLocation = readCurrencyFromLocation();
-    const storedCurrency = readStoredCurrency();
 
     setLocale(normalizeLocale(storedLocale, defaultLocale));
     setTheme(normalizeTheme(storedTheme, defaultTheme));
-    setCurrency(
-      currencyFromLocation || storedCurrency
-        ? normalizeCurrency(currencyFromLocation ?? storedCurrency)
-        : defaultCurrency,
-    );
-  }, [defaultCurrency, defaultLocale, defaultTheme]);
+  }, [defaultLocale, defaultTheme]);
 
   const router = useRouter();
   const shownLocale = useRef(defaultLocale);
@@ -87,21 +66,14 @@ export function PreferencesProvider({
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
 
-  useEffect(() => {
-    persistCurrency(currency);
-  }, [currency]);
-
   const value = useMemo(
     () => ({
       locale,
       setLocale,
       theme,
       setTheme,
-      currency,
-      setCurrency,
-      supportedCurrencies,
     }),
-    [currency, locale, theme],
+    [locale, theme],
   );
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;

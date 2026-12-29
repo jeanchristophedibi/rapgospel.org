@@ -3,7 +3,6 @@ import { AuthProvider } from "@/components/auth/auth-provider";
 import { InAppNotificationProvider } from "@/components/notifications/in-app-notification-provider";
 import { PlayerProvider } from "@/components/player/player-provider";
 import { RouteTransitionFeedback } from "@/components/ui/route-transition-feedback";
-import { ScrollRevealProvider } from "@/components/ui/scroll-reveal-provider";
 import { AppChoice } from "@/components/system/app-choice";
 import { MobileTabBar } from "@/components/system/mobile-tab-bar";
 import { OfflineSupport } from "@/components/system/offline-support";
@@ -18,19 +17,17 @@ export default async function AncienLayout({ children }: { children: React.React
   const initialUser = readSessionToken(cookieStore.get(AUTH_COOKIE_NAME)?.value);
   const initialHasBackendToken = Boolean(cookieStore.get(BACKEND_AUTH_COOKIE_NAME)?.value);
   return (
-    <ScrollRevealProvider>
-      <AuthProvider initialUser={initialUser} initialHasBackendToken={initialHasBackendToken}>
-        <InAppNotificationProvider>
-          <PlayerProvider>
-            <RouteTransitionFeedback />
-            <RoutePrefetcher />
-            <OfflineSupport />
-            <MobileTabBar />
-            <AppChoice />
-            {children}
-          </PlayerProvider>
-        </InAppNotificationProvider>
-      </AuthProvider>
-    </ScrollRevealProvider>
+    <AuthProvider initialUser={initialUser} initialHasBackendToken={initialHasBackendToken}>
+      <InAppNotificationProvider>
+        <PlayerProvider>
+          <RouteTransitionFeedback />
+          <RoutePrefetcher />
+          <OfflineSupport />
+          <MobileTabBar />
+          <AppChoice />
+          {children}
+        </PlayerProvider>
+      </InAppNotificationProvider>
+    </AuthProvider>
   );
 }

@@ -325,10 +325,9 @@ NEXT_PUBLIC_RAPGOSPEL_API_URL=http://localhost:8000/api/v1
 RAPGOSPEL_API_URL=http://localhost:8000/api/v1
 NEXT_PUBLIC_DEFAULT_LANGUAGE=fr
 NEXT_PUBLIC_DEFAULT_THEME=dark
-NEXT_PUBLIC_DEFAULT_CURRENCY=USD
 ```
 
-Selon le code actuel, `DEFAULT_LANGUAGE`, `DEFAULT_THEME` et `DEFAULT_CURRENCY` peuvent aussi etre fournis en variables serveur.
+Selon le code actuel, `DEFAULT_LANGUAGE` et `DEFAULT_THEME` peuvent aussi etre fournis en variables serveur.
 
 ## 11. Variables d'environnement identifiees
 
@@ -364,9 +363,6 @@ Variables detectees dans le code :
 - `NEXT_PUBLIC_DEFAULT_LANGUAGE`
 - `DEFAULT_THEME`
 - `NEXT_PUBLIC_DEFAULT_THEME`
-- `DEFAULT_CURRENCY`
-- `NEXT_PUBLIC_DEFAULT_CURRENCY`
-- `NEXT_PUBLIC_BEATSTORE_URL`
 
 ## 12. Points d'attention techniques
 
