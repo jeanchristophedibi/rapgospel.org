@@ -5,6 +5,7 @@ import { WEB_APP as APP } from "@/lib/site";
 import { Disque, Photo } from "./images";
 import { Ligne } from "./ligne";
 import { Echo, Mots } from "./mots";
+import { Logo } from "./plateformes";
 import { jour, minutes, type T } from "./texte";
 
 /** La fiche d'un titre : qui, quand, sur quel projet, où l'écouter, puis le mot de l'artiste et d'autres titres. */
@@ -31,8 +32,8 @@ export function FicheTitre({ x, mot, youtube, spotify, sortie, piste, suite, t, 
             <p className="doux" style={{ fontSize: 14, marginBottom: 10 }}>{t("Où l'écouter")}</p>
             <div className="liens">
               <a className="btn p" href={`${APP}/titre/${x.slug}`}>Rap Gospel</a>
-              {youtube ? <a className="btn" href={youtube}>YouTube</a> : null}
-              {spotify ? <a className="btn" href={spotify}>Spotify</a> : null}
+              {youtube ? <a className="btn" href={youtube}><Logo de="youtube" />YouTube</a> : null}
+              {spotify ? <a className="btn" href={spotify}><Logo de="spotify" />Spotify</a> : null}
             </div>
           </div>
         </div>

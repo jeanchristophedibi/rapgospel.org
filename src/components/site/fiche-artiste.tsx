@@ -6,6 +6,7 @@ import { WEB_APP as APP } from "@/lib/site";
 import { Disque, Photo } from "./images";
 import { Ligne } from "./ligne";
 import { Echo, Mots } from "./mots";
+import { Logo } from "./plateformes";
 import { duree, jour, type T } from "./texte";
 
 /** Une sortie en une ligne, avec son vinyle. */
@@ -48,7 +49,7 @@ export function FicheArtiste({ a, titres, sorties, invite, membres, liens, t, lo
             </dl>
             <div className="liens">
               <a className="btn p" href={`${APP}/artistes/${a.id}`}>{t("Écouter dans l'app")}</a>
-              {liens.map((l) => <a key={l.url} className="btn" href={l.url}>{l.nom}</a>)}
+              {liens.map((l) => <a key={l.url} className="btn" href={l.url}><Logo de={l.plateforme} />{l.nom}</a>)}
             </div>
           </div>
           <div className="pb" style={{ "--o": "50% 22%" } as CSSProperties}><Photo src={a.photo} nom={a.nom} sizes="(max-width: 760px) 100vw, 600px" /></div>

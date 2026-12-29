@@ -72,14 +72,14 @@ export async function lireSortie(slug: string, ou: "releases" | "albums" = "rele
   return { sortie: versSortie(data.playlist ?? data.data ?? data), titres: (Array.isArray(data.tracks) ? data.tracks : []).map(versTitre) };
 }
 
-export type Lien = { nom: string; url: string };
+export type Lien = { plateforme: string; nom: string; url: string };
 /** La fiche d'un artiste : lui, ses titres, ses sorties, les titres où il est invité, ses liens. */
 export async function lireArtiste(id: string) {
   const { status, data } = await getPublicJson(`/artists/${encodeURIComponent(id)}`);
   if (status === 404) return null;
   if (!data) return undefined;
   const liste = (v: unknown) => (Array.isArray(v) ? v : []);
-  const liens: Lien[] = liste(data.platform_links).flatMap((l) => { const o = l as Json; const url = texte(o.url); return /^https:\/\//.test(url) ? [{ nom: texte(o.label) || texte(o.platform) || "Lien", url }] : []; });
+  const liens: Lien[] = liste(data.platform_links).flatMap((l) => { const o = l as Json; const url = texte(o.url); return /^https:\/\//.test(url) ? [{ plateforme: texte(o.platform), nom: texte(o.label) || texte(o.platform) || "Lien", url }] : []; });
   return {
     artiste: versArtiste(data.artist ?? data),
     titres: liste(data.tracks).map(versTitre).sort((a, b) => b.date.localeCompare(a.date)),
