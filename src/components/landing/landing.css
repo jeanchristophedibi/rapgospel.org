@@ -45,7 +45,7 @@
   /* Proposer un artiste */
   .sub { position: relative; overflow: clip; padding-block: 56px 32px; }
   .sub .echo { font-size: clamp(110px, 22vw, 300px); right: -2%; top: 6%; }
-  .sub h1 { font-size: clamp(40px, 9vw, 120px); margin-top: 20px; position: relative; max-width: 14ch; }
+  .sub h1 { font-size: clamp(24px, 8.4vw, 100px); margin-top: 20px; position: relative; max-width: 14ch; }
   .sub .lead { font-size: 20px; max-width: 40ch; margin-top: 24px; color: #e6e6e6; font-weight: 500; position: relative; }
   .sub .kick { display: inline-flex; gap: 10px; align-items: center; color: var(--lime); }
   .sub .kick::before { content: ""; width: 28px; height: 3px; background: var(--lime); border-radius: 2px; }
@@ -66,7 +66,7 @@
   .form .check input { flex: none; width: 22px; min-height: 22px; height: 22px; margin-top: 2px; accent-color: var(--lime); }
   .card.alert { border-color: #6b2a20; background: #2a1814; color: #ffb4a6; }
   .card.done .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
-  .sub .back { display: inline-block; margin-bottom: 20px; color: var(--mute); text-decoration: none; position: relative; }
+  .sub .back { display: block; width: fit-content; margin-bottom: 20px; color: var(--mute); text-decoration: none; position: relative; }
   .sub .back:hover { color: var(--lime); }
   .pill:disabled { opacity: .6; cursor: progress; }
 
