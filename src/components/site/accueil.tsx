@@ -16,7 +16,7 @@ const CADRE: Record<string, string> = { othaka: "62% 45%", "divine-troupe": "50%
 /** Les histoires de l'accueil : un titre de notre main, puis les mots de l'artiste, tels qu'il les a écrits. */
 const HISTOIRES: [string, string, string, string][] = [
   ["doxa-music", "50% 8%", "Une jeunesse qui assume sa foi", "La voix du Saint-Esprit m'a emmené à faire de la musique gospel. J'ambitionne de toucher les cœurs et d'impacter les générations."],
-  ["yann-faiths", "50% 12%", "Son talent au service de Dieu", "À travers mes textes et mes mélodies, ma mission est de glorifier Jésus-Christ, partager ma foi et toucher les cœurs."],
+  ["yann-faith-s", "50% 12%", "Son talent au service de Dieu", "À travers mes textes et mes mélodies, ma mission est de glorifier Jésus-Christ, partager ma foi et toucher les cœurs."],
   ["divine-troupe", "50% 0%", "Trois rappeurs de Koumassi", "On a grandi dans la foi et on a décidé d'utiliser notre talent pour mettre en avant notre foi."],
 ];
 const v = (o: Record<string, string | number>) => o as CSSProperties;
