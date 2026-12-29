@@ -334,6 +334,6 @@ export const RX: [RegExp, string | ((...p: string[]) => string)][] = [
 [/^(\d+) titres, du plus récent au plus ancien\..*$/,"$1 songs, newest first. Filter by artist, by year, or search for a word."],
 [/^(\d+) projets, (\d+) titres\. Les (\d+) autres titres sont sortis seuls\.$/,"$1 projects, $2 songs. The other $3 songs came out as singles."],
 [/^(\d+) titres, (\d+) invités\.$/,"$1 songs, $2 guests."],
-[/^Les (\d+) titres$/,"All $1 songs"],[/^La page d[e'] ?(.+)$/,"$1's page"],[/^Le reste d[e'] ?(.+)$/,"The rest of $1"],[/^D'autres titres d[e'] ?(.+)$/,"More songs by $1"],
+[/^Les (\d+) titres$/,"All $1 songs"],[/^La page d[e'] ?(.+)$/,"See the page of $1"],[/^Le reste d[e'] ?(.+)$/,"The rest of $1"],[/^D'autres titres d[e'] ?(.+)$/,"More songs by $1"],
 [/^, piste (\d+) sur (\d+)$/,", track $1 of $2"],[/^Sur (.+)$/,"On $1"],[/^Avec (.+)$/,"With $1"],
 ];

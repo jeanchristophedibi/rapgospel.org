@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Locale } from "@/lib/preferences";
 import type { Sortie, Titre } from "./donnees";
+import { de } from "@/lib/artist-name";
 import { WEB_APP as APP } from "@/lib/site";
 import { Disque, Photo } from "./images";
 import { Ligne } from "./ligne";
@@ -46,7 +47,7 @@ export function FicheTitre({ x, mot, youtube, spotify, sortie, piste, suite, t, 
         </section>
       ) : null}
       <section className="band">
-        <div className="t"><h2>{sortie ? t(`Le reste de ${sortie.titre}`) : t(`D'autres titres de ${x.nom}`)}</h2></div>
+        <div className="t"><h2>{sortie ? t(`Le reste de ${sortie.titre}`) : t(`D'autres titres ${de(x.nom)}`)}</h2></div>
         {suite.length ? suite.map((y) => <Ligne key={y.slug} x={y} t={t} locale={locale} seul />) : <p className="doux">{t("C'est son seul titre répertorié pour l'instant.")}</p>}
       </section>
     </>

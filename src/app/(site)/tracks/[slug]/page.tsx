@@ -7,6 +7,7 @@ import { langue } from "@/components/site/langue";
 import { mapTrackDetailItem } from "@/lib/api/tracks";
 import { getPublicJson } from "@/lib/catalog";
 import { publicDescription, trackJsonLd } from "@/lib/json-ld";
+import { de } from "@/lib/artist-name";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 async function loadTrack(slug: string) {
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const artist = track.user.full_name || track.user.name || track.user.username;
   const title = artist ? `${track.title} · ${artist}` : track.title;
-  const description = publicDescription(track.description) ?? `${track.title}${artist ? `, de ${artist}` : ""} : sortie, projet, invités et où l\u2019écouter.`;
+  const description = publicDescription(track.description) ?? `${track.title}${artist ? `, ${de(artist)}` : ""} : sortie, projet, invités et où l\u2019écouter.`;
   const image = track.cover_url.large;
 
   return {

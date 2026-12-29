@@ -4,6 +4,7 @@ import { lireArtiste } from "@/components/site/donnees";
 import { FicheArtiste } from "@/components/site/fiche-artiste";
 import { langue } from "@/components/site/langue";
 import { JsonLd } from "@/components/system/json-ld";
+import { de } from "@/lib/artist-name";
 import { mapArtistDetail } from "@/lib/api/artists";
 import { getPublicJson } from "@/lib/catalog";
 import { artistJsonLd, publicDescription } from "@/lib/json-ld";
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
 
   const artist = mapArtistDetail(data);
   const name = artist.full_name || artist.username;
-  const description = publicDescription(artist.bio) ?? `Les titres et projets de ${name} sur rapgospel.org.`;
+  const description = publicDescription(artist.bio) ?? `Les titres et projets ${de(name)} sur rapgospel.org.`;
   const image = artist.avatar_url.large;
 
   return {

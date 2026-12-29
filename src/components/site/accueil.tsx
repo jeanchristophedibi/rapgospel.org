@@ -8,6 +8,7 @@ import { Bonhomme, Photo } from "./images";
 import { Echo, Mots } from "./mots";
 import { Recherche, type AChercher } from "./recherche";
 import { jour, minutes, type T } from "./texte";
+import { de, longestWord } from "@/lib/artist-name";
 import { lightPhoto } from "@/lib/image-hosts";
 import type { Locale } from "@/lib/preferences";
 
@@ -49,7 +50,7 @@ export function Accueil({ titres, artistes, melange, projets, t, locale }: { tit
                 <Link key={a.id} href={`/artists/${a.id}`} style={v({ "--i": i })}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img {...lightPhoto(a.photo, "(max-width: 760px) 38vw, min(37vw, 500px)")} alt="" style={v({ "--o": CADRE[a.id] || "50% 30%" })} />
-                  <span className="g">{a.nom}</span>
+                  <span className={longestWord(a.nom) > 7 ? "g long" : "g"} style={v({ "--l": longestWord(a.nom) })}>{a.nom}</span>
                 </Link>
               ))}
             </div>
@@ -139,7 +140,7 @@ export function Accueil({ titres, artistes, melange, projets, t, locale }: { tit
                 <div>
                   <h3>{t(titre)}</h3>
                   <p><Mots k="lu" texte={`«\u00a0${mots}\u00a0»`} /></p>
-                  <Link className="btn" href={`/artists/${id}`}>{t(`La page de ${parId[id].nom}`)}</Link>
+                  <Link className="btn" href={`/artists/${id}`}>{t(`La page ${de(parId[id].nom)}`)}</Link>
                 </div>
               </article>
             ))}
