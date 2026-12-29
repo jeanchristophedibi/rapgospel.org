@@ -8,7 +8,7 @@ import type { T } from "./texte";
 import { Va } from "./va";
 
 /** Le fichier d'installation Android (le même que sur l'ancienne page /app). */
-const ANDROID = "https://github.com/jeanchristophedibi/rapgospel.org/releases/download/app-0.2.1/rapgospel-0.2.1.apk";
+const ANDROID = "https://github.com/jeanchristophedibi/rapgospel.org/releases/download/app-0.2.2/rapgospel-0.2.2.apk";
 const TIKTOK = "https://www.tiktok.com/@rapgospel.org";
 
 /** L'app : ce qu'elle fait, puis comment l'installer. Le téléphone du visiteur passe en premier. */
