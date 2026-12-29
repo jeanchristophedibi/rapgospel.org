@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SnippetPage } from "@/components/tracks/snippet-page";
 import { toSnippet } from "@/lib/api/snippet";
+import { de } from "@/lib/artist-name";
 import { getPublicJson } from "@/lib/catalog";
 import { SITE_NAME } from "@/lib/site";
 
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!snippet) return { title: "Extrait" };
 
   const title = `${snippet.title} · ${snippet.artist} (extrait)`;
-  const description = `Écoute ${snippet.seconds} secondes de ${snippet.title} de ${snippet.artist}, puis le titre en entier sur rapgospel.org.`;
+  const description = `Écoute ${snippet.seconds} secondes ${de(snippet.title)} ${de(snippet.artist)}, puis le titre en entier sur rapgospel.org.`;
   return {
     title,
     description,

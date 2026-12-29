@@ -8,6 +8,7 @@ import { usePlayer } from "@/components/player/player-provider";
 import { NavbarSection } from "@/components/sections/navbar-section";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { usePreferences } from "@/components/ui/preferences-provider";
+import { de } from "@/lib/artist-name";
 import type { Snippet } from "@/lib/api/snippet";
 
 /** /tracks/{slug}/extrait: a few seconds of a title, then the way to the whole title. Short on purpose: it opens from a chat or a story. */
@@ -54,7 +55,7 @@ export function SnippetPage({ slug, snippet }: { slug: string; snippet: Snippet 
                 : <span className="font-semibold">{snippet.artist}</span>}
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <BigPlayButton playing={playing} onClick={toggle} disabled={failed} label={playing ? "Pause" : fr ? `Écouter l’extrait de ${snippet.title}` : `Play the snippet of ${snippet.title}`} />
+              <BigPlayButton playing={playing} onClick={toggle} disabled={failed} label={playing ? "Pause" : fr ? `Écouter l’extrait ${de(snippet.title)}` : `Play the snippet of ${snippet.title}`} />
               <a href={snippet.fullUrl} className="inline-flex min-h-11 items-center rounded-full bg-brand-500 px-5 text-sm font-semibold text-[#0f1a00]">{fr ? "Écouter le titre en entier" : "Listen to the whole track"}</a>
               {snippet.downloadUrl ? (
                 <a href={snippet.downloadUrl} download className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-sm font-semibold transition ${t.ghost}`}>
