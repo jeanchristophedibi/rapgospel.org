@@ -145,13 +145,17 @@ export function EmbeddedTrackPlayer({ track }: { track: TrackDetailItem }) {
         poweredBy: "RapGospel player",
       };
 
+  // On its own: with the loading below, a change of volume would load the sound again, from the start.
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume;
+  }, [volume]);
+
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || external || !track.audio_url) {
       return;
     }
 
-    audio.volume = volume;
     audio.src = track.audio_url;
     audio.load();
 
@@ -164,7 +168,7 @@ export function EmbeddedTrackPlayer({ track }: { track: TrackDetailItem }) {
       audio.removeAttribute("src");
       audio.load();
     };
-  }, [autoplay, external, track.audio_url, volume]);
+  }, [autoplay, external, track.audio_url]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -233,11 +237,7 @@ export function EmbeddedTrackPlayer({ track }: { track: TrackDetailItem }) {
   };
 
   const handleVolumeChange = (value: number) => {
-    const safeValue = Math.max(0, Math.min(1, value));
-    setVolume(safeValue);
-    if (audioRef.current) {
-      audioRef.current.volume = safeValue;
-    }
+    setVolume(Math.max(0, Math.min(1, value)));
   };
 
   return (
