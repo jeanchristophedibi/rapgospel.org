@@ -15,7 +15,8 @@ export function PageScene({ titres, artistes, projets, t, locale }: { titres: Ti
   const c = chiffres(titres, artistes);
   const parArtiste = artistes.map((a) => ({ a, n: titres.filter((x) => x.artiste === a.id).length })).filter((x) => x.n).sort((x, y) => y.n - x.n).slice(0, 20);
   const maxA = Math.max(1, ...parArtiste.map((x) => x.n)), maxAn = Math.max(1, ...c.parAn.map(([, n]) => n));
-  const an = c.parAn[0]?.[0] ?? "";
+  // La dernière année dont on connaît au moins un mois : « 2027 » seul ne dit rien des mois.
+  const an = titres.filter((x) => /^\d{4}-\d{2}/.test(x.date)).map((x) => x.date.slice(0, 4)).sort().at(-1);
   const mois = Array.from({ length: 12 }, (_, i) => titres.filter((x) => x.date.startsWith(`${an}-${String(i + 1).padStart(2, "0")}`)).length);
   const maxM = Math.max(1, ...mois), fort = mois.indexOf(maxM);
   const ou: [string, number][] = [["Sur Spotify", titres.filter((x) => x.spotify).length], ["Sur YouTube", titres.filter((x) => x.youtube).length], ["En entier sur Rap Gospel", titres.filter((x) => x.entier).length]];
@@ -43,13 +44,13 @@ export function PageScene({ titres, artistes, projets, t, locale }: { titres: Ti
         </div>
       </section>
       <section className="band clair deux">
-        <div>
+        {an ? <div>
           <h2 style={{ marginBottom: 10 }}>{an}{t(", mois par mois")}</h2>
           <p className="doux" style={{ marginBottom: 30 }}>{grand(MOIS[locale][fort])} {t("est le mois le plus chargé, avec")} {t(`${maxM} titre${maxM > 1 ? "s" : ""}`)}.</p>
           <div className="mois">
             {mois.map((n, i) => <div key={i} className={n === maxM ? "max" : ""}><span>{n || ""}</span><i style={{ flex: `0 0 calc((100% - 54px)*${n / maxM})` }} /><abbr title={MOIS[locale][i]}>{MOIS[locale][i][0].toUpperCase()}</abbr></div>)}
           </div>
-        </div>
+        </div> : null}
         <div>
           <h2 style={{ marginBottom: 26 }}>{t("Où ils s'écoutent")}</h2>
           {ou.map(([k, n], i) => <div key={k} className={i ? "an" : "an max"} style={{ gridTemplateColumns: "minmax(110px,190px) 1fr 34px" }}><span>{t(k)}</span><i style={{ width: `${(n / Math.max(1, titres.length)) * 100}%` }} /><span>{n}</span></div>)}
