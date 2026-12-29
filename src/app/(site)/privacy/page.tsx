@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 const textes = {
   fr: {
     title: "Politique de confidentialité",
-    lastUpdated: "27 décembre 2026",
+    lastUpdated: "29 décembre 2026",
     intro: "Ta vie privée compte pour nous. Cette politique explique quelles données nous recueillons, comment nous les utilisons et les choix que tu as sur tes informations personnelles sur rapgospel.org.",
     sections: [
       {
@@ -79,7 +79,7 @@ const textes = {
   },
   en: {
     title: "Privacy Policy",
-    lastUpdated: "December 27, 2026",
+    lastUpdated: "December 29, 2026",
     intro: "Your privacy matters to us. This policy explains what data we collect, how we use it, and the choices you have regarding your personal information on rapgospel.org.",
     sections: [
       {
