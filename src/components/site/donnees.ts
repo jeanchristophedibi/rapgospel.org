@@ -1,10 +1,11 @@
 import { getPublicJson, listOf, type Json } from "@/lib/catalog";
 import { mapArtistListItem } from "@/lib/api/artists";
 import { mapTrackCredits } from "@/lib/api/track-credits";
+import { releaseDate } from "@/lib/release-date";
 
 /** Ce que le nouveau site lit dans le catalogue public. Toujours la photo de l'artiste, jamais la pochette d'une plateforme. */
 export type Artiste = { id: string; nom: string; ville: string; pays: string; photo: string; bio: string; titres: number };
-export type Titre = { slug: string; titre: string; artiste: string; nom: string; photo: string; date: string; secondes: number; invites: { nom: string; id: string }[]; sortie: string; youtube: boolean; spotify: boolean; entier: boolean; genres: string[] };
+export type Titre = { slug: string; titre: string; artiste: string; nom: string; photo: string; date: string; /** Le jour où il est arrivé ici : pour ranger, jamais montré. */ ajout: string; secondes: number; invites: { nom: string; id: string }[]; sortie: string; youtube: boolean; spotify: boolean; entier: boolean; genres: string[] };
 
 const texte = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const image = (v: unknown) => {
@@ -26,12 +27,15 @@ function versTitre(v: unknown): Titre {
   const a2 = (p: string) => liens.some((l) => texte(l.platform) === p);
   return {
     slug: texte(t.slug), titre: texte(t.title), artiste: a.id, nom: a.nom, photo: a.photo,
-    date: texte(t.release_date) || texte(t.created_at).slice(0, 10), secondes: Number(t.duration) || 0,
+    date: releaseDate(t), ajout: texte(t.created_at).slice(0, 10), secondes: Number(t.duration) || 0,
     invites: mapTrackCredits(t.credits).filter((c) => /feat/i.test(c.role)).map((c) => ({ nom: c.name, id: c.username })),
     sortie: texte(t.release_title), youtube: a2("youtube"), spotify: a2("spotify") || Boolean(t.spotify), entier: texte(t.source) === "hosted",
     genres: [t.genre, ...(Array.isArray(t.tags) ? t.tags : [])].map(texte).filter(Boolean),
   };
 }
+
+/** Du plus récent au plus ancien ; sans date de sortie, on range au jour de l'ajout. */
+const recents = (a: { date: string; ajout: string }, b: { date: string; ajout: string }) => (b.date || b.ajout).localeCompare(a.date || a.ajout);
 
 /** Toutes les pages d'une liste du catalogue (cent par page, dix pages au plus). */
 async function tout(chemin: string): Promise<unknown[]> {
@@ -43,7 +47,7 @@ async function tout(chemin: string): Promise<unknown[]> {
   return liste;
 }
 
-export const tousLesTitres = async () => (await tout("/tracks")).map(versTitre).filter((t) => t.slug).sort((a, b) => b.date.localeCompare(a.date));
+export const tousLesTitres = async () => (await tout("/tracks")).map(versTitre).filter((t) => t.slug).sort(recents);
 export const tousLesArtistes = async () => (await tout("/artists")).map(versArtiste).filter((a) => a.id);
 
 /** Les artistes de la bande de l'accueil : l'API les mélange, dans le même ordre pour tous, et en change chaque heure. */
@@ -56,13 +60,13 @@ export function chiffres(titres: Titre[], artistes: Artiste[]) {
   return { titres: titres.length, artistes: artistes.length, avecInvite: titres.filter((t) => t.invites.length).length, secondes: titres.reduce((s, t) => s + t.secondes, 0), parAn: Object.entries(parAn).sort((a, b) => b[0].localeCompare(a[0])) };
 }
 
-export type Sortie = { slug: string; titre: string; genre: string; date: string; artiste: string; nom: string; photo: string; nombre: number };
+export type Sortie = { slug: string; titre: string; genre: string; date: string; ajout: string; artiste: string; nom: string; photo: string; nombre: number };
 function versSortie(v: unknown): Sortie {
   const s = (v && typeof v === "object" ? v : {}) as Json;
   const a = versArtiste(s.user);
-  return { slug: texte(s.slug), titre: texte(s.title), genre: texte(s.kind) || "album", date: texte(s.release_date) || texte(s.created_at).slice(0, 10), artiste: a.id, nom: a.nom, photo: a.photo, nombre: Number(s.tracks_count) || 0 };
+  return { slug: texte(s.slug), titre: texte(s.title), genre: texte(s.kind) || "album", date: releaseDate(s), ajout: texte(s.created_at).slice(0, 10), artiste: a.id, nom: a.nom, photo: a.photo, nombre: Number(s.tracks_count) || 0 };
 }
-export const toutesLesSorties = async () => (await tout("/releases")).map(versSortie).filter((s) => s.slug).sort((a, b) => b.date.localeCompare(a.date));
+export const toutesLesSorties = async () => (await tout("/releases")).map(versSortie).filter((s) => s.slug).sort(recents);
 
 /** Une sortie et ses titres, dans l'ordre du disque. `null` si elle n'existe pas (404), `undefined` si l'API ne répond pas. */
 export async function lireSortie(slug: string, ou: "releases" | "albums" = "releases") {
@@ -82,7 +86,7 @@ export async function lireArtiste(id: string) {
   const liens: Lien[] = liste(data.platform_links).flatMap((l) => { const o = l as Json; const url = texte(o.url); return /^https:\/\//.test(url) ? [{ plateforme: texte(o.platform), nom: texte(o.label) || texte(o.platform) || "Lien", url }] : []; });
   return {
     artiste: versArtiste(data.artist ?? data),
-    titres: liste(data.tracks).map(versTitre).sort((a, b) => b.date.localeCompare(a.date)),
+    titres: liste(data.tracks).map(versTitre).sort(recents),
     sorties: liste(data.releases).map(versSortie),
     invite: liste(data.credited_tracks).map(versTitre),
     membres: liste(data.members).map((m) => texte((m as Json).name)).filter(Boolean),

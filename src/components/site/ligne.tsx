@@ -13,8 +13,8 @@ export function Ligne({ x, t, locale, seul = false }: { x: Titre; t: T; locale: 
     <Link className="l" href={`/tracks/${x.slug}`}>
       <Disque src={x.photo} nom={x.nom} />
       <span><b>{x.titre}</b><small>{seul ? (x.invites.length ? `${t("Avec")} ${x.invites.map((i) => i.nom).join(", ")}` : x.sortie || "Single") : x.nom + avec(x, t)}</small></span>
-      <small className="m">{seul ? (x.sortie && x.invites.length ? x.sortie : "") : x.sortie || (x.date ? "Single" : "")}</small>
-      <time>{quand}{x.secondes ? ` · ${minutes(x.secondes)}` : ""}</time>
+      <small className="m">{seul ? (x.sortie && x.invites.length ? x.sortie : "") : x.sortie || "Single"}</small>
+      <time>{[quand, x.secondes ? minutes(x.secondes) : ""].filter(Boolean).join(" · ")}</time>
     </Link>
   );
 }
